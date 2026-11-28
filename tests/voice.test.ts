@@ -39,7 +39,8 @@ class FakeInput implements SpeechInput {
   isSupported() {
     return this.supported;
   }
-  listen(_o: ListenOptions) {
+  listen(opts: ListenOptions) {
+    void opts;
     this.calls++;
     return this.behave();
   }
