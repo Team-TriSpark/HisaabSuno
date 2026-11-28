@@ -67,7 +67,7 @@ export function ResetDemoButton() {
     <div className="well" role="alertdialog" aria-label="Reset demo">
       <p className="mb-3 text-sm">
         सारा डेटा मिटाकर डेमो वापस लाएँ?
-        <span className="en">Erase everything and restore the demo group?</span>
+        <span className="en" lang="en">Erase everything and restore the demo group?</span>
       </p>
       <div className="flex gap-2">
         <button type="button" onClick={reset} disabled={busy} className="btn btn-primary on-dark flex-1">

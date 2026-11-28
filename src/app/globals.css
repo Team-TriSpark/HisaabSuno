@@ -22,7 +22,8 @@
   /* Devanagari needs room above and below for its matras; never tracked, or the conjuncts break */
   h1, h2, h3 { line-height: 1.25; letter-spacing: 0; }
   html { background: var(--color-paper); }
-  body { -webkit-tap-highlight-color: transparent; }
+  body { -webkit-tap-highlight-color: transparent; font-synthesis-weight: none; }
+  b, strong { font-weight: 600; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 }
 
@@ -79,7 +80,7 @@ input:focus-visible {
 }
 .btn-accent {
   background: var(--color-turmeric-soft);
-  border-color: var(--color-turmeric);
+  border-color: var(--color-turmeric-ink);
   color: var(--color-ink);
 }
 .btn-accent:hover {
@@ -357,6 +358,40 @@ input:focus-visible {
 }
 .confirm .btn { min-height: 4.5rem; padding-inline: var(--space-md); font-size: var(--text-lg); white-space: nowrap; text-align: left; }
 .confirm .mark { font-size: var(--text-3xl); line-height: 1; }
+/* under 380px the pair may wrap and the marks shrink, so neither label is cut */
+@media (max-width: 23.75rem) {
+  .confirm .btn { white-space: normal; padding-inline: var(--space-sm); font-size: var(--text-md); gap: var(--space-2xs); }
+  .confirm .mark { font-size: var(--text-2xl); }
+}
+.mtg-undo {
+  margin-top: var(--space-xs);
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mtg-undo .en { color: var(--color-accent); }
+
+/* the keypad: a native modal sheet at the foot of the screen */
+dialog.keypad {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overflow-y: auto;
+}
+dialog.keypad::backdrop { background: var(--color-scrim); }
 .btn-reject {
   background: var(--color-paper);
   border-color: var(--color-warn);
@@ -568,11 +603,17 @@ table.register tfoot td { font-weight: 700; border-top: 3px double var(--color-i
   .page--wide .page-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: var(--space-2xl); }
 }
 
+.print-only { display: none; }
+.provisional { padding: var(--space-2xs) var(--space-sm); border: 2px solid var(--color-warn); color: var(--color-warn); font-weight: 700; width: fit-content; }
+.provisional .en { color: var(--color-warn); }
+
 /* ---- print: the register ---- */
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   html, body { background: var(--color-print-ground) !important; }
   .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .provisional, .provisional .en { color: var(--color-print-ink) !important; border-color: var(--color-print-ink) !important; }
   .print-sheet { max-width: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
   table.register { font-size: 11pt; }
   table.register th, table.register td { border: 1px solid var(--color-print-ink) !important; position: static !important; background: none !important; box-shadow: none !important; }

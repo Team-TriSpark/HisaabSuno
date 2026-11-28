@@ -55,6 +55,8 @@
   --radius-pill: 999px;
   --shadow-card: none;
   --tracking-display: 0;
+  /* Noto Sans Devanagari ships 400 and 600 only: bold is 600 */
+  --font-weight-bold: 600;
 }
 :root {
   --space-3xs: 2px;
