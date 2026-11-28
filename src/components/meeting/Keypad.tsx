@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bi } from "@/components/Bi";
 import type { EntryFields } from "@/lib/types";
 
@@ -37,9 +37,34 @@ export function Keypad({
     onSubmit(out);
   }
 
+  // a real modal: focus goes in (first amount field), stays in (showModal makes the page inert),
+  // Esc cancels, and focus returns to whatever opened it
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef(onCancel);
+  useEffect(() => {
+    cancelRef.current = onCancel;
+  }, [onCancel]);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const d = dialogRef.current;
+    if (d && !d.open) d.showModal();
+    firstFieldRef.current?.focus();
+    const onCancelEvent = (e: Event) => {
+      e.preventDefault();
+      cancelRef.current();
+    };
+    d?.addEventListener("cancel", onCancelEvent);
+    return () => {
+      d?.removeEventListener("cancel", onCancelEvent);
+      if (d?.open) d.close();
+      if (opener && opener.isConnected) opener.focus();
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-scrim" role="dialog" aria-modal="true" aria-label="Keypad">
-      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[var(--radius-card)] bg-paper p-4">
+    <dialog ref={dialogRef} className="keypad" aria-label="Keypad">
+      <form onSubmit={submit} className="p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg text-green-dark">
             <span className="block font-display text-xl">{memberName}</span>
@@ -58,6 +83,7 @@ export function Keypad({
             <label key={f.key} className="block">
               <Bi hi={f.hi} en={f.en} className="text-sm font-semibold" />
               <input
+                ref={f.key === "savings" ? firstFieldRef : undefined}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 disabled={absent}
@@ -73,6 +99,6 @@ export function Keypad({
           <Bi hi="आगे, पढ़कर सुनाओ" en="Continue: read it back" />
         </button>
       </form>
-    </div>
+    </dialog>
   );
 }
