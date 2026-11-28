@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bi } from "./Bi";
+import { MicIcon } from "./Icons";
 
 export function Shell({
   children,
@@ -13,24 +14,24 @@ export function Shell({
   wide?: boolean;
 }) {
   return (
-    <div className={`mx-auto min-h-dvh w-full ${wide ? "max-w-[900px]" : "max-w-[480px]"} px-4 pb-24 pt-3`}>
-      <header className="no-print mb-4 flex items-center gap-3">
+    <div className={`page${wide ? " page--wide" : ""}`}>
+      <header className="no-print mtg-bar page-bar">
         {back ? (
-          <Link href={back} aria-label="वापस / Back" className="btn btn-ghost !min-h-12 !w-12 !rounded-full !p-0 text-xl">
+          <Link href={back} aria-label="वापस / Back" className="mtg-back">
             ←
           </Link>
         ) : (
-          <Link href="/" aria-label="HisaabSuno home" className="flex h-12 w-12 items-center justify-center rounded-2xl bg-green-deep text-2xl text-turmeric">
-            🎙
+          <Link href="/" aria-label="HisaabSuno home" className="mark">
+            <MicIcon size={24} />
           </Link>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           {title ? (
-            <h1 className="truncate text-xl font-bold leading-tight text-green-dark">
+            <h1 className="truncate !text-xl text-green-dark">
               <Bi hi={title.hi} en={title.en} />
             </h1>
           ) : (
-            <div className="text-xl font-bold leading-tight text-green-dark">
+            <div className="font-display text-xl font-bold leading-tight text-green-dark">
               हिसाब सुनो
               <span className="en">HisaabSuno · voice meeting book</span>
             </div>
