@@ -1,0 +1,25 @@
+import { notFound } from "next/navigation";
+import { Shell } from "@/components/Shell";
+import { SummaryScreen } from "@/components/summary/SummaryScreen";
+import { getDb } from "@/lib/db";
+import { ServiceError, summary } from "@/lib/service";
+
+export const dynamic = "force-dynamic";
+
+export default async function SummaryPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const n = Number(id);
+  if (!Number.isInteger(n) || n <= 0) notFound();
+  let s;
+  try {
+    s = summary(getDb(), n);
+  } catch (e) {
+    if (e instanceof ServiceError) notFound();
+    throw e;
+  }
+  return (
+    <Shell title={{ hi: "मीटिंग समरी", en: "Meeting summary" }} back={s.meeting.status === "open" ? `/meeting/${n}` : "/"}>
+      <SummaryScreen initial={s} />
+    </Shell>
+  );
+}
