@@ -18,7 +18,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
     throw e;
   }
   return (
-    <Shell title={{ hi: "मीटिंग समरी", en: "Meeting summary" }} back={s.meeting.status === "open" ? `/meeting/${n}` : "/"}>
+    <Shell title={{ hi: "मीटिंग का हिसाब", en: "Meeting summary" }} back={s.meeting.status === "open" ? `/meeting/${n}` : "/"}>
       <SummaryScreen initial={s} />
     </Shell>
   );

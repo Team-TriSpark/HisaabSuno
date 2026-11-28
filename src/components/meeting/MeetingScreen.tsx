@@ -307,7 +307,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       const n = nextPendingIndex(members, saved, savedForCurrent ? idxRef.current : -1);
       if (n === null) {
         setAllDone(true);
-        announce("सबकी एंट्री हो गई, अब समरी देखिए", "All members done. Open the summary", "ok");
+        announce("सबकी एंट्री हो गई, अब कुल हिसाब देखिए", "All members done. Open the summary", "ok");
       } else if (savedForCurrent || members[idxRef.current] === undefined) {
         setIdxBoth(n);
       }
@@ -414,7 +414,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           </div>
         </div>
         <Link href={`/meeting/${meetingId}/summary`} className={`btn !min-h-12 !px-3 text-sm ${allDone ? "btn-primary on-dark" : "btn-ghost"}`}>
-          <Bi hi="समरी" en="Summary" />
+          <Bi hi="कुल हिसाब" en="Summary" />
         </Link>
       </header>
 

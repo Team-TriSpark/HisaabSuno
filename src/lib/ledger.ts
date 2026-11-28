@@ -55,15 +55,22 @@ export function entryWarnings(
   if (entry.instalment > 0 && member.loanLeft === 0) {
     out.push({ code: 'instalment_no_loan' });
   } else if (member.loanLeft > 0) {
-    if (member.usualInstalment > 0 && entry.instalment !== member.usualInstalment) {
+    // only an amount actually said can "differ"; an unsaid one is reported once as not_said below
+    if (member.usualInstalment > 0 && entry.instalment > 0 && entry.instalment !== member.usualInstalment) {
       out.push({ code: 'instalment_differs', params: { usual: member.usualInstalment } });
     }
     if (entry.instalment > member.loanLeft) {
       out.push({ code: 'instalment_exceeds_loan', params: { loanLeft: member.loanLeft } });
     }
   }
-  if (ctx.group.weeklySaving > 0 && entry.savings !== ctx.group.weeklySaving) {
+  if (ctx.group.weeklySaving > 0 && entry.savings > 0 && entry.savings !== ctx.group.weeklySaving) {
     out.push({ code: 'savings_differs', params: { weekly: ctx.group.weeklySaving } });
+  }
+  const missSavings = ctx.group.weeklySaving > 0 && entry.savings === 0;
+  const missInstalment = member.loanLeft > 0 && member.usualInstalment > 0 && entry.instalment === 0;
+  if (missSavings || missInstalment) {
+    const what = missSavings && missInstalment ? 'both' : missSavings ? 'savings' : 'instalment';
+    out.push({ code: 'not_said', params: { what } });
   }
   for (const k of MONEY_FIELDS) {
     if (entry[k] > BIG_AMOUNT) out.push({ code: 'big_amount', params: { amount: entry[k], field: k } });
