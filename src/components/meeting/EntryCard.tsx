@@ -19,11 +19,11 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
     <section className="slip" aria-label="Entry card">
       {f.absent ? (
         <p className="slip-empty">
-          आज अनुपस्थित<span className="en">Absent today</span>
+          आज अनुपस्थित<span className="en" lang="en">Absent today</span>
         </p>
       ) : parts.length === 0 ? (
         <p className="slip-empty">
-          कुछ जमा नहीं<span className="en">Nothing deposited</span>
+          कुछ जमा नहीं<span className="en" lang="en">Nothing deposited</span>
         </p>
       ) : (
         <ul className="slip-lines">
@@ -40,11 +40,11 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
         <div className="slip-line slip-line--total">
           <span>
             नई कुल बचत <b className="amt"><Rupees n={preview.projected.savings} /></b>
-            <span className="en">New total savings</span>
+            <span className="en" lang="en">New total savings</span>
           </span>
           <span className="text-right">
             बाकी लोन <b className="amt loan"><Rupees n={preview.projected.loanLeft} /></b>
-            <span className="en">Loan left</span>
+            <span className="en" lang="en">Loan left</span>
           </span>
         </div>
       )}
@@ -56,7 +56,7 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
               <WarnIcon />
               <span>
                 {w.hi}
-                <span className="en">{w.en}</span>
+                <span className="en" lang="en">{w.en}</span>
               </span>
             </li>
           ))}
@@ -64,9 +64,9 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
       )}
 
       {preview.readback && (
-        <p className="slip-readback mt-4" aria-label="Read-back text">
+        <p className="slip-readback mt-4">
           <SpeakerIcon />
-          <span>{preview.readback.text}</span>
+          <span lang={preview.readback.lang}>{preview.readback.text}</span>
         </p>
       )}
     </section>
