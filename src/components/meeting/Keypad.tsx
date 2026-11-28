@@ -39,7 +39,7 @@ export function Keypad({
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-scrim" role="dialog" aria-modal="true" aria-label="Keypad">
-      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[var(--radius-card)] border-t-2 border-green-deep bg-paper p-4">
+      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[var(--radius-card)] bg-paper p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg text-green-dark">
             <span className="block font-display text-xl">{memberName}</span>
