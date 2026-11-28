@@ -24,39 +24,39 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
   }
   const [y, m, d] = r.meeting.date.split("-");
   return (
-    <div className="mx-auto w-full max-w-[900px] px-3 pb-16 pt-3">
-      <div className="no-print mb-3 flex items-center gap-2">
-        <Link href={r.meeting.status === "open" ? `/meeting/${mid}/summary` : "/"} className="btn btn-ghost !min-h-12 !w-12 !rounded-full !p-0 text-xl" aria-label="वापस / Back">
+    <div className="page page--sheet">
+      <div className="no-print mtg-bar page-bar">
+        <Link href={r.meeting.status === "open" ? `/meeting/${mid}/summary` : "/"} className="mtg-back" aria-label="वापस / Back">
           ←
         </Link>
-        <h1 className="flex-1 text-xl font-bold text-green-dark">
+        <h1 className="min-w-0 !text-xl text-green-dark">
           <Bi hi="मीटिंग रजिस्टर" en="Meeting register" />
         </h1>
         <PrintButton />
       </div>
 
       {r.meeting.status === "open" && (
-        <p className="no-print mb-3 rounded-xl bg-warn-soft p-2 text-center text-sm font-semibold text-warn">
-          मीटिंग अभी खुली है, आँकड़े अनुमानित हैं<span className="en !text-warn">Meeting still open: totals are projected</span>
+        <p className="no-print mtg-notice">
+          मीटिंग अभी खुली है, आँकड़े अनुमानित हैं<span className="en">Meeting still open: totals are projected</span>
         </p>
       )}
 
-      <article className="print-sheet card p-4">
-        <header className="mb-3 flex flex-wrap items-end justify-between gap-2 border-b border-line pb-2">
+      <article className="print-sheet sheet">
+        <header className="sheet-head">
           <div>
-            <h2 className="text-2xl font-bold">{r.group.name}</h2>
-            <p className="text-sm text-muted">साप्ताहिक बैठक रजिस्टर · Weekly meeting register</p>
+            <h2 className="book-title">{r.group.name}</h2>
+            <Bi hi="साप्ताहिक बैठक रजिस्टर" en="Weekly meeting register" className="book-sub" />
           </div>
-          <p className="text-right">
+          <p className="sheet-date">
             दिनांक <b>{`${d}/${m}/${y}`}</b>
             <span className="en">Date</span>
           </p>
         </header>
 
-        <div className="overflow-x-auto">
-          <table className="register w-full min-w-[760px] border-collapse text-sm">
+        <div className="sheet-scroll" tabIndex={0} role="region" aria-label="Register table">
+          <table className="register">
             <thead>
-              <tr className="bg-green-soft text-left">
+              <tr>
                 {[
                   ["क्र.", "S.No"],
                   ["नाम", "Name"],
@@ -68,7 +68,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
                   ["बाकी लोन", "Loan left"],
                   ["हस्ताक्षर / अंगूठा", "Signature / thumb"],
                 ].map(([hi, en]) => (
-                  <th key={en} className="border border-line px-2 py-2 align-bottom">
+                  <th key={en} scope="col">
                     {hi}
                     <span className="en">{en}</span>
                   </th>
@@ -77,81 +77,83 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
             </thead>
             <tbody>
               {r.rows.map((row) => (
-                <tr key={row.member.id} className="h-12">
-                  <td className="border border-line px-2 text-center">{row.sNo}</td>
-                  <td className="border border-line px-2 font-semibold">
+                <tr key={row.member.id}>
+                  <td className="c-no">{row.sNo}</td>
+                  <td className="c-name">
                     {row.member.nameHi}
                     <span className="en">{row.member.nameEn}</span>
                   </td>
                   {row.status === "absent" ? (
-                    <td className="border border-line px-2 text-center text-muted" colSpan={1}>
+                    <td className="c-absent" colSpan={1}>
                       अनुपस्थित
                     </td>
                   ) : (
-                    <td className="border border-line px-2 text-right tabular-nums">{row.status === "pending" ? "" : n(row.savings)}</td>
+                    <td className="num">{row.status === "pending" ? "" : n(row.savings)}</td>
                   )}
-                  <td className="border border-line px-2 text-right tabular-nums">{formatIndian(row.totalSavings)}</td>
-                  <td className="border border-line px-2 text-right tabular-nums">{n(row.instalment)}</td>
-                  <td className="border border-line px-2 text-right tabular-nums">{n(row.interest)}</td>
-                  <td className="border border-line px-2 text-right tabular-nums">{n(row.fine)}</td>
-                  <td className="border border-line px-2 text-right tabular-nums">{n(row.loanLeft)}</td>
-                  <td className="w-40 border border-line px-2" />
+                  <td className="num">{formatIndian(row.totalSavings)}</td>
+                  <td className="num">{n(row.instalment)}</td>
+                  <td className="num">{n(row.interest)}</td>
+                  <td className="num">{n(row.fine)}</td>
+                  <td className="num">{n(row.loanLeft)}</td>
+                  <td className="c-sign" />
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className="bg-cream-2 font-bold">
-                <td className="border border-line px-2" />
-                <td className="border border-line px-2">
+              <tr>
+                <td />
+                <td className="c-name">
                   कुल<span className="en">Total</span>
                 </td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.savings)}</td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.totalSavings)}</td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.instalment)}</td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.interest)}</td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.fine)}</td>
-                <td className="border border-line px-2 text-right tabular-nums">{formatIndian(r.totals.loanLeft)}</td>
-                <td className="border border-line px-2" />
+                <td className="num">{formatIndian(r.totals.savings)}</td>
+                <td className="num">{formatIndian(r.totals.totalSavings)}</td>
+                <td className="num">{formatIndian(r.totals.instalment)}</td>
+                <td className="num">{formatIndian(r.totals.interest)}</td>
+                <td className="num">{formatIndian(r.totals.fine)}</td>
+                <td className="num">{formatIndian(r.totals.loanLeft)}</td>
+                <td />
               </tr>
             </tfoot>
           </table>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+        <div className="sheet-close">
+        <dl className="sheet-figures">
           <div>
             <dt>
               कैश होना चाहिए<span className="en">Expected cash</span>
             </dt>
-            <dd className="text-lg font-bold tabular-nums">₹{formatIndian(r.expected)}</dd>
+            <dd>₹{formatIndian(r.expected)}</dd>
           </div>
           <div>
             <dt>
               गिना हुआ कैश<span className="en">Cash counted</span>
             </dt>
-            <dd className="text-lg font-bold tabular-nums">{r.cashCounted === null ? "–" : `₹${formatIndian(r.cashCounted)}`}</dd>
+            <dd>{r.cashCounted === null ? "–" : `₹${formatIndian(r.cashCounted)}`}</dd>
           </div>
           <div>
             <dt>
               लोन की माँग<span className="en">Loan requests</span>
             </dt>
-            <dd className="text-lg font-bold tabular-nums">₹{formatIndian(r.totals.loanRequest)}</dd>
+            <dd>₹{formatIndian(r.totals.loanRequest)}</dd>
           </div>
           <div>
             <dt>
               उपस्थित / अनुपस्थित<span className="en">Present / absent</span>
             </dt>
-            <dd className="text-lg font-bold tabular-nums">
+            <dd>
               {r.totals.present} / {r.totals.absent}
             </dd>
           </div>
         </dl>
 
-        <div className="mt-10 grid grid-cols-3 gap-6 text-center text-sm">
+        <div className="sheet-sign">
           {["अध्यक्ष", "सचिव / लेखाकार", "कोषाध्यक्ष"].map((t) => (
-            <div key={t} className="border-t border-black pt-1">
+            <div key={t}>
               {t}
             </div>
           ))}
+        </div>
         </div>
       </article>
     </div>
