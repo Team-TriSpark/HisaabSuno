@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Bi, Rupees } from "@/components/Bi";
+import { LockIcon, SpeakerIcon, WarnIcon } from "@/components/Icons";
 import { MicButton } from "@/components/meeting/MicButton";
 import type { summary as summaryFn } from "@/lib/service";
 import { useVoice } from "@/lib/voice/useVoice";
@@ -94,149 +95,159 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
   return (
     <>
       {!open && (
-        <div role="status" className="mb-3 rounded-xl bg-green-soft p-3 text-center font-bold text-green-dark">
-          🔒 मीटिंग बंद और लॉक हो गई<span className="en !text-green-dark">Meeting closed and locked. Balances are updated.</span>
+        <div role="status" className="well well--ok">
+          <LockIcon size={20} />
+          <span>
+            मीटिंग बंद और लॉक हो गई<span className="en">Meeting closed and locked. Balances are updated.</span>
+          </span>
         </div>
       )}
 
-      <section className="card mb-3 p-3">
-        <div className="grid grid-cols-2 gap-2">
-          {tiles.map((t) => (
-            <div key={t.en} className="rounded-xl bg-green-soft px-3 py-2">
-              <Bi hi={t.hi} en={t.en} />
-              <div className="text-xl font-bold text-green-dark">
-                <Rupees n={t.v} />
-              </div>
+      <div className="page-cols">
+        <div className="page-main">
+          {/* the day's totals as a slip: four lines, the loan requests aside, then the cash it should come to */}
+          <section className="slip sum-slip" aria-label="Totals">
+            <ul className="slip-lines">
+              {tiles.map((t) => (
+                <li key={t.en} className="slip-line">
+                  <Bi hi={t.hi} en={t.en} className="font-semibold" />
+                  <Rupees n={t.v} className="amt" />
+                </li>
+              ))}
+              <li className="slip-line slip-line--aside">
+                <Bi hi="लोन की माँग" en="Loan requests (not cash)" className="font-semibold" />
+                <Rupees n={s.totals.loanRequest} className="amt" />
+              </li>
+            </ul>
+            <div className="slip-line slip-line--total sum-expected">
+              <span>
+                कैश कितना होना चाहिए<span className="en">Expected cash = savings + instalments + interest + fines</span>
+              </span>
+              <Rupees n={s.expected} className="amt" />
             </div>
-          ))}
-        </div>
-        <div className="mt-2 flex items-center justify-between rounded-xl bg-turmeric-soft px-3 py-2">
-          <Bi hi="लोन की माँग" en="Loan requests (not cash)" />
-          <b className="text-lg">
-            <Rupees n={s.totals.loanRequest} />
-          </b>
-        </div>
-        <div className="mt-3 rounded-2xl bg-green-deep px-4 py-3 text-white">
-          <p className="text-sm text-white/80">
-            कैश कितना होना चाहिए<span className="en en-light">Expected cash = savings + instalments + interest + fines</span>
-          </p>
-          <p className="text-3xl font-bold tabular-nums"><Rupees n={s.expected} /></p>
-        </div>
-        <button onClick={listen} className="btn btn-ghost mt-3 w-full">
-          🔊 <Bi hi="सुनिए" en="Listen to the summary" />
-        </button>
-      </section>
-
-      <section className="card mb-3 p-3">
-        <h2 className="mb-1 font-bold text-green-dark">
-          <Bi hi={`उपस्थित ${s.totals.present} · अनुपस्थित ${s.totals.absent}`} en="Present · absent" />
-        </h2>
-        {s.absent.length > 0 ? (
-          <p className="text-sm">{s.absent.map((m) => m.nameHi).join(", ")}</p>
-        ) : (
-          <p className="text-sm text-muted">कोई अनुपस्थित नहीं</p>
-        )}
-      </section>
-
-      {s.pending.length > 0 && (
-        <section role="alert" className="mb-3 rounded-2xl border-2 border-warn bg-warn-soft p-3">
-          <h2 className="font-bold text-warn">
-            ⚠ {s.pending.length} सदस्यों की एंट्री बाकी है<span className="en !text-warn">Members still pending</span>
-          </h2>
-          <p className="mt-1 text-sm">{s.pending.map((m) => m.nameHi).join(", ")}</p>
-          {open && (
-            <Link href={`/meeting/${id}`} className="btn btn-accent mt-2 w-full">
-              <Bi hi="एंट्री पूरी करें" en="Go back and finish" />
-            </Link>
-          )}
-        </section>
-      )}
-
-      <section className="card mb-3 p-3" aria-label="Cash check">
-        <h2 className="text-xl font-bold text-green-dark">
-          हाथ में कितना कैश है?<span className="en">How much cash is in hand?</span>
-        </h2>
-
-        {open && (
-          <div className="mt-3 flex flex-col items-center gap-3">
-            <MicButton listening={listening} busy={false} onClick={onMic} />
-            <form
-              className="flex w-full gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (typed.trim()) void submitCash({ text: typed.trim() });
-              }}
-            >
-              <input
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                inputMode="text"
-                placeholder="2250 या दो हज़ार दो सौ पचास"
-                aria-label="Cash in hand"
-                className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-line bg-white px-3 text-lg"
-              />
-              <button className="btn btn-primary on-dark !min-h-14 !px-4" type="submit">
-                <Bi hi="जाँचें" en="Check" />
-              </button>
-            </form>
-          </div>
-        )}
-        {note && (
-          <p role="alert" className="mt-2 rounded-xl bg-warn-soft p-2 text-sm font-semibold text-warn">
-            {note.hi}
-            <span className="en !text-warn">{note.en}</span>
-          </p>
-        )}
-
-        {s.cash && (
-          <div
-            aria-live="polite"
-            className={`mt-3 rounded-2xl p-4 text-center ${s.cash.status === "match" ? "bg-green-soft text-green-dark" : "bg-warn-soft text-warn"}`}
-          >
-            <p className="text-sm">
-              गिना हुआ कैश <b><Rupees n={s.cash.counted} /></b> · होना चाहिए <b><Rupees n={s.cash.expected} /></b>
-            </p>
-            <p className="mt-1 text-2xl font-bold">
-              {s.cashTextHi}
-              <span className="en !text-current opacity-80">{s.cashTextEn}</span>
-            </p>
-          </div>
-        )}
-      </section>
-
-      {open ? (
-        <>
-          {confirmClose ? (
-            <div role="alertdialog" className="card border-2 border-warn p-3">
-              <p className="mb-2 font-bold">
-                {s.pending.length} सदस्य बाकी हैं। फिर भी बंद करें?
-                <span className="en">Some members have no entry. Close anyway? Their balances stay unchanged.</span>
-              </p>
-              <div className="flex gap-2">
-                <button disabled={busy} onClick={() => close(true)} className="btn btn-primary on-dark flex-1">
-                  <Bi hi="हाँ, बंद करें" en="Yes, close" />
-                </button>
-                <button onClick={() => setConfirmClose(false)} className="btn btn-ghost flex-1">
-                  <Bi hi="रुकिए" en="Wait" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button disabled={busy} onClick={() => close(false)} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
-              🔒 <Bi hi="मीटिंग बंद करें" en="Close meeting and update balances" />
+            <button type="button" onClick={listen} className="btn btn-ghost mt-4 w-full">
+              <SpeakerIcon /> <Bi hi="सुनिए" en="Listen to the summary" />
             </button>
-          )}
-        </>
-      ) : (
-        <div className="grid gap-2">
-          <Link href={`/meetings/${id}/register`} className="btn btn-primary on-dark !min-h-16">
-            <Bi hi="रजिस्टर देखें और छापें" en="View and print register" />
-          </Link>
-          <Link href="/" className="btn btn-ghost">
-            <Bi hi="होम" en="Home" />
-          </Link>
+          </section>
+
+          <section className="ledger" aria-label="Attendance">
+            <h2>
+              <Bi hi={`उपस्थित ${s.totals.present}, अनुपस्थित ${s.totals.absent}`} en="Present, absent" />
+            </h2>
+            {s.absent.length > 0 ? (
+              <p className="ledger-text">{s.absent.map((m) => m.nameHi).join(", ")}</p>
+            ) : (
+              <p className="ledger-text text-muted">कोई अनुपस्थित नहीं</p>
+            )}
+          </section>
+
         </div>
-      )}
+
+        <div className="page-side">
+          {s.pending.length > 0 && (
+            <section role="alert" className="well well--warn">
+              <WarnIcon size={20} />
+              <div className="min-w-0 flex-1">
+                <h2 className="!text-lg text-warn">
+                  {s.pending.length} सदस्यों की एंट्री बाकी है<span className="en">Members still pending</span>
+                </h2>
+                <p className="mt-1 text-sm text-ink">{s.pending.map((m) => m.nameHi).join(", ")}</p>
+                {open && (
+                  <Link href={`/meeting/${id}`} className="btn btn-accent mt-3 w-full">
+                    <Bi hi="एंट्री पूरी करें" en="Go back and finish" />
+                  </Link>
+                )}
+              </div>
+            </section>
+          )}
+          <section className="cash" aria-label="Cash check">
+            <h2 className="cash-q">
+              हाथ में कितना कैश है?<span className="en">How much cash is in hand?</span>
+            </h2>
+
+            {open && (
+              <div className="cash-input">
+                <MicButton listening={listening} busy={false} onClick={onMic} />
+                <form
+                  className="mtg-type-row w-full"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (typed.trim()) void submitCash({ text: typed.trim() });
+                  }}
+                >
+                  <input
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                    inputMode="text"
+                    placeholder="2250 या दो हज़ार दो सौ पचास"
+                    aria-label="Cash in hand"
+                    className="mtg-input"
+                  />
+                  <button className="btn btn-primary on-dark !px-4" type="submit">
+                    <Bi hi="जाँचें" en="Check" />
+                  </button>
+                </form>
+              </div>
+            )}
+            {note && (
+              <p role="alert" className="well well--warn mt-3 text-sm font-semibold text-warn">
+                <span>
+                  {note.hi}
+                  <span className="en">{note.en}</span>
+                </span>
+              </p>
+            )}
+
+            {s.cash && (
+              <div aria-live="polite" className="cash-result" data-status={s.cash.status}>
+                <p className="text-sm text-ink">
+                  गिना हुआ कैश <b><Rupees n={s.cash.counted} /></b>, होना चाहिए <b><Rupees n={s.cash.expected} /></b>
+                </p>
+                <p className="cash-verdict">
+                  {s.cashTextHi}
+                  <span className="en">{s.cashTextEn}</span>
+                </p>
+              </div>
+            )}
+          </section>
+
+          <div className="page-action">
+            {open ? (
+              <>
+                {confirmClose ? (
+                  <div role="alertdialog" className="well well--warn block">
+                    <p className="mb-3 font-bold text-ink">
+                      {s.pending.length} सदस्य बाकी हैं। फिर भी बंद करें?
+                      <span className="en">Some members have no entry. Close anyway? Their balances stay unchanged.</span>
+                    </p>
+                    <div className="flex gap-2">
+                      <button type="button" disabled={busy} onClick={() => close(true)} className="btn btn-primary on-dark flex-1">
+                        <Bi hi="हाँ, बंद करें" en="Yes, close" />
+                      </button>
+                      <button type="button" onClick={() => setConfirmClose(false)} className="btn btn-ghost flex-1">
+                        <Bi hi="रुकिए" en="Wait" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" disabled={busy} onClick={() => close(false)} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
+                    <LockIcon /> <Bi hi="मीटिंग बंद करें" en="Close meeting and update balances" />
+                  </button>
+                )}
+              </>
+            ) : (
+              <div className="grid gap-2">
+                <Link href={`/meetings/${id}/register`} className="btn btn-primary on-dark !min-h-16">
+                  <Bi hi="रजिस्टर देखें और छापें" en="View and print register" />
+                </Link>
+                <Link href="/" className="btn btn-ghost">
+                  <Bi hi="होम" en="Home" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </>
   );
 }
