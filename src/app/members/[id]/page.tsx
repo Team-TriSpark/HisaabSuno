@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Bi, Rupees } from "@/components/Bi";
 import { SpeakerIcon } from "@/components/Icons";
@@ -8,6 +9,16 @@ import { passbookSpeech, SPEECH_LANG } from "@/lib/readback";
 import { passbook, ServiceError } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const m = passbook(getDb(), Number(id)).member;
+    return { title: `पासबुक: ${m.nameHi} / Passbook` };
+  } catch {
+    return { title: "पासबुक / Passbook" };
+  }
+}
 
 const dateLabel = (iso: string) => iso.split("-").reverse().join("/");
 
@@ -25,7 +36,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
   const m = p.member;
   const speech = passbookSpeech(m);
   return (
-    <Shell wide title={{ hi: "पासबुक", en: "Passbook" }} back="/">
+    <Shell title={{ hi: "पासबुक", en: "Passbook" }} back="/">
       <div className="page-cols">
         <div className="page-main">
           {/* her line in the book, as on the meeting screen */}
@@ -57,7 +68,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
             </dl>
             <p className="book-note col-span-2">
               आम किस्त <Rupees n={m.usualInstalment} className="font-bold text-ink" />
-              <span className="en">Usual instalment</span>
+              <span className="en" lang="en">Usual instalment</span>
             </p>
           </section>
 
@@ -65,7 +76,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
             <ListenButton text={speech} lang={SPEECH_LANG[m.lang]} />
             <p className="slip-readback mt-4">
               <SpeakerIcon />
-              <span>{passbookSpeech(m, true)}</span>
+              <span lang={m.lang}>{passbookSpeech(m, true)}</span>
             </p>
           </div>
         </div>
@@ -76,7 +87,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
           </h2>
           {p.history.length === 0 ? (
             <p className="ledger-empty">
-              अभी कोई बंद मीटिंग नहीं<span className="en">No closed meetings yet</span>
+              अभी कोई बंद मीटिंग नहीं<span className="en" lang="en">No closed meetings yet</span>
             </p>
           ) : (
             <ul>
@@ -116,7 +127,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
                   {h.savingsAfter !== null && (
                     <p className="text-sm text-muted">
                       उसके बाद: कुल बचत <Rupees n={h.savingsAfter} />, बाकी लोन <Rupees n={h.loanAfter ?? 0} />
-                      <span className="en">Balance after that meeting</span>
+                      <span className="en" lang="en">Balance after that meeting</span>
                     </p>
                   )}
                 </li>
