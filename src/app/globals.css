@@ -217,15 +217,26 @@ input:focus-visible {
   column-gap: var(--space-md);
   padding-block: var(--space-lg) var(--space-md);
 }
-.mtg-roll {
+/* the current-member marker: her roll number on a deep-green tab, and a green rule under her line */
+.mtg-roll,
+.roll button[aria-current="true"] .no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--text-3xl);
   line-height: 1;
-  color: var(--color-turmeric-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-radius: 2px;
   font-variant-numeric: tabular-nums;
-  min-width: 1.4ch;
-  padding-top: var(--space-2xs);
+}
+.mtg-roll {
+  align-self: start;
+  min-width: 3rem;
+  height: 3rem;
+  padding-inline: var(--space-xs);
+  font-size: var(--text-2xl);
 }
 .mtg-name {
   font-family: var(--font-display);
@@ -248,7 +259,7 @@ input:focus-visible {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: var(--space-md) 0 0;
   border-top: 1px solid var(--color-rule);
-  border-bottom: 1px solid var(--color-rule);
+  border-bottom: 3px solid var(--color-accent);
 }
 .mtg-balances > div { padding: var(--space-sm) var(--space-xs); }
 .mtg-balances > div:first-child { padding-left: 0; }
@@ -327,6 +338,7 @@ input:focus-visible {
 
 /* the confirm pair rides the bottom of the screen while the slip is in view */
 .confirm {
+  --confirm-h: calc(4.5rem + 2 * var(--space-sm) + 1px);
   position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
@@ -406,10 +418,28 @@ input:focus-visible {
 .roll button:hover { background: var(--color-paper-2); }
 .roll button[aria-current="true"] { background: var(--color-turmeric-soft); }
 .roll .no { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); text-align: right; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.roll button[aria-current="true"] .no { justify-self: end; min-width: 2rem; height: 2rem; padding-inline: var(--space-2xs); font-size: var(--text-lg); }
 .roll .who { font-weight: 600; line-height: 1.3; }
 .roll .st { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
 .roll .st[data-state="done"] { color: var(--color-accent); }
 .mtg-engine { margin-top: var(--space-lg); font-size: var(--text-xs); color: var(--color-muted); text-align: center; }
+
+/* a phone: the confirm pair is fixed to the screen's foot, above the safe area; the page reserves its height so nothing ends under it */
+@media (max-width: 59.99rem) {
+  .confirm {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  }
+  .mtg:has(.confirm) { padding-bottom: calc(var(--confirm-h) + env(safe-area-inset-bottom, 0px) + var(--space-lg)); }
+  html:has(.confirm) { scroll-padding-bottom: calc(var(--confirm-h) + env(safe-area-inset-bottom, 0px)); }
+  /* while a draft shows, the slip carries the new totals: the old balances row steps aside */
+  .mtg-work:has(.has-draft) .mtg-balances { display: none; }
+}
 
 /* a laptop: the work on the left, the roll as the register page beside it */
 @media (min-width: 60rem) {
