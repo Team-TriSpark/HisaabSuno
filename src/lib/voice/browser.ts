@@ -173,10 +173,26 @@ export class BrowserSpeechOutput implements SpeechOutput {
         if (voice) u.voice = voice;
         u.rate = 0.92;
         // some engines never fire onend: do not let the meeting hang
-        const guard = setTimeout(resolve, Math.max(4000, sentence.length * 180));
+        // Chrome sometimes never fires onend (no voice for the language, or a lost utterance).
+        // Poll the engine: once it has gone quiet, move on. The long guard is the last resort.
+        let finished = false;
+        let started = false;
+        const startedAt = Date.now();
         const done = () => {
+          if (finished) return;
+          finished = true;
           clearTimeout(guard);
+          clearInterval(poll);
           resolve();
+        };
+        const guard = setTimeout(done, Math.max(4000, sentence.length * 180));
+        const poll = setInterval(() => {
+          if (synth.speaking) started = true;
+          const quiet = !synth.speaking && !synth.pending;
+          if (quiet && (started || Date.now() - startedAt > 2500)) done();
+        }, 300);
+        u.onstart = () => {
+          started = true;
         };
         u.onend = done;
         u.onerror = done;

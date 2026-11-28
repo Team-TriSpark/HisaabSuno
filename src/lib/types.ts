@@ -48,6 +48,7 @@ export type WarningCode =
   | 'instalment_differs'
   | 'instalment_exceeds_loan'
   | 'savings_differs'
+  | 'not_said'
   | 'instalment_no_loan'
   | 'already_entered'
   | 'big_amount'

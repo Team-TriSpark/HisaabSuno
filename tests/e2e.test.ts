@@ -146,7 +146,7 @@ describe('full meeting', () => {
     expect(p.parse.ambiguousAmount).toEqual({ amount: 500, options: ['instalment', 'savings'] });
     const chosen = await preview(ids[6], { fields: { ...p.fields, instalment: 500 } });
     expect(chosen.needs).toBeNull();
-    expect(chosen.warnings.map((w: Json) => w.code)).toEqual(['savings_differs']);
+    expect(chosen.warnings.map((w: Json) => w.code)).toEqual(['not_said']);
     const more = await preview(ids[6], { text: 'bachat 100 aur 5000 loan chahiye', base: chosen.fields });
     expect(more.fields).toMatchObject({ savings: 100, instalment: 500, loanRequest: 5000 });
     expect(more.warnings).toEqual([]);

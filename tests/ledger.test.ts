@@ -60,8 +60,14 @@ describe('warnings', () => {
     expect(codes(r)).toEqual(['instalment_differs']);
     expect(r[0].params).toEqual({ usual: 500 });
   });
-  it('a forgotten instalment (0) also differs', () => {
-    expect(codes(w(sunita, { savings: 100 }))).toEqual(['instalment_differs']);
+  it('an unsaid instalment is reported once as not_said, not as differs', () => {
+    expect(w(sunita, { savings: 100 })).toEqual([{ code: 'not_said', params: { what: 'instalment' } }]);
+  });
+  it('a loan request alone reports both unsaid amounts in one warning', () => {
+    expect(w(sunita, { loanRequest: 5000 })).toEqual([{ code: 'not_said', params: { what: 'both' } }]);
+  });
+  it('no loan and nothing said: only savings is reported missing', () => {
+    expect(w(R[1], { fine: 50 })).toEqual([{ code: 'not_said', params: { what: 'savings' } }]);
   });
   it('instalment more than the loan left', () => {
     const rekha = R[2]; // loan 6000
