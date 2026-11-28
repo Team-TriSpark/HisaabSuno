@@ -210,7 +210,13 @@ export interface PreviewResult {
   warningTexts: Array<{ hi: string; en: string }>;
   readback: Readback | null;
   /** what is still needed before a read-back can be spoken */
-  needs: 'name' | 'amount-category' | null;
+  needs: 'name' | 'amount-category' | 'excess-instalment' | null;
+  /**
+   * Set with needs = 'excess-instalment': the spoken instalment is more than her loan left, so the extra
+   * money would vanish from her record while still counting as cash. The bookkeeper must choose where it goes.
+   * toSavings / capped are the two resolved field sets the client sends back (as `fields`) after the choice.
+   */
+  excess?: { amount: number; loanLeft: number; instalment: number; toSavings: EntryFields; capped: EntryFields };
 }
 
 export function previewEntry(db: DB, meetingId: number, input: PreviewInput): PreviewResult {
@@ -251,6 +257,19 @@ export function previewEntry(db: DB, meetingId: number, input: PreviewInput): Pr
     return { ...emptyPreview(parse, current), memberId: targetId, fields, needs, warnings: extraWarnings, warningTexts: warningTexts(extraWarnings) };
   }
   const member = members.find((m) => m.id === targetId) ?? current;
+  if (!fields.absent && fields.instalment > member.loanLeft) {
+    const amount = fields.instalment - member.loanLeft;
+    const capped = { ...fields, instalment: member.loanLeft };
+    const toSavings = { ...capped, savings: fields.savings + amount };
+    const w: Warning[] = [...extraWarnings, member.loanLeft > 0
+      ? { code: 'instalment_exceeds_loan', params: { loanLeft: member.loanLeft } }
+      : { code: 'instalment_no_loan' }];
+    return {
+      ...emptyPreview(parse, member), memberId: member.id, fields, needs: 'excess-instalment',
+      warnings: w, warningTexts: warningTexts(w),
+      excess: { amount, loanLeft: member.loanLeft, instalment: fields.instalment, toSavings, capped },
+    };
+  }
   const projected = projectBalances(member, fields);
   const warnings = [
     ...extraWarnings,
@@ -295,7 +314,9 @@ export interface SaveInput {
 export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
   const meeting = getMeetingRow(db, meetingId);
   if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
-  const member = db.prepare('SELECT id FROM members WHERE id = ? AND group_id = ?').get(input.memberId, meeting.group_id);
+  const member = db.prepare('SELECT id, loan_left FROM members WHERE id = ? AND group_id = ?').get(input.memberId, meeting.group_id) as
+    | { id: number; loan_left: number }
+    | undefined;
   if (!member) throw new ServiceError(400, 'unknown member');
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (k === 'absent') continue;
@@ -304,6 +325,11 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
     }
   }
   const f = completeFields(input.fields);
+  // Fail closed: an instalment above the loan left would silently drop money from her record
+  // (the loan cannot go below 0) while the cash total still counts it.
+  if (!f.absent && f.instalment > member.loan_left) {
+    throw new ServiceError(400, `instalment ${f.instalment} is more than the loan left ${member.loan_left}`);
+  }
   const now = new Date().toISOString();
   const tx = db.transaction(() => {
     db.prepare(
