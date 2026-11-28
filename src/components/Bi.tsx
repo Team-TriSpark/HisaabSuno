@@ -5,7 +5,7 @@ export function Bi({ hi, en, className = "" }: { hi: React.ReactNode; en: string
   return (
     <span className={className}>
       {hi}
-      <span className="en">{en}</span>
+      <span className="en" lang="en">{en}</span>
     </span>
   );
 }

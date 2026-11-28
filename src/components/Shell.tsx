@@ -33,7 +33,7 @@ export function Shell({
           ) : (
             <div className="font-display text-xl font-bold leading-tight text-green-dark">
               हिसाब सुनो
-              <span className="en">HisaabSuno · voice meeting book</span>
+              <span className="en" lang="en">HisaabSuno · voice meeting book</span>
             </div>
           )}
         </div>
