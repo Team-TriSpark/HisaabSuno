@@ -38,17 +38,18 @@ export function Keypad({
   }
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40" role="dialog" aria-modal="true" aria-label="Keypad">
-      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-paper p-4 shadow-2xl">
+    <div className="fixed inset-0 z-20 flex items-end justify-center bg-scrim" role="dialog" aria-modal="true" aria-label="Keypad">
+      <form onSubmit={submit} className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[var(--radius-card)] border-t-2 border-green-deep bg-paper p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-green-dark">
-            {memberName} · <Bi hi="रकम भरिए" en="Enter amounts (₹)" />
+          <h2 className="text-lg text-green-dark">
+            <span className="block font-display text-xl">{memberName}</span>
+            <Bi hi="रकम भरिए" en="Enter amounts (₹)" className="block text-base font-semibold" />
           </h2>
           <button type="button" onClick={onCancel} className="btn btn-danger-ghost !min-h-12 !px-4" aria-label="बंद करें / Close">
             ✕
           </button>
         </div>
-        <label className="mb-3 flex min-h-14 items-center gap-3 rounded-xl border-2 border-line px-3">
+        <label className="mb-3 flex min-h-14 items-center gap-3 border-y border-line px-1">
           <input type="checkbox" checked={absent} onChange={(e) => setAbsent(e.target.checked)} className="h-6 w-6 accent-green-deep" />
           <Bi hi="आज अनुपस्थित" en="Absent today" />
         </label>
@@ -63,7 +64,7 @@ export function Keypad({
                 value={vals[f.key]}
                 onChange={(e) => setVals({ ...vals, [f.key]: e.target.value.replace(/\D/g, "").slice(0, 7) })}
                 placeholder="0"
-                className="mt-1 min-h-14 w-full rounded-xl border-2 border-line bg-white px-3 text-right text-2xl font-bold tabular-nums"
+                className="mtg-input mt-1 w-full text-right font-display !text-2xl tabular-nums disabled:cursor-not-allowed"
               />
             </label>
           ))}

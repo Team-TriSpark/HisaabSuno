@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "hero": "none",
+  "nav": "kept top bar",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "/meeting/[id]",
+  "fingerprint": "register-page/ruled-rows/slip/sticky-confirm/roll-beside/brand-green",
+  "sections": [
+   "top bar",
+   "member line",
+   "stage (heard, slip, confirm, mic)",
+   "typed fallback",
+   "roll"
+  ],
+  "signature": "the read-back slip with the sticky confirm pair",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "voice-first SHG meeting book, the meeting screen",
+  "date": "2026-11-28"
+ }
+]
