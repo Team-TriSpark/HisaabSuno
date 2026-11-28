@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bi } from "./Bi";
+import { SpeakerIcon } from "./Icons";
 import { useVoice } from "@/lib/voice/useVoice";
 
 /** "सुनिए / Listen": reads a fixed sentence aloud (passbook balances). */
@@ -18,8 +19,8 @@ export function ListenButton({ text, lang }: { text: string; lang: string }) {
     setSpeaking(false);
   }
   return (
-    <button onClick={go} disabled={speaking} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
-      🔊 {speaking ? <Bi hi="बोल रही हूँ…" en="Speaking…" /> : <Bi hi="सुनिए" en="Listen to my balance" />}
+    <button type="button" onClick={go} disabled={speaking} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
+      <SpeakerIcon /> {speaking ? <Bi hi="बोल रही हूँ…" en="Speaking…" /> : <Bi hi="सुनिए" en="Listen to my balance" />}
     </button>
   );
 }
