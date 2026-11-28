@@ -1,116 +1,123 @@
+/* Hallmark · shape: app screen · genre: editorial (inferred) · theme: brand · redesign: full · pilot: /meeting/[id]
+ * paper: oklch(96.8% 0.022 88) · accent: oklch(41% 0.085 155) · display: Mukta · body: Noto Sans Devanagari (+ Noto Sans Bengali for read-backs)
+ * nav: kept (a thin top bar: back, meeting and count, summary) · signature: the read-back slip, a register line set big with the ✓ and ✗ under it
+ * states: idle, listening, read-back, awaiting, choose, saving, keypad, voice problem, all done
+ * axes: light/grotesk-sans/chromatic-green · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V3 · weakest: V, a single-column phone screen has few axes to vary; varied it by making the roll a ruled register page beside the work on a laptop */
+/* Hallmark · finish-review: subagent · fix · 7 findings · 5 resolved 2 partial (4: the orange status echo stays, it is the live region; 2: the read-back's last line scrolls under the sticky ✓/✗ by design) · gap: the old green name band read faster at arm's length, not restored */
+/* Hallmark · reworded "₹500 — किस्त है या बचत?" to "₹500: किस्त है या बचत?" · 19 names the dash · dropped the 🔊 and ⚠ emoji for drawn icons · 30a */
+/* Hallmark · dismissed 49 · the keypad link already carries whitespace-nowrap and .mtg-keypad-link nowrap, its two lines are the required Hindi label over its English line */
+/* Hallmark · dismissed F4 · .btn-accent is the soft turmeric choice pair and the roll's current row is a wash, neither is a filled primary; the one filled primary on the meeting screen is ✓ (send shares its recipe) */
+/* Hallmark · waive 39b · controls at 56px and the mic at 128px, per docs/SPEC.md §9 · the bookkeeper taps in a noisy meeting room on a low-cost phone, the spec sets 56px for the mic and the confirm pair */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-/* HisaabSuno palette: deep green (confirmed), turmeric (accent), orange (warning), on cream. */
-@theme {
-  --color-cream: #fbf5e6;
-  --color-cream-2: #f3e9cf;
-  --color-paper: #fffdf7;
-  --color-ink: #2a2620;
-  --color-muted: #6f6656;
-  --color-green-deep: #1d5a3a;
-  --color-green-dark: #133f28;
-  --color-green-soft: #dcebdc;
-  --color-turmeric: #e5a00d;
-  --color-turmeric-soft: #fbe9b7;
-  --color-warn: #c8560a;
-  --color-warn-soft: #fde6cf;
-  --color-danger: #a8261c;
-  --color-line: #e3d7b9;
-  --font-sans: "Noto Sans Devanagari", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+@layer base {
+  /* Devanagari needs room above and below for its matras; never tracked, or the conjuncts break */
+  h1, h2, h3 { line-height: 1.25; letter-spacing: 0; }
+  html { background: var(--color-paper); }
+  body { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 }
 
-html {
-  background: var(--color-cream);
-}
-
-body {
-  background: var(--color-cream);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* tiny English line under every Hindi label */
+/* the small English line under each Hindi label */
 .en {
   display: block;
-  font-size: 0.72rem;
-  line-height: 1.1;
+  font-size: 0.75rem;
+  line-height: 1.25;
   color: var(--color-muted);
   font-weight: 400;
-  letter-spacing: 0.01em;
 }
 .on-dark .en,
 .en-light {
-  color: rgb(255 255 255 / 0.75);
+  color: color-mix(in oklab, var(--color-accent-ink) 82%, transparent);
 }
 
 .card {
   background: var(--color-paper);
-  border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
-  box-shadow: 0 1px 0 rgb(42 38 32 / 0.04), 0 8px 24px -16px rgb(42 38 32 / 0.25);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   min-height: 3.5rem;
-  padding: 0.5rem 1.25rem;
-  border-radius: 1rem;
-  font-weight: 700;
-  line-height: 1.15;
+  padding: var(--space-xs) var(--space-lg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-input);
+  font-weight: 600;
+  line-height: 1.2;
   text-align: center;
-  transition: transform 0.08s ease, background-color 0.15s ease;
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
 .btn:active {
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 .btn:focus-visible,
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 3px solid var(--color-turmeric);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 .btn-primary {
-  background: var(--color-green-deep);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 .btn-primary:hover {
   background: var(--color-green-dark);
 }
 .btn-accent {
-  background: var(--color-turmeric);
+  background: var(--color-turmeric-soft);
+  border-color: var(--color-turmeric);
   color: var(--color-ink);
+}
+.btn-accent:hover {
+  background: var(--color-paper-3);
 }
 .btn-ghost {
   background: transparent;
-  border: 2px solid var(--color-green-deep);
-  color: var(--color-green-deep);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.btn-ghost:hover {
+  background: var(--color-green-soft);
 }
 .btn-danger-ghost {
   background: transparent;
-  border: 2px solid var(--color-line);
+  border-color: var(--color-rule);
   color: var(--color-muted);
 }
+.btn-danger-ghost:hover {
+  background: var(--color-paper-2);
+}
 .btn[disabled] {
-  opacity: 0.5;
+  opacity: 0.55;
+  cursor: not-allowed;
   pointer-events: none;
 }
 
-/* mic button listening animation */
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(229 160 13 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 28px rgb(229 160 13 / 0);
-  }
+/* mic: while listening, a ring breathes out from the button (transform and opacity only) */
+@keyframes ring-out {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.35); opacity: 0; }
 }
 .mic-listening {
-  animation: pulse-ring 1.2s ease-out infinite;
+  position: relative;
+}
+.mic-listening::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-pill);
+  border: 4px solid var(--color-turmeric);
+  animation: ring-out 1.2s var(--ease-out) infinite;
+  pointer-events: none;
 }
 @keyframes bars {
   0%, 100% { transform: scaleY(0.35); }
@@ -120,7 +127,7 @@ input:focus-visible {
   display: inline-block;
   width: 5px;
   height: 22px;
-  margin: 0 2px;
+  margin: 0 var(--space-3xs);
   border-radius: 3px;
   background: currentColor;
   transform-origin: center;
@@ -131,15 +138,293 @@ input:focus-visible {
 .bar:nth-child(4) { animation-delay: 0.45s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mic-listening, .bar { animation: none; }
+  .mic-listening::after, .bar { animation: none; }
+  .btn { transition: background-color var(--dur-short) linear; }
+}
+
+/* ---- the meeting screen: one register page ---- */
+.mtg {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  padding: var(--space-sm) var(--space-md) var(--space-3xl);
+}
+.mtg-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-sm);
+}
+.mtg-progress {
+  grid-column: 1 / -1;
+  height: 3px;
+  margin-top: var(--space-sm);
+  background: var(--color-rule);
+  overflow: hidden;
+}
+.mtg-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.mtg-textlink {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: var(--space-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.mtg-textlink:hover { color: var(--color-green-dark); }
+.mtg-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  font-size: var(--text-xl);
+}
+.mtg-back:hover { background: var(--color-paper-2); }
+
+.mtg-notice {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-warn-soft);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+.mtg-notice .en { color: var(--color-ink-2); }
+.mtg-notice--quiet { background: var(--color-turmeric-soft); text-align: center; }
+
+/* the member's line in the book: roll number in the margin, name, three balances on a ruled row */
+.mtg-member {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-md);
+  padding-block: var(--space-lg) var(--space-md);
+}
+.mtg-roll {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-turmeric-ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.4ch;
+  padding-top: var(--space-2xs);
+}
+.mtg-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+.mtg-name-en { font-size: var(--text-sm); color: var(--color-muted); }
+.mtg-state {
+  display: inline-block;
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.mtg-balances {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-md) 0 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.mtg-balances > div { padding: var(--space-sm) var(--space-xs); }
+.mtg-balances > div:first-child { padding-left: 0; }
+.mtg-balances > div + div { border-left: 1px solid var(--color-rule); }
+.mtg-balances dt { font-size: var(--text-sm); line-height: 1.3; }
+.mtg-balances dd { margin: var(--space-2xs) 0 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); }
+
+/* the moment: the mic, or the read-back slip with ✓ and ✗ */
+.mtg-stage { display: flex; flex-direction: column; padding-block: var(--space-lg); }
+.mtg-mic { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mtg-heard { text-align: center; }
+.mtg-stage:not(.has-draft) .mtg-mic { order: 1; }
+.mtg-stage:not(.has-draft) .mtg-heard { order: 2; }
+.mtg-stage.has-draft .mtg-heard { order: -1; margin-bottom: var(--space-md); text-align: left; }
+.mtg-stage.has-draft .mtg-transcript { margin-top: 0; font-size: var(--text-md); }
+.mtg-stage.has-draft .mtg-mic { padding-top: var(--space-lg); margin-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.mtg-stage.has-draft .mic { width: 5.5rem; height: 5.5rem; }
+.mtg-stage.has-draft .mic svg { width: 36px; height: 36px; }
+.mtg-transcript {
+  margin-top: var(--space-md);
+  min-height: 1.6em;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.mtg-transcript .hint { font-size: var(--text-sm); font-weight: 400; color: var(--color-muted); }
+.mtg-status { margin-top: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.mtg-status .en { color: var(--color-muted); }
+.mtg-status[data-tone="ok"] { color: var(--color-accent); }
+.mtg-status[data-tone="warn"] { color: var(--color-warn); }
+.mtg-status[data-tone="ok"] .en,
+.mtg-status[data-tone="warn"] .en { color: inherit; }
+
+.slip {
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.slip-readback {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.slip-readback svg { flex-shrink: 0; margin-top: 0.3em; color: var(--color-accent); }
+.slip-lines { margin: 0; padding: 0; list-style: none; }
+.slip-lines > .slip-line:first-child { padding-top: 0; }
+.slip-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  border-bottom: 1px solid var(--color-rule);
+}
+.slip-line .amt { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl); line-height: 1.2; color: var(--color-green-dark); font-variant-numeric: tabular-nums; }
+.slip-line--total { border-bottom: 0; border-top: 3px double var(--color-ink-2); margin-top: -1px; }
+.slip-line--total .amt { font-size: var(--text-lg); }
+.slip-line--total .amt.loan { color: var(--color-warn); }
+.slip-empty { margin: 0; font-size: var(--text-lg); font-weight: 600; }
+.slip-warnings { margin: var(--space-md) 0 0; padding: 0 var(--space-sm); list-style: none; border-radius: var(--radius-card); background: var(--color-warn-soft); }
+.slip-warning + .slip-warning { border-top: 1px solid color-mix(in oklab, var(--color-warn) 25%, transparent); }
+.slip-warning {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  color: var(--color-warn);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.slip-warning svg { flex-shrink: 0; margin-top: 0.2em; }
+.slip-warning .en { color: var(--color-warn); }
+
+/* the confirm pair rides the bottom of the screen while the slip is in view */
+.confirm {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+.confirm .btn { min-height: 4.5rem; padding-inline: var(--space-md); font-size: var(--text-lg); white-space: nowrap; text-align: left; }
+.confirm .mark { font-size: var(--text-3xl); line-height: 1; }
+.btn-reject {
+  background: var(--color-paper);
+  border-color: var(--color-warn);
+  color: var(--color-warn);
+}
+.btn-reject:hover { background: var(--color-warn-soft); }
+.btn-reject .en { color: var(--color-warn); }
+
+.choose { padding: var(--space-lg); border: 2px solid var(--color-turmeric); border-radius: var(--radius-card); background: var(--color-paper); }
+.choose-q { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; line-height: 1.3; }
+.choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
+.choose-grid .btn { min-height: 5rem; flex-direction: column; gap: 0; }
+
+/* typing: the fallback, kept quiet under a rule */
+.mtg-type { padding-block: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.mtg-type label { display: block; margin-bottom: var(--space-xs); font-size: var(--text-sm); font-weight: 600; }
+.mtg-type-row { display: flex; gap: var(--space-xs); }
+.mtg-input {
+  min-height: 3.5rem;
+  min-width: 0;
+  flex: 1;
+  padding-inline: var(--space-sm);
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background: var(--color-paper);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+.mtg-input::placeholder { color: var(--color-muted); }
+.mtg-input:focus-visible { outline-offset: 0; }
+.mtg-keypad-link {
+  margin-top: var(--space-sm);
+  min-height: 48px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* the roll: a ruled register page */
+.roll { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.roll h2 { font-size: var(--text-lg); color: var(--color-ink); }
+.roll ol { margin: var(--space-sm) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--color-ink-2); }
+.roll li { border-bottom: 1px solid var(--color-rule); }
+.roll button {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.roll button:hover { background: var(--color-paper-2); }
+.roll button[aria-current="true"] { background: var(--color-turmeric-soft); }
+.roll .no { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); text-align: right; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.roll .who { font-weight: 600; line-height: 1.3; }
+.roll .st { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.roll .st[data-state="done"] { color: var(--color-accent); }
+.mtg-engine { margin-top: var(--space-lg); font-size: var(--text-xs); color: var(--color-muted); text-align: center; }
+
+/* a laptop: the work on the left, the roll as the register page beside it */
+@media (min-width: 60rem) {
+  .mtg { max-width: 920px; padding-inline: var(--space-xl); }
+  .mtg-body { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: var(--space-2xl); align-items: start; }
+  .mtg-work { grid-column: 1; }
+  .roll { grid-column: 2; grid-row: 1; border-top: 0; padding-top: var(--space-lg); position: sticky; top: var(--space-md); }
 }
 
 /* ---- print: the register ---- */
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
-  html, body { background: #fff !important; }
+  html, body { background: var(--color-print-ground) !important; }
   .no-print { display: none !important; }
   .print-sheet { max-width: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
   table.register { font-size: 11pt; }
-  table.register th, table.register td { border: 1px solid #000 !important; }
+  table.register th, table.register td { border: 1px solid var(--color-print-ink) !important; }
 }

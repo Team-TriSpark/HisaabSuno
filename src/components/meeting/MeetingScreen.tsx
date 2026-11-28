@@ -394,200 +394,239 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   const canConfirm = awaiting && !!preview?.readback;
   const draftForCurrent = preview && (preview.memberId === current.id || preview.memberId === null) ? preview : null;
 
+  const hasDraft = !!draftForCurrent?.fields || (!!choice && phase === "choose");
+  const currentEntry = byId.get(current.id);
+  const voiceLines = (
+    <>
+      <p className="mtg-transcript" aria-label="Transcript">
+        {transcript ? `“${transcript}”` : <span className="hint">उदाहरण: &ldquo;सौ बचत पाँच सौ किस्त&rdquo;</span>}
+      </p>
+      <p role="status" aria-live="polite" className="mtg-status" data-tone={status.tone}>
+        {status.hi}
+        <span className="en">{status.en}</span>
+      </p>
+    </>
+  );
+
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[480px] px-4 pb-28 pt-3">
-      <header className="mb-3 flex items-center gap-3">
-        <Link href="/" aria-label="होम / Home" className="btn btn-ghost !min-h-12 !w-12 !rounded-full !p-0 text-xl">
+    <div className="mtg">
+      <header className="mtg-bar">
+        <Link href="/" aria-label="होम / Home" className="mtg-back">
           ←
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <h1 className="truncate text-lg font-bold text-green-dark">
+            <h1 className="truncate !text-lg text-green-dark">
               <Bi hi="मीटिंग" en={group.name} />
             </h1>
-            <span className="text-sm font-semibold tabular-nums text-green-dark">
+            <span className="font-display text-lg font-bold tabular-nums text-green-dark">
               {done}/{members.length}
             </span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-cream-2" role="progressbar" aria-valuemin={0} aria-valuemax={members.length} aria-valuenow={done}>
-            <div className="h-full rounded-full bg-green-deep transition-all" style={{ width: `${(done / members.length) * 100}%` }} />
-          </div>
         </div>
-        <Link href={`/meeting/${meetingId}/summary`} className={`btn !min-h-12 !px-3 text-sm ${allDone ? "btn-primary on-dark" : "btn-ghost"}`}>
+        <Link href={`/meeting/${meetingId}/summary`} className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
           <Bi hi="कुल हिसाब" en="Summary" />
         </Link>
+        <div className="mtg-progress" role="progressbar" aria-valuemin={0} aria-valuemax={members.length} aria-valuenow={done}>
+          <span style={{ transform: `scaleX(${done / members.length})` }} />
+        </div>
       </header>
 
       {/* banners */}
       {problem && (
-        <div role="alert" className="mb-3 rounded-xl border border-warn bg-warn-soft p-3 text-sm">
+        <div role="alert" className="mtg-notice">
           {problem === "unsupported" && (
             <>
               इस ब्राउज़र में बोलकर एंट्री नहीं हो सकती। Chrome या Edge में खोलिए। अभी नीचे टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en !text-ink/70">Voice input is not available in this browser (use Chrome or Edge). Type the phrase or use the keypad.</span>
+              <span className="en">Voice input is not available in this browser (use Chrome or Edge). Type the phrase or use the keypad.</span>
             </>
           )}
           {problem === "denied" && (
             <>
               माइक की अनुमति नहीं मिली। ब्राउज़र में माइक की अनुमति दीजिए। तब तक टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en !text-ink/70">Microphone permission was denied. Allow it in the browser, or type / use the keypad.</span>
+              <span className="en">Microphone permission was denied. Allow it in the browser, or type / use the keypad.</span>
             </>
           )}
           {problem === "nomic" && (
             <>
               माइक नहीं मिला। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en !text-ink/70">No microphone found. Type or use the keypad.</span>
+              <span className="en">No microphone found. Type or use the keypad.</span>
             </>
           )}
           {problem === "network" && (
             <>
               आवाज़ पहचान सेवा तक नहीं पहुँच पाए। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en !text-ink/70">Speech recognition service unreachable. Type or use the keypad.</span>
+              <span className="en">Speech recognition service unreachable. Type or use the keypad.</span>
             </>
           )}
         </div>
       )}
       {fellBack && (
-        <div role="status" className="mb-3 rounded-xl border border-line bg-turmeric-soft p-2 text-center text-sm">
+        <div role="status" className="mtg-notice mtg-notice--quiet">
           Sarvam unavailable, using browser voice
-          <span className="en !text-ink/70">Sarvam उपलब्ध नहीं, ब्राउज़र की आवाज़ इस्तेमाल हो रही है</span>
+          <span className="en">Sarvam उपलब्ध नहीं, ब्राउज़र की आवाज़ इस्तेमाल हो रही है</span>
         </div>
       )}
 
-      {/* current member */}
-      <section className="card mb-3 overflow-hidden" aria-label="Current member">
-        <div className="flex items-center gap-3 bg-green-deep px-4 py-3 text-white">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-turmeric text-lg font-bold text-ink">{current.rollNo}</span>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-2xl font-bold leading-tight">{current.nameHi}</div>
-            <div className="text-sm text-white/80">{current.nameEn}</div>
-          </div>
-          {byId.get(current.id) && (
-            <span className="rounded-full bg-white/15 px-2 py-1 text-xs font-bold">{byId.get(current.id)!.absent ? "अनुपस्थित" : "दर्ज ✓"}</span>
-          )}
-        </div>
-        <dl className="grid grid-cols-3 divide-x divide-line text-center">
-          <div className="px-1 py-3">
-            <dt>
-              <Bi hi="बचत" en="Savings" />
-            </dt>
-            <dd className="mt-1 font-bold text-green-deep">
-              <Rupees n={current.savings} />
-            </dd>
-          </div>
-          <div className="px-1 py-3">
-            <dt>
-              <Bi hi="बाकी लोन" en="Loan left" />
-            </dt>
-            <dd className="mt-1 font-bold text-warn">
-              <Rupees n={current.loanLeft} />
-            </dd>
-          </div>
-          <div className="px-1 py-3">
-            <dt>
-              <Bi hi="आम किस्त" en="Usual instalment" />
-            </dt>
-            <dd className="mt-1 font-bold">
-              <Rupees n={current.usualInstalment} />
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* entry card */}
-      {draftForCurrent?.fields && <EntryCard preview={draftForCurrent} />}
-
-      {/* choices */}
-      {choice && phase === "choose" && (
-        <section className="card mb-3 border-2 border-turmeric p-3" aria-label="Choose">
-          {choice.kind === "name" ? (
-            <>
-              <p className="mb-2 font-bold">
-                किसकी एंट्री है?<span className="en">Whose entry is this?</span>
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {choice.candidates.map((id) => {
-                  const m = members.find((x) => x.id === id)!;
-                  return (
-                    <button key={id} onClick={() => onChoose(id)} className="btn btn-accent !min-h-20 flex-col">
-                      <span className="text-xl">{m.nameHi.split(" ")[0]}</span>
-                      <span className="text-xs font-normal">{m.nameEn}</span>
-                    </button>
-                  );
-                })}
+      <div className="mtg-body">
+        <div className="mtg-work">
+          {/* current member: her line in the book */}
+          <section className="mtg-member" aria-label="Current member">
+            <span className="mtg-roll">{current.rollNo}</span>
+            <div className="min-w-0">
+              <h2 className="mtg-name truncate">{current.nameHi}</h2>
+              <div className="mtg-name-en">{current.nameEn}</div>
+              {currentEntry && <span className="mtg-state">{currentEntry.absent ? "अनुपस्थित" : "दर्ज ✓"}</span>}
+            </div>
+            <dl className="mtg-balances">
+              <div>
+                <dt>
+                  <Bi hi="बचत" en="Savings" />
+                </dt>
+                <dd className="text-green-deep">
+                  <Rupees n={current.savings} />
+                </dd>
               </div>
-            </>
-          ) : (
-            <>
-              <p className="mb-2 font-bold">
-                <Rupees n={choice.amount} /> — किस्त है या बचत?<span className="en">Instalment or savings?</span>
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {choice.options.map((o) => (
-                  <button key={o} onClick={() => onChoose(o)} className="btn btn-accent !min-h-20 flex-col">
-                    <span className="text-xl">{CATEGORY_LABEL[o].hi}</span>
-                    <span className="text-xs font-normal">{CATEGORY_LABEL[o].en}</span>
+              <div>
+                <dt>
+                  <Bi hi="बाकी लोन" en="Loan left" />
+                </dt>
+                <dd className="text-warn">
+                  <Rupees n={current.loanLeft} />
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Bi hi="आम किस्त" en="Usual instalment" />
+                </dt>
+                <dd>
+                  <Rupees n={current.usualInstalment} />
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <div className={`mtg-stage${hasDraft ? " has-draft" : ""}`}>
+            {/* what she said (placed first by CSS), the slip, then the confirm pair */}
+            {draftForCurrent?.fields && !(phase === "choose" && choice?.kind === "category") && <EntryCard preview={draftForCurrent} />}
+
+            {/* choices */}
+            {choice && phase === "choose" && (
+              <section className="choose" aria-label="Choose">
+                {choice.kind === "name" ? (
+                  <>
+                    <p className="choose-q">
+                      किसकी एंट्री है?<span className="en">Whose entry is this?</span>
+                    </p>
+                    <div className="choose-grid">
+                      {choice.candidates.map((id) => {
+                        const m = members.find((x) => x.id === id)!;
+                        return (
+                          <button type="button" key={id} onClick={() => onChoose(id)} className="btn btn-accent">
+                            <span className="font-display text-2xl">{m.nameHi.split(" ")[0]}</span>
+                            <span className="text-sm font-normal">{m.nameEn}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="choose-q">
+                      <Rupees n={choice.amount} />: किस्त है या बचत?<span className="en">Instalment or savings?</span>
+                    </p>
+                    <div className="choose-grid">
+                      {choice.options.map((o) => (
+                        <button type="button" key={o} onClick={() => onChoose(o)} className="btn btn-accent">
+                          <span className="font-display text-2xl">{CATEGORY_LABEL[o].hi}</span>
+                          <span className="text-sm font-normal">{CATEGORY_LABEL[o].en}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+
+            {/* one live region, never remounted: CSS moves it under the mic when no draft shows */}
+            <div className="mtg-heard">{voiceLines}</div>
+
+            {canConfirm && (
+              <div className="confirm">
+                <button type="button" onClick={askCorrection} aria-label="नहीं, सुधारें / No, correct it" className="btn btn-reject">
+                  <span className="mark" aria-hidden>
+                    ✗
+                  </span>
+                  <Bi hi="नहीं, सुधारें" en="No, correct" />
+                </button>
+                <button type="button" onClick={saveDraft} aria-label="हाँ, सही है / Yes, correct" className="btn btn-primary on-dark">
+                  <span className="mark" aria-hidden>
+                    ✓
+                  </span>
+                  <Bi hi="हाँ, सही है" en="Yes, save" />
+                </button>
+              </div>
+            )}
+
+            {/* mic */}
+            <section className="mtg-mic">
+              <MicButton listening={phase === "listening"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
+            </section>
+          </div>
+
+          {/* typed phrase */}
+          <form onSubmit={onTypedSubmit} className="mtg-type">
+            <label htmlFor="typed">
+              बोलने की जगह टाइप करें
+              <span className="en">Type the phrase (same as speaking), e.g. Sunita 100 bachat 500 kisht</span>
+            </label>
+            <div className="mtg-type-row">
+              <input
+                id="typed"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                autoComplete="off"
+                placeholder="100 बचत 500 किस्त"
+                className="mtg-input"
+              />
+              <button type="submit" className="btn btn-primary on-dark !px-4">
+                <Bi hi="भेजें" en="Send" />
+              </button>
+            </div>
+            <button type="button" onClick={() => setKeypad(true)} className="mtg-keypad-link whitespace-nowrap">
+              नंबर कीपैड खोलें<span className="en">Open number keypad</span>
+            </button>
+          </form>
+        </div>
+
+        {/* all members: the register page */}
+        <section className="roll" aria-label="Members">
+          <h2>
+            <Bi hi="सभी सदस्य" en="All members" />
+          </h2>
+          <ol>
+            {members.map((m, i) => {
+              const e = byId.get(m.id);
+              const state = !e ? "pending" : e.absent ? "absent" : "done";
+              return (
+                <li key={m.id}>
+                  <button type="button" onClick={() => selectMember(i)} aria-current={i === idx}>
+                    <span className="no">{m.rollNo}</span>
+                    <span className="min-w-0">
+                      <span className="who block truncate">{m.nameHi}</span>
+                      <span className="en">{m.nameEn}</span>
+                    </span>
+                    <span className="st" data-state={state}>
+                      {state === "done" ? "दर्ज ✓" : state === "absent" ? "अनुपस्थित" : "बाकी"}
+                    </span>
                   </button>
-                ))}
-              </div>
-            </>
-          )}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mtg-engine">{label === "sarvam" ? "Voice engine: Sarvam" : "Voice engine: Browser (free)"}</p>
         </section>
-      )}
-
-      {/* mic */}
-      <section className="mb-3 flex flex-col items-center">
-        <MicButton listening={phase === "listening"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
-        <p className="mt-3 min-h-6 max-w-full break-words px-2 text-center text-lg font-semibold text-ink" aria-label="Transcript">
-          {transcript ? `“${transcript}”` : <span className="text-sm font-normal text-muted">उदाहरण: &ldquo;सौ बचत पाँच सौ किस्त&rdquo;</span>}
-        </p>
-        <p role="status" aria-live="polite" className={`mt-1 rounded-xl px-3 py-2 text-center text-sm font-semibold ${status.tone === "ok" ? "bg-green-soft text-green-dark" : status.tone === "warn" ? "bg-warn-soft text-warn" : "bg-cream-2 text-ink"}`}>
-          {status.hi}
-          <span className="en !text-current opacity-80">{status.en}</span>
-        </p>
-      </section>
-
-      {/* confirm / reject */}
-      {canConfirm && (
-        <div className="mb-4 grid grid-cols-2 gap-3">
-          <button onClick={askCorrection} aria-label="नहीं, सुधारें / No, correct it" className="btn !min-h-16 border-2 border-warn bg-warn-soft text-warn">
-            <span className="text-3xl" aria-hidden>
-              ✗
-            </span>
-            <Bi hi="नहीं, सुधारें" en="No, correct" />
-          </button>
-          <button onClick={saveDraft} aria-label="हाँ, सही है / Yes, correct" className="btn btn-primary on-dark !min-h-16">
-            <span className="text-3xl" aria-hidden>
-              ✓
-            </span>
-            <Bi hi="हाँ, सही है" en="Yes, save" />
-          </button>
-        </div>
-      )}
-
-      {/* typed phrase */}
-      <form onSubmit={onTypedSubmit} className="card mb-3 p-3">
-        <label htmlFor="typed" className="mb-1 block text-sm font-semibold">
-          बोलने की जगह टाइप करें
-          <span className="en">Type the phrase (same as speaking), e.g. Sunita 100 bachat 500 kisht</span>
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="typed"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            autoComplete="off"
-            placeholder="100 बचत 500 किस्त"
-            className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-line bg-white px-3 text-lg"
-          />
-          <button type="submit" className="btn btn-primary on-dark !min-h-14 !px-4">
-            <Bi hi="भेजें" en="Send" />
-          </button>
-        </div>
-        <button type="button" onClick={() => setKeypad(true)} className="mt-2 w-full rounded-xl py-2 text-sm font-semibold text-green-deep underline">
-          नंबर कीपैड खोलें<span className="en">Open number keypad</span>
-        </button>
-      </form>
+      </div>
 
       {keypad && (
         <Keypad
@@ -597,39 +636,6 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           onSubmit={onKeypad}
         />
       )}
-
-      {/* all members */}
-      <section aria-label="Members">
-        <h2 className="mb-2 text-base font-bold text-green-dark">
-          <Bi hi="सभी सदस्य" en="All members" />
-        </h2>
-        <ul className="card divide-y divide-line">
-          {members.map((m, i) => {
-            const e = byId.get(m.id);
-            const state = !e ? "pending" : e.absent ? "absent" : "done";
-            return (
-              <li key={m.id}>
-                <button onClick={() => selectMember(i)} aria-current={i === idx} className={`flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left ${i === idx ? "bg-turmeric-soft" : ""}`}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-soft text-sm font-bold text-green-dark">{m.rollNo}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{m.nameHi}</span>
-                    <span className="en">{m.nameEn}</span>
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-bold ${state === "done" ? "bg-green-deep text-white" : state === "absent" ? "bg-cream-2 text-muted" : "border border-line text-muted"}`}
-                  >
-                    {state === "done" ? "दर्ज ✓" : state === "absent" ? "अनुपस्थित" : "बाकी"}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <p className="mt-4 text-center text-xs text-muted">
-        {label === "sarvam" ? "Voice engine: Sarvam" : "Voice engine: Browser (free)"}
-      </p>
     </div>
   );
 }

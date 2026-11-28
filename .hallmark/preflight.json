@@ -1,0 +1,10 @@
+{ "scanned": "2026-11-28",
+  "findings": {
+    "fonts": "Noto Sans Devanagari 400/600/700 via @fontsource (src/app/layout.tsx:2-4); @fontsource/mukta installed, unused; no Bengali face (package.json:12-13)",
+    "palette": "Tailwind v4 @theme hex tokens: cream #fbf5e6, green-deep #1d5a3a, turmeric #e5a00d, warn #c8560a (src/app/globals.css:4-20); brand stated in docs/SPEC.md §9",
+    "motion": "none beyond CSS keyframes (mic pulse, bars) in globals.css:104-131",
+    "spacing": "Tailwind default 4pt scale",
+    "framework": "Next.js 16.4.6 App Router, React 19.3, Tailwind 4.3 (package.json)"
+  },
+  "preserve": ["brand: deep green, turmeric/orange, cream", "Noto Sans Devanagari via npm", "every route, handler, state machine, prop, id, data-testid, meaningful wording"],
+  "introduce": ["tokens.css + base.css (scaffold --brand --scope app)", "meeting screen composition", "Bengali face via @fontsource"] }
