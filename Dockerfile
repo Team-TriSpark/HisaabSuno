@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1
+# Multi-stage build on node:22-bookworm-slim. better-sqlite3 ships a prebuilt linux-x64/arm64 binary
+# (glibc), so no compiler is needed; the runtime image uses the same base so the binary loads.
+
+FROM node:22-bookworm-slim AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+# --ignore-scripts: better-sqlite3 loads its bundled prebuilt binary, the implicit node-gyp step would need python and a compiler.
+RUN npm ci --ignore-scripts
+
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:22-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    DATABASE_PATH=/data/hisaabsuno.db
+# /data is the named volume: SQLite file lives here and survives rebuilds.
+RUN mkdir -p /data && chown node:node /data
+COPY --from=build --chown=node:node /app/.next/standalone ./
+# The file tracer keeps only some prebuilt binaries; take the whole package so linux-arm64 (Apple Silicon hosts) works too.
+COPY --from=deps --chown=node:node /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+USER node
+VOLUME ["/data"]
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/api/voice').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "server.js"]
