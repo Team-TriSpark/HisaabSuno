@@ -11,6 +11,33 @@
   "footer": "none",
   "imagery": "none",
   "photos": [],
+  "entry": "/, /meeting/[id]/summary, /meetings/[id]/register, /members/[id]",
+  "fingerprint": "register-page/ruled-rows/slip/roll-beside/brand-green",
+  "sections": [
+   "home: group page, action, past meetings, roll",
+   "summary: slip, attendance, pending, cash, close",
+   "register: ruled sheet",
+   "passbook: member line, listen, history"
+  ],
+  "signature": "the ruled register and the green roll tab",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "spread the meeting-screen system to the other screens",
+  "date": "2026-11-28"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "hero": "none",
+  "nav": "kept top bar",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
   "entry": "/meeting/[id]",
   "fingerprint": "register-page/ruled-rows/slip/sticky-confirm/roll-beside/brand-green",
   "sections": [
