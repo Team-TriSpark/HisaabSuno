@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bi } from "./Bi";
+import { MicIcon } from "./Icons";
 
 export function StartMeetingButton({ resume }: { resume?: number }) {
   const router = useRouter();
@@ -29,10 +30,8 @@ export function StartMeetingButton({ resume }: { resume?: number }) {
 
   return (
     <div>
-      <button onClick={start} disabled={busy} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
-        <span className="text-2xl" aria-hidden>
-          🎙
-        </span>
+      <button type="button" onClick={start} disabled={busy} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
+        <MicIcon size={28} />
         {resume ? <Bi hi="मीटिंग जारी रखें" en="Resume meeting" /> : <Bi hi="मीटिंग शुरू करें" en="Start meeting" />}
       </button>
       {err && (
@@ -59,22 +58,22 @@ export function ResetDemoButton() {
 
   if (!confirming) {
     return (
-      <button onClick={() => setConfirming(true)} className="btn btn-danger-ghost w-full">
+      <button type="button" onClick={() => setConfirming(true)} className="btn btn-danger-ghost w-full">
         <Bi hi="डेमो रीसेट करें" en="Reset demo" />
       </button>
     );
   }
   return (
-    <div className="card p-3" role="alertdialog" aria-label="Reset demo">
+    <div className="well" role="alertdialog" aria-label="Reset demo">
       <p className="mb-3 text-sm">
         सारा डेटा मिटाकर डेमो वापस लाएँ?
         <span className="en">Erase everything and restore the demo group?</span>
       </p>
       <div className="flex gap-2">
-        <button onClick={reset} disabled={busy} className="btn btn-primary on-dark flex-1">
+        <button type="button" onClick={reset} disabled={busy} className="btn btn-primary on-dark flex-1">
           <Bi hi="हाँ, रीसेट" en="Yes, reset" />
         </button>
-        <button onClick={() => setConfirming(false)} className="btn btn-ghost flex-1">
+        <button type="button" onClick={() => setConfirming(false)} className="btn btn-ghost flex-1">
           <Bi hi="रहने दें" en="Cancel" />
         </button>
       </div>
