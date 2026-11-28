@@ -1,4 +1,4 @@
-/* Hallmark · shape: app screen · genre: editorial (inferred) · theme: brand · redesign: full · pilot: /meeting/[id]
+/* Hallmark · shape: app screen · genre: editorial (inferred) · theme: brand · redesign: full · pages: /meeting/[id], /, /meeting/[id]/summary, /meetings/[id]/register, /members/[id]
  * paper: oklch(96.8% 0.022 88) · accent: oklch(41% 0.085 155) · display: Mukta · body: Noto Sans Devanagari (+ Noto Sans Bengali for read-backs)
  * nav: kept (a thin top bar: back, meeting and count, summary) · signature: the read-back slip, a register line set big with the ✓ and ✗ under it
  * states: idle, listening, read-back, awaiting, choose, saving, keypad, voice problem, all done
@@ -6,6 +6,11 @@
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V3 · weakest: V, a single-column phone screen has few axes to vary; varied it by making the roll a ruled register page beside the work on a laptop */
 /* Hallmark · finish-review: subagent · fix · 7 findings · 5 resolved 2 partial (4: the orange status echo stays, it is the live region; 2: the read-back's last line scrolls under the sticky ✓/✗ by design) · gap: the old green name band read faster at arm's length, not restored */
 /* Hallmark · reworded "₹500 — किस्त है या बचत?" to "₹500: किस्त है या बचत?" · 19 names the dash · dropped the 🔊 and ⚠ emoji for drawn icons · 30a */
+/* Hallmark · reworded "उपस्थित N · अनुपस्थित N / Present · absent" to "उपस्थित N, अनुपस्थित N / Present, absent" (summary), "₹N जमा · N उपस्थित / Collected · present / absent" to commas (home), "गिना हुआ कैश ₹ · होना चाहिए ₹" and the passbook history lines to commas and a list, "स्वयं सहायता समूह · Self-help group" from an eyebrow to the group's subtitle, "क्र. N" eyebrow to the green roll tab (its aria-label keeps the words) · 63, 54, 67 */
+/* Hallmark · reworded "उपस्थित 1 · अनुपस्थित 0 present · absent" to "उपस्थित 1, अनुपस्थित 0 present, absent" · 63 */
+/* Hallmark · reworded "उपस्थित 7 · अनुपस्थित 1 present · absent" to "उपस्थित 7, अनुपस्थित 1 present, absent" · 63 */
+/* Hallmark · dismissed 23 · on the open summary at 1280 the green is the mic, the Check button and the one filled Close meeting action, about 5.2%, all controls */
+/* Hallmark · dismissed F25 · on the register's phone view the S.No and name columns are pinned (sticky) while the figures scroll; the column order is the paper SHG book's and stays */
 /* Hallmark · dismissed 49 · the keypad link already carries whitespace-nowrap and .mtg-keypad-link nowrap, its two lines are the required Hindi label over its English line */
 /* Hallmark · dismissed F4 · .btn-accent is the soft turmeric choice pair and the roll's current row is a wash, neither is a filled primary; the one filled primary on the meeting screen is ✓ (send shares its recipe) */
 /* Hallmark · waive 39b · controls at 56px and the mic at 128px, per docs/SPEC.md §9 · the bookkeeper taps in a noisy meeting room on a low-cost phone, the spec sets 56px for the mic and the confirm pair */
@@ -402,7 +407,8 @@ input:focus-visible {
 .roll h2 { font-size: var(--text-lg); color: var(--color-ink); }
 .roll ol { margin: var(--space-sm) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--color-ink-2); }
 .roll li { border-bottom: 1px solid var(--color-rule); }
-.roll button {
+.roll ol button,
+.roll .roll-row {
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr) auto;
   align-items: center;
@@ -415,8 +421,10 @@ input:focus-visible {
   border: 0;
   cursor: pointer;
 }
-.roll button:hover { background: var(--color-paper-2); }
-.roll button[aria-current="true"] { background: var(--color-turmeric-soft); }
+.roll ol button:hover,
+.roll .roll-row:hover { background: var(--color-paper-2); }
+.roll .roll-row { text-decoration: none; color: inherit; }
+.roll ol button[aria-current="true"] { background: var(--color-turmeric-soft); }
 .roll .no { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); text-align: right; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .roll button[aria-current="true"] .no { justify-self: end; min-width: 2rem; height: 2rem; padding-inline: var(--space-2xs); font-size: var(--text-lg); }
 .roll .who { font-weight: 600; line-height: 1.3; }
@@ -449,6 +457,117 @@ input:focus-visible {
   .roll { grid-column: 2; grid-row: 1; border-top: 0; padding-top: var(--space-lg); position: sticky; top: var(--space-md); }
 }
 
+/* ---- the other pages: the same book, composed per page ---- */
+.page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  padding: var(--space-sm) var(--space-md) var(--space-3xl);
+}
+.page-bar { padding-bottom: var(--space-sm); margin-bottom: var(--space-md); border-bottom: 3px solid var(--color-rule); }
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.mark:hover { background: var(--color-green-dark); }
+.page-cols { display: grid; gap: var(--space-xl); }
+.page-main, .page-side { display: grid; gap: var(--space-xl); align-content: start; min-width: 0; }
+.roll.page-side, .ledger.page-side { display: block; }
+.page-action { display: grid; gap: var(--space-sm); }
+.page-foot { display: grid; gap: var(--space-md); margin-top: var(--space-lg); }
+
+.book-head { padding-top: var(--space-xs); }
+.book-title { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.15; color: var(--color-ink); max-width: none; }
+.book-sub { display: block; margin-top: var(--space-2xs); font-weight: 600; color: var(--color-green-dark); }
+.book-note { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.figures dd { font-size: var(--text-xl); }
+.figures--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.figures--two dd { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; }
+.sheet-date { text-align: left; }
+@media (min-width: 48rem) { .sheet-date { text-align: right; } }
+@media (max-width: 59.99rem) { .roll.page-side { border-top: 0; padding-top: 0; } }
+
+.ledger h2 { font-size: var(--text-lg); color: var(--color-ink); }
+.ledger > ul { margin: var(--space-sm) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--color-ink-2); }
+.ledger-row { display: flex; align-items: center; gap: var(--space-sm); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+.ledger-row--stack { display: grid; gap: var(--space-2xs); }
+.ledger-date { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ledger-text { margin-top: var(--space-xs); }
+.ledger-empty { margin-top: var(--space-sm); padding-block: var(--space-md); border-top: 2px solid var(--color-ink-2); color: var(--color-muted); }
+.ledger-items { display: flex; flex-wrap: wrap; column-gap: var(--space-lg); row-gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.engine-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding-block: var(--space-sm); border-top: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); }
+
+.well {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+.well > svg { flex-shrink: 0; margin-top: 0.2em; }
+.well--ok { background: var(--color-green-soft); color: var(--color-green-dark); font-weight: 700; }
+.well--ok .en { color: var(--color-green-dark); }
+.well--warn { background: var(--color-warn-soft); color: var(--color-warn); }
+.well--warn .en { color: var(--color-warn); }
+.page > .well { margin-bottom: var(--space-lg); }
+
+.sum-slip { border: 1px solid var(--color-rule); }
+.slip-line--aside .amt { font-size: var(--text-lg); color: var(--color-turmeric-ink); }
+.sum-expected { align-items: center; padding-top: var(--space-md); }
+.sum-expected .amt { font-size: var(--text-3xl); color: var(--color-green-dark); }
+
+.cash { padding-top: var(--space-lg); border-top: 2px solid var(--color-ink-2); }
+.cash-q { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-ink); }
+.cash-input { display: grid; justify-items: center; gap: var(--space-lg); margin-top: var(--space-lg); }
+.cash-input .mic { width: 6rem; height: 6rem; }
+.cash-input .mic svg { width: 40px; height: 40px; }
+.cash-result { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 3px double var(--color-ink-2); }
+.cash-verdict { margin-top: var(--space-2xs); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1.25; color: var(--color-warn); }
+.cash-result[data-status="match"] .cash-verdict { color: var(--color-green-dark); }
+.cash-verdict .en { color: inherit; font-family: var(--font-body); }
+
+/* the register: one sheet of the paper book */
+.page--sheet { max-width: 1040px; }
+.sheet { padding: var(--space-lg) 0; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-sm); padding-bottom: var(--space-md); }
+.sheet-scroll { overflow-x: auto; }
+.sheet-scroll:focus-visible { outline-offset: 4px; }
+table.register { width: 100%; min-width: 760px; border-collapse: collapse; font-size: var(--text-sm); }
+table.register th, table.register td { border-bottom: 1px solid var(--color-rule); padding: var(--space-xs); vertical-align: middle; }
+table.register thead th { text-align: left; vertical-align: bottom; font-weight: 700; border-top: 2px solid var(--color-ink-2); border-bottom: 2px solid var(--color-ink-2); }
+table.register tbody tr { height: 3rem; }
+table.register td + td, table.register th + th { border-left: 1px solid var(--color-rule); }
+table.register .num { text-align: right; font-variant-numeric: tabular-nums; }
+table.register .c-no { text-align: center; font-family: var(--font-display); font-weight: 700; color: var(--color-muted); }
+table.register .c-name { font-weight: 600; }
+table.register .c-absent { text-align: center; color: var(--color-muted); }
+table.register .c-sign { width: 10rem; }
+table.register tfoot td { font-weight: 700; border-top: 3px double var(--color-ink-2); border-bottom: 0; }
+.sheet-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin: var(--space-lg) 0 0; font-size: var(--text-sm); }
+.sheet-figures dd { margin: var(--space-2xs) 0 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sheet-sign { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-2xl); text-align: center; font-size: var(--text-sm); }
+.sheet-sign > div { padding-top: var(--space-2xs); border-top: 1px solid var(--color-ink); }
+/* on a phone the row's number and name stay in view while the figures scroll */
+@media (max-width: 59.99rem) {
+  table.register .c-no, table.register thead th:first-child { position: sticky; left: 0; z-index: var(--z-raised); width: 2.5rem; min-width: 2.5rem; background: var(--color-paper); }
+  table.register .c-name, table.register thead th:nth-child(2) { position: sticky; left: 2.5rem; z-index: var(--z-raised); background: var(--color-paper); box-shadow: 1px 0 0 var(--color-rule); }
+  table.register tfoot td:first-child { position: sticky; left: 0; z-index: var(--z-raised); background: var(--color-paper); }
+}
+@media (min-width: 48rem) { .sheet-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (min-width: 60rem) {
+  .page--wide { max-width: 1040px; padding-inline: var(--space-xl); }
+  .page--wide .page-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: var(--space-2xl); }
+}
+
 /* ---- print: the register ---- */
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
@@ -456,5 +575,20 @@ input:focus-visible {
   .no-print { display: none !important; }
   .print-sheet { max-width: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
   table.register { font-size: 11pt; }
-  table.register th, table.register td { border: 1px solid var(--color-print-ink) !important; }
+  table.register th, table.register td { border: 1px solid var(--color-print-ink) !important; position: static !important; background: none !important; box-shadow: none !important; }
+  table.register { min-width: 0; }
+  .sheet-scroll { overflow: visible; }
+  .page--sheet { max-width: none; padding: 0; }
+  .sheet-sign > div { border-top-color: var(--color-print-ink); }
+  /* one A4 landscape sheet: tighter rows, the totals and signatures kept together */
+  .sheet { padding: 0; }
+  .sheet-head { padding-bottom: 3mm; }
+  .book-title { font-size: 18pt; }
+  table.register { font-size: 9.5pt; }
+  table.register tbody tr { height: auto; }
+  table.register th, table.register td { padding: 1.2mm 2mm; }
+  .sheet-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4mm; gap: 3mm; }
+  .sheet-figures dd { font-size: 13pt; }
+  .sheet-close { break-inside: avoid; page-break-inside: avoid; }
+  .sheet-sign { margin-top: 12mm; }
 }

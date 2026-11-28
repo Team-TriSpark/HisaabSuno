@@ -1,5 +1,7 @@
 "use client";
 
+import { MicIcon } from "@/components/Icons";
+
 export function MicButton({
   listening,
   busy,
@@ -35,11 +37,7 @@ export function MicButton({
             <span className="bar" />
           </span>
         ) : (
-          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor" />
-            <path d="M5 11a7 7 0 0 0 14 0" />
-            <path d="M12 18v3.5M8.5 21.5h7" />
-          </svg>
+          <MicIcon size={52} />
         )}
       </button>
       <span className="mt-3 text-lg font-semibold text-green-dark">

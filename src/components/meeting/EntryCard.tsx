@@ -1,4 +1,5 @@
 import { Bi, Rupees } from "@/components/Bi";
+import { SpeakerIcon, WarnIcon } from "@/components/Icons";
 import type { PreviewResult } from "@/lib/service";
 
 const FIELD_LABELS = [
@@ -8,24 +9,6 @@ const FIELD_LABELS = [
   { key: "fine", hi: "जुर्माना", en: "Fine" },
   { key: "loanRequest", hi: "लोन माँग", en: "Loan request" },
 ] as const;
-
-function SpeakerIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
-      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-    </svg>
-  );
-}
-
-function WarnIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3.5 2.5 20h19z" />
-      <path d="M12 10v4.5M12 17.2v.3" />
-    </svg>
-  );
-}
 
 /** The parsed entry: fields, projected balances, warnings, and the exact sentence that is read back. */
 export function EntryCard({ preview }: { preview: PreviewResult }) {
