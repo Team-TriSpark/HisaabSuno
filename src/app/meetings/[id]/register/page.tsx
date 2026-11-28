@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
@@ -7,6 +8,7 @@ import { formatIndian } from "@/lib/readback";
 import { register, ServiceError } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "मीटिंग रजिस्टर / Meeting register" };
 
 const n = (v: number) => (v ? formatIndian(v) : "–");
 
@@ -37,7 +39,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
 
       {r.meeting.status === "open" && (
         <p className="no-print mtg-notice">
-          मीटिंग अभी खुली है, आँकड़े अनुमानित हैं<span className="en">Meeting still open: totals are projected</span>
+          मीटिंग अभी खुली है, आँकड़े अनुमानित हैं<span className="en" lang="en">Meeting still open: totals are projected</span>
         </p>
       )}
 
@@ -47,9 +49,14 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
             <h2 className="book-title">{r.group.name}</h2>
             <Bi hi="साप्ताहिक बैठक रजिस्टर" en="Weekly meeting register" className="book-sub" />
           </div>
+          {r.meeting.status === "open" && (
+            <p className="provisional print-only">
+              अनुमानित<span className="en" lang="en">Provisional: the meeting is still open</span>
+            </p>
+          )}
           <p className="sheet-date">
             दिनांक <b>{`${d}/${m}/${y}`}</b>
-            <span className="en">Date</span>
+            <span className="en" lang="en">Date</span>
           </p>
         </header>
 
@@ -70,7 +77,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
                 ].map(([hi, en]) => (
                   <th key={en} scope="col">
                     {hi}
-                    <span className="en">{en}</span>
+                    <span className="en" lang="en">{en}</span>
                   </th>
                 ))}
               </tr>
@@ -81,7 +88,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
                   <td className="c-no">{row.sNo}</td>
                   <td className="c-name">
                     {row.member.nameHi}
-                    <span className="en">{row.member.nameEn}</span>
+                    <span className="en" lang="en">{row.member.nameEn}</span>
                   </td>
                   {row.status === "absent" ? (
                     <td className="c-absent" colSpan={1}>
@@ -103,7 +110,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
               <tr>
                 <td />
                 <td className="c-name">
-                  कुल<span className="en">Total</span>
+                  कुल<span className="en" lang="en">Total</span>
                 </td>
                 <td className="num">{formatIndian(r.totals.savings)}</td>
                 <td className="num">{formatIndian(r.totals.totalSavings)}</td>
@@ -121,25 +128,25 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
         <dl className="sheet-figures">
           <div>
             <dt>
-              कैश होना चाहिए<span className="en">Expected cash</span>
+              कैश होना चाहिए<span className="en" lang="en">Expected cash</span>
             </dt>
             <dd>₹{formatIndian(r.expected)}</dd>
           </div>
           <div>
             <dt>
-              गिना हुआ कैश<span className="en">Cash counted</span>
+              गिना हुआ कैश<span className="en" lang="en">Cash counted</span>
             </dt>
             <dd>{r.cashCounted === null ? "–" : `₹${formatIndian(r.cashCounted)}`}</dd>
           </div>
           <div>
             <dt>
-              लोन की माँग<span className="en">Loan requests</span>
+              लोन की माँग<span className="en" lang="en">Loan requests</span>
             </dt>
             <dd>₹{formatIndian(r.totals.loanRequest)}</dd>
           </div>
           <div>
             <dt>
-              उपस्थित / अनुपस्थित<span className="en">Present / absent</span>
+              उपस्थित / अनुपस्थित<span className="en" lang="en">Present / absent</span>
             </dt>
             <dd>
               {r.totals.present} / {r.totals.absent}

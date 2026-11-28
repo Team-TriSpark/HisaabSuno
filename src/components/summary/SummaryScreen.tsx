@@ -72,16 +72,21 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
 
   async function close(force: boolean) {
     setBusy(true);
-    const r = await fetch(`/api/meetings/${id}/close`, { method: "POST", body: JSON.stringify({ force }) });
-    setBusy(false);
-    if (r.status === 409 && !force) {
-      setConfirmClose(true);
-      return;
-    }
-    if (r.ok) {
+    try {
+      const r = await fetch(`/api/meetings/${id}/close`, { method: "POST", body: JSON.stringify({ force }) });
+      if (r.status === 409 && !force) {
+        setConfirmClose(true);
+        return;
+      }
+      if (!r.ok) throw new Error(`close failed: ${r.status}`);
       setConfirmClose(false);
+      setNote(null);
       await refresh();
       router.refresh();
+    } catch {
+      setNote({ hi: "मीटिंग बंद नहीं हो पाई, दोबारा कोशिश कीजिए", en: "Could not close the meeting. Try again." });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -98,7 +103,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
         <div role="status" className="well well--ok">
           <LockIcon size={20} />
           <span>
-            मीटिंग बंद और लॉक हो गई<span className="en">Meeting closed and locked. Balances are updated.</span>
+            मीटिंग बंद और लॉक हो गई<span className="en" lang="en">Meeting closed and locked. Balances are updated.</span>
           </span>
         </div>
       )}
@@ -121,7 +126,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
             </ul>
             <div className="slip-line slip-line--total sum-expected">
               <span>
-                कैश कितना होना चाहिए<span className="en">Expected cash = savings + instalments + interest + fines</span>
+                कैश कितना होना चाहिए<span className="en" lang="en">Expected cash = savings + instalments + interest + fines</span>
               </span>
               <Rupees n={s.expected} className="amt" />
             </div>
@@ -149,7 +154,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
               <WarnIcon size={20} />
               <div className="min-w-0 flex-1">
                 <h2 className="!text-lg text-warn">
-                  {s.pending.length} सदस्यों की एंट्री बाकी है<span className="en">Members still pending</span>
+                  {s.pending.length} सदस्यों की एंट्री बाकी है<span className="en" lang="en">Members still pending</span>
                 </h2>
                 <p className="mt-1 text-sm text-ink">{s.pending.map((m) => m.nameHi).join(", ")}</p>
                 {open && (
@@ -162,7 +167,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
           )}
           <section className="cash" aria-label="Cash check">
             <h2 className="cash-q">
-              हाथ में कितना कैश है?<span className="en">How much cash is in hand?</span>
+              हाथ में कितना कैश है?<span className="en" lang="en">How much cash is in hand?</span>
             </h2>
 
             {open && (
@@ -193,7 +198,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
               <p role="alert" className="well well--warn mt-3 text-sm font-semibold text-warn">
                 <span>
                   {note.hi}
-                  <span className="en">{note.en}</span>
+                  <span className="en" lang="en">{note.en}</span>
                 </span>
               </p>
             )}
@@ -205,7 +210,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 </p>
                 <p className="cash-verdict">
                   {s.cashTextHi}
-                  <span className="en">{s.cashTextEn}</span>
+                  <span className="en" lang="en">{s.cashTextEn}</span>
                 </p>
               </div>
             )}
@@ -218,7 +223,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                   <div role="alertdialog" className="well well--warn block">
                     <p className="mb-3 font-bold text-ink">
                       {s.pending.length} सदस्य बाकी हैं। फिर भी बंद करें?
-                      <span className="en">Some members have no entry. Close anyway? Their balances stay unchanged.</span>
+                      <span className="en" lang="en">Some members have no entry. Close anyway? Their balances stay unchanged.</span>
                     </p>
                     <div className="flex gap-2">
                       <button type="button" disabled={busy} onClick={() => close(true)} className="btn btn-primary on-dark flex-1">

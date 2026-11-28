@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { SummaryScreen } from "@/components/summary/SummaryScreen";
@@ -5,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { ServiceError, summary } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "मीटिंग का हिसाब / Meeting summary" };
 
 export default async function SummaryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

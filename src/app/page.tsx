@@ -21,7 +21,7 @@ export default function Home() {
         <div className="page-main">
           {/* the group's page in the book */}
           <section className="book-head" aria-label="Group">
-            <h2 className="book-title">{h.group.name}</h2>
+            <h1 className="book-title">{h.group.name}</h1>
             <Bi hi="स्वयं सहायता समूह" en="Self-help group" className="book-sub" />
             <dl className="mtg-balances figures">
               <div>
@@ -49,7 +49,7 @@ export default function Home() {
             </dl>
             <p className="book-note">
               हर हफ्ते की बचत <Rupees n={h.group.weeklySaving} className="font-bold text-ink" />
-              <span className="en">Weekly saving per member</span>
+              <span className="en" lang="en">Weekly saving per member</span>
             </p>
           </section>
 
@@ -58,7 +58,7 @@ export default function Home() {
             {h.openMeeting && (
               <p className="book-note">
                 एक मीटिंग खुली है ({dateLabel(h.openMeeting.date)})
-                <span className="en">A meeting is open. Resume it, or finish it from the summary.</span>
+                <span className="en" lang="en">A meeting is open. Resume it, or finish it from the summary.</span>
               </p>
             )}
           </div>
@@ -70,7 +70,7 @@ export default function Home() {
             {h.pastMeetings.length === 0 ? (
               <p className="ledger-empty">
                 अभी कोई मीटिंग पूरी नहीं हुई
-                <span className="en">No closed meetings yet</span>
+                <span className="en" lang="en">No closed meetings yet</span>
               </p>
             ) : (
               <ul>
@@ -80,7 +80,7 @@ export default function Home() {
                       <div className="ledger-date">{dateLabel(m.date)}</div>
                       <div className="text-sm">
                         <Rupees n={m.expected} /> जमा, {m.totals.present} उपस्थित, {m.totals.absent} अनुपस्थित
-                        <span className="en">Collected, present, absent</span>
+                        <span className="en" lang="en">Collected, present, absent</span>
                       </div>
                     </div>
                     <Link href={`/meetings/${m.id}/register`} className="mtg-textlink text-sm">
@@ -104,7 +104,7 @@ export default function Home() {
                   <span className="no">{m.rollNo}</span>
                   <span className="min-w-0">
                     <span className="who block truncate">{m.nameHi}</span>
-                    <span className="en">{m.nameEn}</span>
+                    <span className="en" lang="en">{m.nameEn}</span>
                   </span>
                   <Rupees n={m.savings} className="st" />
                 </Link>

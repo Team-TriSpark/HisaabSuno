@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { MeetingScreen } from "@/components/meeting/MeetingScreen";
 import { getDb } from "@/lib/db";
 import { meetingState, ServiceError } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "मीटिंग / Meeting" };
 
 export default async function MeetingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
