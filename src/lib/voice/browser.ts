@@ -1,0 +1,192 @@
+/**
+ * Browser engines: Web Speech API recognition (webkitSpeechRecognition) and speechSynthesis.
+ * Free, no keys. Chrome and Edge only for recognition; speechSynthesis is wider.
+ */
+import { VoiceError, type ListenOptions, type SpeechInput, type SpeechOutput } from './types';
+
+/* Minimal typings: lib.dom does not ship SpeechRecognition everywhere. */
+interface SRAlternative {
+  transcript: string;
+}
+interface SRResult {
+  isFinal: boolean;
+  0: SRAlternative;
+  length: number;
+}
+interface SREvent {
+  resultIndex: number;
+  results: { length: number; [i: number]: SRResult };
+}
+interface SRErrorEvent {
+  error: string;
+}
+interface SRInstance {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onresult: ((e: SREvent) => void) | null;
+  onerror: ((e: SRErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+type SRCtor = new () => SRInstance;
+
+function getSR(): SRCtor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+export class BrowserSpeechInput implements SpeechInput {
+  readonly name = 'browser';
+  private rec: SRInstance | null = null;
+  private aborted = false;
+
+  isSupported(): boolean {
+    return getSR() !== null;
+  }
+
+  listen(opts: ListenOptions): Promise<string> {
+    const SR = getSR();
+    if (!SR) return Promise.reject(new VoiceError('unsupported'));
+    this.abort();
+    this.aborted = false;
+    return new Promise<string>((resolve, reject) => {
+      const rec = new SR();
+      this.rec = rec;
+      rec.lang = opts.lang; // 'hi-IN'
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      let finalText = '';
+      let interim = '';
+      let error: string | null = null;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      rec.onresult = (e) => {
+        interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0].transcript + ' ';
+          else interim += r[0].transcript;
+        }
+        opts.onInterim?.((finalText + interim).trim());
+      };
+      rec.onerror = (e) => {
+        error = e.error;
+      };
+      rec.onend = () => {
+        if (timer) clearTimeout(timer);
+        if (this.rec === rec) this.rec = null;
+        const text = (finalText || interim).trim();
+        if (this.aborted) return resolve('');
+        if (error === 'not-allowed' || error === 'service-not-allowed') return reject(new VoiceError('not-allowed'));
+        if (error === 'audio-capture') return reject(new VoiceError('audio-capture'));
+        if (error === 'network') return reject(new VoiceError('network'));
+        // 'no-speech' and 'aborted' are normal: she said nothing
+        resolve(text);
+      };
+      try {
+        rec.start();
+      } catch {
+        reject(new VoiceError('unknown'));
+        return;
+      }
+      if (opts.maxMs) timer = setTimeout(() => rec.stop(), opts.maxMs);
+    });
+  }
+
+  stop(): void {
+    this.rec?.stop();
+  }
+
+  abort(): void {
+    this.aborted = true;
+    try {
+      this.rec?.abort();
+    } catch {
+      /* already stopped */
+    }
+    this.rec = null;
+  }
+}
+
+/** Pick a voice for a BCP-47 tag: exact (hi-IN), then same language, then Hindi for Marathi, else none (browser default). */
+export function pickVoice(voices: SpeechSynthesisVoice[], tag: string): SpeechSynthesisVoice | null {
+  const norm = (s: string) => s.replace('_', '-').toLowerCase();
+  const want = norm(tag);
+  const lang = want.split('-')[0];
+  const exact = voices.find((v) => norm(v.lang) === want);
+  if (exact) return exact;
+  const same = voices.find((v) => norm(v.lang).split('-')[0] === lang);
+  if (same) return same;
+  if (lang === 'mr') {
+    // Marathi is written in Devanagari: a Hindi voice reads it far better than an English one
+    return voices.find((v) => norm(v.lang).startsWith('hi')) ?? null;
+  }
+  return null;
+}
+
+function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  const synth = window.speechSynthesis;
+  const now = synth.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const done = () => resolve(synth.getVoices());
+    synth.addEventListener('voiceschanged', done, { once: true });
+    setTimeout(done, 700);
+  });
+}
+
+/** Split long text at sentence ends: Chrome drops utterances longer than about 15 seconds. */
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[।.?!])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export class BrowserSpeechOutput implements SpeechOutput {
+  readonly name = 'browser';
+  private token = 0;
+
+  isSupported(): boolean {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
+
+  async speak(text: string, langTag: string): Promise<void> {
+    if (!this.isSupported()) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const mine = ++this.token;
+    const voices = await loadVoices();
+    const voice = pickVoice(voices, langTag);
+    for (const sentence of splitSentences(text)) {
+      if (mine !== this.token) return; // cancelled or replaced
+      await new Promise<void>((resolve) => {
+        const u = new SpeechSynthesisUtterance(sentence);
+        u.lang = langTag;
+        if (voice) u.voice = voice;
+        u.rate = 0.92;
+        // some engines never fire onend: do not let the meeting hang
+        const guard = setTimeout(resolve, Math.max(4000, sentence.length * 180));
+        const done = () => {
+          clearTimeout(guard);
+          resolve();
+        };
+        u.onend = done;
+        u.onerror = done;
+        synth.speak(u);
+      });
+    }
+  }
+
+  cancel(): void {
+    this.token++;
+    if (this.isSupported()) window.speechSynthesis.cancel();
+  }
+}

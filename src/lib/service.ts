@@ -1,0 +1,461 @@
+/**
+ * Use cases on top of the database. Route handlers and pages call these; they call the pure modules
+ * (parser, ledger, read-back) for every number. Money never passes through anything else.
+ */
+import type { DB } from './db';
+import { resetDemo as dbResetDemo } from './db';
+import {
+  cashCheck,
+  closeBalances,
+  completeFields,
+  entryWarnings,
+  expectedCash,
+  meetingTotals,
+  pendingMembers,
+  projectBalances,
+  type CashCheck,
+  type MeetingTotals,
+  type StoredEntry,
+} from './ledger';
+import { mergeFields, parseUtterance, type ParseResult } from './parse/entry';
+import {
+  buildReadback,
+  cashDifferenceText,
+  cashDifferenceTextEn,
+  summarySpeech,
+  warningText,
+  warningTextEn,
+  type Readback,
+} from './readback';
+import type { EntryFields, GroupInfo, Lang, ProjectedBalances, RosterMember, Warning } from './types';
+
+export class ServiceError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public extra?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
+interface MemberRow {
+  id: number;
+  roll_no: number;
+  name_hi: string;
+  name_en: string;
+  name_local: string | null;
+  lang: string;
+  savings: number;
+  loan_left: number;
+  usual_instalment: number;
+}
+
+const toMember = (r: MemberRow): RosterMember => ({
+  id: r.id,
+  rollNo: r.roll_no,
+  nameHi: r.name_hi,
+  nameEn: r.name_en,
+  nameLocal: r.name_local,
+  lang: (r.lang as Lang) ?? 'hi',
+  savings: r.savings,
+  loanLeft: r.loan_left,
+  usualInstalment: r.usual_instalment,
+});
+
+export function getGroup(db: DB): GroupInfo {
+  const g = db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups ORDER BY id LIMIT 1').get() as GroupInfo | undefined;
+  if (!g) throw new ServiceError(404, 'no group');
+  return g;
+}
+
+export function listMembers(db: DB, groupId: number): RosterMember[] {
+  const rows = db.prepare('SELECT * FROM members WHERE group_id = ? ORDER BY roll_no').all(groupId) as MemberRow[];
+  return rows.map(toMember);
+}
+
+interface MeetingRow {
+  id: number;
+  group_id: number;
+  date: string;
+  status: 'open' | 'closed';
+  cash_counted: number | null;
+  created_at: string;
+  closed_at: string | null;
+}
+
+export interface MeetingInfo {
+  id: number;
+  groupId: number;
+  date: string;
+  status: 'open' | 'closed';
+  cashCounted: number | null;
+  closedAt: string | null;
+}
+
+const toMeeting = (r: MeetingRow): MeetingInfo => ({
+  id: r.id,
+  groupId: r.group_id,
+  date: r.date,
+  status: r.status,
+  cashCounted: r.cash_counted,
+  closedAt: r.closed_at,
+});
+
+function getMeetingRow(db: DB, id: number): MeetingRow {
+  const m = db.prepare('SELECT * FROM meetings WHERE id = ?').get(id) as MeetingRow | undefined;
+  if (!m) throw new ServiceError(404, 'meeting not found');
+  return m;
+}
+
+interface EntryRow {
+  member_id: number;
+  savings: number;
+  instalment: number;
+  interest: number;
+  fine: number;
+  loan_request: number;
+  absent: number;
+  savings_after: number | null;
+  loan_after: number | null;
+}
+
+const toEntry = (r: EntryRow): StoredEntry & { savingsAfter: number | null; loanAfter: number | null } => ({
+  memberId: r.member_id,
+  savings: r.savings,
+  instalment: r.instalment,
+  interest: r.interest,
+  fine: r.fine,
+  loanRequest: r.loan_request,
+  absent: r.absent === 1,
+  savingsAfter: r.savings_after,
+  loanAfter: r.loan_after,
+});
+
+export function listEntries(db: DB, meetingId: number) {
+  const rows = db.prepare('SELECT * FROM entries WHERE meeting_id = ? ORDER BY member_id').all(meetingId) as EntryRow[];
+  return rows.map(toEntry);
+}
+
+const today = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+
+// ---- home -------------------------------------------------------------------------------------------
+
+export interface MeetingListItem extends MeetingInfo {
+  totals: MeetingTotals;
+  expected: number;
+}
+
+export function homeOverview(db: DB) {
+  const group = getGroup(db);
+  const members = listMembers(db, group.id);
+  const meetings = (db.prepare('SELECT * FROM meetings WHERE group_id = ? ORDER BY id DESC').all(group.id) as MeetingRow[]).map(toMeeting);
+  const list: MeetingListItem[] = meetings.map((m) => {
+    const totals = meetingTotals(listEntries(db, m.id));
+    return { ...m, totals, expected: expectedCash(totals) };
+  });
+  return {
+    group,
+    members,
+    totalSavings: members.reduce((s, m) => s + m.savings, 0),
+    loansOutstanding: members.reduce((s, m) => s + m.loanLeft, 0),
+    openMeeting: list.find((m) => m.status === 'open') ?? null,
+    pastMeetings: list.filter((m) => m.status === 'closed'),
+  };
+}
+
+// ---- meeting ----------------------------------------------------------------------------------------
+
+/** Start a meeting. If one is already open, that one is returned (she resumes it). */
+export function startMeeting(db: DB, date?: string): { meeting: MeetingInfo; resumed: boolean } {
+  const group = getGroup(db);
+  const open = db.prepare("SELECT * FROM meetings WHERE group_id = ? AND status = 'open' ORDER BY id DESC LIMIT 1").get(group.id) as MeetingRow | undefined;
+  if (open) return { meeting: toMeeting(open), resumed: true };
+  const now = new Date().toISOString();
+  const r = db.prepare('INSERT INTO meetings (group_id, date, status, created_at) VALUES (?, ?, ?, ?)').run(group.id, date ?? today(), 'open', now);
+  return { meeting: toMeeting(getMeetingRow(db, Number(r.lastInsertRowid))), resumed: false };
+}
+
+export function meetingState(db: DB, meetingId: number) {
+  const meeting = toMeeting(getMeetingRow(db, meetingId));
+  const group = getGroup(db);
+  const members = listMembers(db, meeting.groupId);
+  const entries = listEntries(db, meetingId);
+  return { meeting, group, members, entries };
+}
+
+// ---- parse preview ----------------------------------------------------------------------------------------
+
+export interface PreviewInput {
+  memberId: number;
+  /** free text from voice or the typed box */
+  text?: string;
+  /** a draft to merge corrections onto (same member only) */
+  base?: Partial<EntryFields>;
+  /** explicit fields (name choice, kisht-or-bachat choice, keypad): bypass the parser, no merge */
+  fields?: Partial<EntryFields>;
+}
+
+export interface PreviewResult {
+  parse: ParseResult | null;
+  memberId: number | null;
+  member: RosterMember | null;
+  fields: EntryFields | null;
+  projected: ProjectedBalances | null;
+  warnings: Warning[];
+  warningTexts: Array<{ hi: string; en: string }>;
+  readback: Readback | null;
+  /** what is still needed before a read-back can be spoken */
+  needs: 'name' | 'amount-category' | null;
+}
+
+export function previewEntry(db: DB, meetingId: number, input: PreviewInput): PreviewResult {
+  const { group, members, entries, meeting } = meetingState(db, meetingId);
+  if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
+  const current = members.find((m) => m.id === input.memberId);
+  if (!current) throw new ServiceError(400, 'unknown member');
+
+  let parse: ParseResult | null = null;
+  let targetId: number | null = current.id;
+  let spoken: Partial<EntryFields>;
+  let base = input.base;
+  let needs: PreviewResult['needs'] = null;
+  const extraWarnings: Warning[] = [];
+
+  if (input.fields) {
+    spoken = input.fields;
+    base = undefined;
+  } else {
+    parse = parseUtterance(input.text ?? '', { roster: members, currentMemberId: current.id });
+    if (parse.intent !== 'entry' && parse.intent !== 'reject') {
+      return emptyPreview(parse, current);
+    }
+    targetId = parse.memberId;
+    spoken = parse.fields;
+    extraWarnings.push(...parse.warnings);
+    if (parse.nameMatch.status === 'ambiguous') needs = 'name';
+    else if (parse.ambiguousAmount) needs = 'amount-category';
+    // a draft only carries over when the entry is still about the same member
+    if (targetId !== current.id) base = undefined;
+    if (parse.intent === 'reject' && !Object.keys(spoken).length) return emptyPreview(parse, current);
+    if (parse.intent === 'entry' && !Object.keys(spoken).length && !needs) return emptyPreview(parse, current);
+  }
+
+  const merged = input.fields ? spoken : mergeFields(base, spoken);
+  const fields = completeFields(merged);
+  if (needs || targetId === null) {
+    return { ...emptyPreview(parse, current), memberId: targetId, fields, needs, warnings: extraWarnings, warningTexts: warningTexts(extraWarnings) };
+  }
+  const member = members.find((m) => m.id === targetId) ?? current;
+  const projected = projectBalances(member, fields);
+  const warnings = [
+    ...extraWarnings,
+    ...entryWarnings(member, fields, { group, alreadyEntered: entries.some((e) => e.memberId === member.id) }),
+  ];
+  const readback = buildReadback({ member, entry: fields, projected, warnings });
+  return { parse, memberId: member.id, member, fields, projected, warnings, warningTexts: warningTexts(warnings), readback, needs: null };
+}
+
+function warningTexts(ws: Warning[]) {
+  return ws.map((w) => ({ hi: warningText(w), en: warningTextEn(w) }));
+}
+
+function emptyPreview(parse: ParseResult | null, current: RosterMember): PreviewResult {
+  return {
+    parse,
+    memberId: current.id,
+    member: current,
+    fields: null,
+    projected: null,
+    warnings: parse?.warnings ?? [],
+    warningTexts: warningTexts(parse?.warnings ?? []),
+    readback: null,
+    needs: null,
+  };
+}
+
+// ---- save ---------------------------------------------------------------------------------------------
+
+export interface HistoryItem {
+  transcript?: string;
+  kind?: string;
+  fields?: Partial<EntryFields>;
+}
+
+export interface SaveInput {
+  memberId: number;
+  fields: Partial<EntryFields>;
+  history?: HistoryItem[];
+}
+
+export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
+  const meeting = getMeetingRow(db, meetingId);
+  if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
+  const member = db.prepare('SELECT id FROM members WHERE id = ? AND group_id = ?').get(input.memberId, meeting.group_id);
+  if (!member) throw new ServiceError(400, 'unknown member');
+  for (const [k, v] of Object.entries(input.fields ?? {})) {
+    if (k === 'absent') continue;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || !Number.isInteger(v)) {
+      throw new ServiceError(400, `invalid amount for ${k}`);
+    }
+  }
+  const f = completeFields(input.fields);
+  const now = new Date().toISOString();
+  const tx = db.transaction(() => {
+    db.prepare(
+      `INSERT INTO entries (meeting_id, member_id, savings, instalment, interest, fine, loan_request, absent, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (meeting_id, member_id) DO UPDATE SET
+         savings = excluded.savings, instalment = excluded.instalment, interest = excluded.interest,
+         fine = excluded.fine, loan_request = excluded.loan_request, absent = excluded.absent, updated_at = excluded.updated_at`,
+    ).run(meetingId, input.memberId, f.savings, f.instalment, f.interest, f.fine, f.loanRequest, f.absent ? 1 : 0, now);
+    const last = db.prepare('SELECT COALESCE(MAX(seq), 0) AS s FROM entry_history WHERE meeting_id = ? AND member_id = ?').get(meetingId, input.memberId) as { s: number };
+    let seq = last.s;
+    const ins = db.prepare('INSERT INTO entry_history (meeting_id, member_id, seq, kind, transcript, fields_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    for (const h of input.history ?? []) {
+      ins.run(meetingId, input.memberId, ++seq, h.kind ?? 'spoken', h.transcript ?? null, JSON.stringify(h.fields ?? {}), now);
+    }
+    ins.run(meetingId, input.memberId, ++seq, 'saved', null, JSON.stringify(f), now);
+  });
+  tx();
+  return { entry: { memberId: input.memberId, ...f }, entries: listEntries(db, meetingId) };
+}
+
+export function entryHistory(db: DB, meetingId: number, memberId: number) {
+  const rows = db
+    .prepare('SELECT seq, kind, transcript, fields_json, created_at FROM entry_history WHERE meeting_id = ? AND member_id = ? ORDER BY seq')
+    .all(meetingId, memberId) as Array<{ seq: number; kind: string; transcript: string | null; fields_json: string; created_at: string }>;
+  return rows.map((r) => ({ seq: r.seq, kind: r.kind, transcript: r.transcript, fields: JSON.parse(r.fields_json), at: r.created_at }));
+}
+
+// ---- summary, cash, close ------------------------------------------------------------------------------------
+
+export function summary(db: DB, meetingId: number) {
+  const { meeting, group, members, entries } = meetingState(db, meetingId);
+  const totals = meetingTotals(entries);
+  const expected = expectedCash(totals);
+  const pending = pendingMembers(members, entries);
+  const absent = members.filter((m) => entries.some((e) => e.memberId === m.id && e.absent));
+  const cash: CashCheck | null = meeting.cashCounted === null ? null : cashCheck(expected, meeting.cashCounted);
+  return {
+    meeting,
+    group,
+    members,
+    entries,
+    totals,
+    expected,
+    pending,
+    absent,
+    cash,
+    cashTextHi: cash ? cashDifferenceText(cash) : null,
+    cashTextEn: cash ? cashDifferenceTextEn(cash) : null,
+    speech: summarySpeech(totals, expected),
+  };
+}
+
+export function submitCash(db: DB, meetingId: number, input: { text?: string; amount?: number }) {
+  const meeting = getMeetingRow(db, meetingId);
+  if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
+  let amount = input.amount;
+  if (amount === undefined) {
+    const { members } = meetingState(db, meetingId);
+    const r = parseUtterance(input.text ?? '', { roster: members, currentMemberId: members[0]?.id ?? 0, mode: 'cash' });
+    if (r.intent !== 'cash' || r.cashAmount === undefined) throw new ServiceError(422, 'amount not understood');
+    amount = r.cashAmount;
+  }
+  if (!Number.isInteger(amount) || amount < 0 || amount > 100_000_000) throw new ServiceError(400, 'invalid amount');
+  db.prepare('UPDATE meetings SET cash_counted = ? WHERE id = ?').run(amount, meetingId);
+  const s = summary(db, meetingId);
+  const check = s.cash!;
+  return {
+    amount,
+    check,
+    textHi: cashDifferenceText(check),
+    textEn: cashDifferenceTextEn(check),
+    speech: cashDifferenceText(check, true),
+  };
+}
+
+export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean } = {}) {
+  const tx = db.transaction(() => {
+    const meeting = getMeetingRow(db, meetingId);
+    if (meeting.status !== 'open') throw new ServiceError(409, 'meeting already closed');
+    const members = listMembers(db, meeting.group_id);
+    const entries = listEntries(db, meetingId);
+    const pending = pendingMembers(members, entries);
+    if (pending.length && !opts.force) {
+      throw new ServiceError(409, 'members pending', { pending: pending.map((m) => ({ id: m.id, nameHi: m.nameHi, nameEn: m.nameEn })) });
+    }
+    const balances = closeBalances(members, entries);
+    const upMember = db.prepare('UPDATE members SET savings = ?, loan_left = ? WHERE id = ?');
+    const upEntry = db.prepare('UPDATE entries SET savings_after = ?, loan_after = ? WHERE meeting_id = ? AND member_id = ?');
+    for (const b of balances) {
+      upMember.run(b.savings, b.loanLeft, b.memberId);
+      upEntry.run(b.savings, b.loanLeft, meetingId, b.memberId);
+    }
+    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ? WHERE id = ?").run(new Date().toISOString(), meetingId);
+  });
+  tx();
+  return summary(db, meetingId);
+}
+
+// ---- register and passbook -------------------------------------------------------------------------------------
+
+export function register(db: DB, meetingId: number) {
+  const { meeting, group, members, entries } = meetingState(db, meetingId);
+  const byMember = new Map(entries.map((e) => [e.memberId, e]));
+  const rows = members.map((m) => {
+    const e = byMember.get(m.id);
+    const f = e ? completeFields(e) : null;
+    // after close the stored balances are final; while open, show the projection
+    const after = meeting.status === 'closed' && e && e.savingsAfter !== null ? { savings: e.savingsAfter, loanLeft: e.loanAfter ?? m.loanLeft } : f ? projectBalances(m, f) : { savings: m.savings, loanLeft: m.loanLeft };
+    return {
+      member: m,
+      sNo: m.rollNo,
+      status: !e ? ('pending' as const) : e.absent ? ('absent' as const) : ('present' as const),
+      savings: f?.savings ?? 0,
+      totalSavings: after.savings,
+      instalment: f?.instalment ?? 0,
+      interest: f?.interest ?? 0,
+      fine: f?.fine ?? 0,
+      loanLeft: after.loanLeft,
+    };
+  });
+  const totals = meetingTotals(entries);
+  return {
+    meeting,
+    group,
+    rows,
+    totals: {
+      ...totals,
+      totalSavings: rows.reduce((s, r) => s + r.totalSavings, 0),
+      loanLeft: rows.reduce((s, r) => s + r.loanLeft, 0),
+    },
+    expected: expectedCash(totals),
+    cashCounted: meeting.cashCounted,
+  };
+}
+
+export function passbook(db: DB, memberId: number) {
+  const row = db.prepare('SELECT * FROM members WHERE id = ?').get(memberId) as MemberRow | undefined;
+  if (!row) throw new ServiceError(404, 'member not found');
+  const member = toMember(row);
+  const hist = db
+    .prepare(
+      `SELECT e.*, m.date AS date, m.id AS meeting_id FROM entries e JOIN meetings m ON m.id = e.meeting_id
+       WHERE e.member_id = ? AND m.status = 'closed' ORDER BY m.id DESC`,
+    )
+    .all(memberId) as Array<EntryRow & { date: string; meeting_id: number }>;
+  return {
+    member,
+    history: hist.map((h) => ({ meetingId: h.meeting_id, date: h.date, ...toEntry(h) })),
+  };
+}
+
+export function resetDemoData(db: DB) {
+  dbResetDemo(db);
+}
