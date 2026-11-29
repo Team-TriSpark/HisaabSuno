@@ -4,7 +4,7 @@ import { Bi, Rupees } from "@/components/Bi";
 import { SpeakerIcon } from "@/components/Icons";
 import { ListenButton } from "@/components/ListenButton";
 import { Shell } from "@/components/Shell";
-import { getDb } from "@/lib/db";
+import { dbForMember } from "@/lib/scope";
 import { passbookSpeech, SPEECH_LANG } from "@/lib/readback";
 import { passbook, ServiceError } from "@/lib/service";
 
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   try {
-    const m = passbook(getDb(), Number(id)).member;
+    const m = passbook(await dbForMember(Number(id)), Number(id)).member;
     return { title: `पासबुक: ${m.nameHi} / Passbook` };
   } catch {
     return { title: "पासबुक / Passbook" };
@@ -28,7 +28,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
   if (!Number.isInteger(n) || n <= 0) notFound();
   let p;
   try {
-    p = passbook(getDb(), n);
+    p = passbook(await dbForMember(n), n);
   } catch (e) {
     if (e instanceof ServiceError) notFound();
     throw e;

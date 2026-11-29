@@ -3,7 +3,7 @@
  * (parser, ledger, read-back) for every number. Money never passes through anything else.
  */
 import type { DB } from './db';
-import { resetDemo as dbResetDemo } from './db';
+import { resetDemo as dbResetDemo, resetGroup } from './db';
 import {
   cashCheck,
   closeBalances,
@@ -63,10 +63,26 @@ const toMember = (r: MemberRow): RosterMember => ({
   usualInstalment: r.usual_instalment,
 });
 
-export function getGroup(db: DB): GroupInfo {
-  const g = db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups ORDER BY id LIMIT 1').get() as GroupInfo | undefined;
+/** One group; with no id, the first one (tests and single-group use). */
+export function getGroup(db: DB, groupId?: number): GroupInfo {
+  const g = (
+    groupId === undefined
+      ? db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups ORDER BY id LIMIT 1').get()
+      : db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups WHERE id = ?').get(groupId)
+  ) as GroupInfo | undefined;
   if (!g) throw new ServiceError(404, 'no group');
-  return g;
+  return { id: g.id, name: g.name, weeklySaving: g.weeklySaving };
+}
+
+/** A meeting or member id from the URL must belong to the caller's group; otherwise it does not exist for them. */
+export function assertMeetingInGroup(db: DB, meetingId: number, groupId: number): void {
+  const m = db.prepare('SELECT group_id FROM meetings WHERE id = ?').get(meetingId) as { group_id: number } | undefined;
+  if (!m || m.group_id !== groupId) throw new ServiceError(404, 'meeting not found');
+}
+
+export function assertMemberInGroup(db: DB, memberId: number, groupId: number): void {
+  const m = db.prepare('SELECT group_id FROM members WHERE id = ?').get(memberId) as { group_id: number } | undefined;
+  if (!m || m.group_id !== groupId) throw new ServiceError(404, 'member not found');
 }
 
 export function listMembers(db: DB, groupId: number): RosterMember[] {
@@ -150,8 +166,8 @@ export interface MeetingListItem extends MeetingInfo {
   expected: number;
 }
 
-export function homeOverview(db: DB) {
-  const group = getGroup(db);
+export function homeOverview(db: DB, groupId?: number) {
+  const group = getGroup(db, groupId);
   const members = listMembers(db, group.id);
   const meetings = (db.prepare('SELECT * FROM meetings WHERE group_id = ? ORDER BY id DESC').all(group.id) as MeetingRow[]).map(toMeeting);
   const list: MeetingListItem[] = meetings.map((m) => {
@@ -171,8 +187,8 @@ export function homeOverview(db: DB) {
 // ---- meeting ----------------------------------------------------------------------------------------
 
 /** Start a meeting. If one is already open, that one is returned (she resumes it). */
-export function startMeeting(db: DB, date?: string): { meeting: MeetingInfo; resumed: boolean } {
-  const group = getGroup(db);
+export function startMeeting(db: DB, date?: string, groupId?: number): { meeting: MeetingInfo; resumed: boolean } {
+  const group = getGroup(db, groupId);
   const open = db.prepare("SELECT * FROM meetings WHERE group_id = ? AND status = 'open' ORDER BY id DESC LIMIT 1").get(group.id) as MeetingRow | undefined;
   if (open) return { meeting: toMeeting(open), resumed: true };
   const now = new Date().toISOString();
@@ -182,7 +198,7 @@ export function startMeeting(db: DB, date?: string): { meeting: MeetingInfo; res
 
 export function meetingState(db: DB, meetingId: number) {
   const meeting = toMeeting(getMeetingRow(db, meetingId));
-  const group = getGroup(db);
+  const group = getGroup(db, meeting.groupId);
   const members = listMembers(db, meeting.groupId);
   const entries = listEntries(db, meetingId);
   return { meeting, group, members, entries };
@@ -482,6 +498,8 @@ export function passbook(db: DB, memberId: number) {
   };
 }
 
-export function resetDemoData(db: DB) {
-  dbResetDemo(db);
+/** Reset demo: one group back to the demo data (with no id: wipe everything, for tests). */
+export function resetDemoData(db: DB, groupId?: number) {
+  if (groupId === undefined) dbResetDemo(db);
+  else resetGroup(db, groupId);
 }

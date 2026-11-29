@@ -27,11 +27,16 @@ RUN mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /app/.next/standalone ./
 # The file tracer keeps only some prebuilt binaries; take the whole package so linux-arm64 (Apple Silicon hosts) works too.
 COPY --from=deps --chown=node:node /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+# libsql (hosted mode only, loaded at run time so the tracer cannot see it): the package, its prebuilt binary, its deps.
+COPY --from=deps --chown=node:node /app/node_modules/libsql ./node_modules/libsql
+COPY --from=deps --chown=node:node /app/node_modules/@libsql ./node_modules/@libsql
+COPY --from=deps --chown=node:node /app/node_modules/@neon-rs ./node_modules/@neon-rs
+COPY --from=deps --chown=node:node /app/node_modules/detect-libc ./node_modules/detect-libc
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 VOLUME ["/data"]
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/voice').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]

@@ -1,0 +1,19 @@
+# Render Blueprint for the live link (free plan). Local judges use docker compose instead; this file is not needed there.
+# The free plan sleeps after 15 min without traffic: an uptime monitor pings /api/health every 10 min (see README).
+# Its disk is wiped on every restart: TURSO_* keep the data in Turso (set them in the Render dashboard, never in git).
+services:
+  - type: web
+    name: hisaabsuno
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false

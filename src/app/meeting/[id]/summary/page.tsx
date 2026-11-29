@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { SummaryScreen } from "@/components/summary/SummaryScreen";
-import { getDb } from "@/lib/db";
+import { dbForMeeting } from "@/lib/scope";
 import { ServiceError, summary } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
   if (!Number.isInteger(n) || n <= 0) notFound();
   let s;
   try {
-    s = summary(getDb(), n);
+    s = summary(await dbForMeeting(n), n);
   } catch (e) {
     if (e instanceof ServiceError) notFound();
     throw e;

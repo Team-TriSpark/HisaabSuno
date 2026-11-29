@@ -1,4 +1,4 @@
-import { handle, meetingId, readBody, type IdParams } from '@/lib/api';
+import { handle, ownMeetingId, readBody, type IdParams } from '@/lib/api';
 import { previewEntry } from '@/lib/service';
 import type { EntryFields } from '@/lib/types';
 
@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: Request, ctx: IdParams) {
   const body = await readBody(req);
-  return handle(async (db) =>
-    previewEntry(db, await meetingId(ctx), {
+  return handle(async (db, gid) =>
+    previewEntry(db, await ownMeetingId(db, gid, ctx), {
       memberId: Number(body.memberId),
       text: typeof body.text === 'string' ? body.text : undefined,
       base: body.base as Partial<EntryFields> | undefined,

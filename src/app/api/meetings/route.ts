@@ -5,5 +5,5 @@ export const dynamic = 'force-dynamic';
 
 /** Start a meeting (or return the one already open). */
 export async function POST() {
-  return handle((db) => startMeeting(db), 201);
+  return handle((db, gid) => startMeeting(db, undefined, gid), 201);
 }
