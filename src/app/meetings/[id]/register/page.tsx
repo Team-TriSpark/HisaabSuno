@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bi } from "@/components/Bi";
 import { PrintButton } from "@/components/PrintButton";
-import { getDb } from "@/lib/db";
+import { dbForMeeting } from "@/lib/scope";
 import { formatIndian } from "@/lib/readback";
 import { register, ServiceError } from "@/lib/service";
 
@@ -19,7 +19,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
   if (!Number.isInteger(mid) || mid <= 0) notFound();
   let r;
   try {
-    r = register(getDb(), mid);
+    r = register(await dbForMeeting(mid), mid);
   } catch (e) {
     if (e instanceof ServiceError) notFound();
     throw e;

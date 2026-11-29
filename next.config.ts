@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  // better-sqlite3 is a native module: keep it out of the bundle, it is traced into standalone/node_modules.
-  serverExternalPackages: ["better-sqlite3"],
+  // native modules: keep them out of the bundle (better-sqlite3 locally, libsql for the hosted Turso replica).
+  serverExternalPackages: ["better-sqlite3", "libsql"],
   turbopack: {
     rules: {
       "*.css": {

@@ -3,7 +3,7 @@ import { Bi, Rupees } from "@/components/Bi";
 import { ResetDemoButton, StartMeetingButton } from "@/components/HomeActions";
 import { Shell } from "@/components/Shell";
 import { VoiceEngineChip } from "@/components/VoiceEngineChip";
-import { getDb } from "@/lib/db";
+import { scoped } from "@/lib/scope";
 import { homeOverview } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +13,9 @@ function dateLabel(iso: string) {
   return `${d}/${m}/${y}`;
 }
 
-export default function Home() {
-  const h = homeOverview(getDb());
+export default async function Home() {
+  const { db, groupId } = await scoped();
+  const h = homeOverview(db, groupId);
   return (
     <Shell wide>
       <div className="page-cols">
