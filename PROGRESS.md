@@ -1,6 +1,10 @@
 # Progress
 
 ## State
+- 2026-11-30: `design/hallmark-pilot` merged to `main` (fast-forward) and pushed. Live-link work on `main` (`3e56466`):
+  per-browser demo copies, optional Turso store, `/api/health`, `scripts/smoke.mjs`, `render.yaml`. Verified: 265
+  tests, tsc, lint, build; smoke test 22/22 on `next start` and on `docker compose up --build`; libsql loads in the
+  image. Not verified yet: the Turso path (needs the team's database) and the Render deploy.
 - 2026-11-28: M1 to M5 built and committed on `main` (not pushed). M6 (design pass in a browser), M7 (adversarial
   review by a fresh agent) and M8 (video, deck, live link) are not done.
 
