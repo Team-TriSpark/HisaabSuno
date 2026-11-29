@@ -14,7 +14,11 @@ docker compose up --build
 ```
 
 No `.env` file and no keys are needed. The demo group ("Jai Maa Durga SHG", 8 members) loads on first start into a
-named Docker volume; "Reset demo" on the Home screen restores it.
+named Docker volume. **Each browser gets its own copy of the demo group** (a cookie), so two people testing at once
+never see each other's entries; "Reset demo" on the Home screen resets only your copy.
+
+**Live link:** LIVE_URL_PENDING (free hosting, see "Live link and hosting" below). Open it in Chrome; the
+microphone works there because the link is HTTPS.
 
 ## 60-second judge walkthrough
 
@@ -48,6 +52,7 @@ number keypad (button below the typed box) also opens by itself after two failed
 | Feature | No keys (default) | With `SARVAM_API_KEY` |
 |---|---|---|
 | App, SQLite, demo data, register, passbook | works | same |
+| Per-browser demo copy, Reset demo | works | same |
 | Speech to text | browser Web Speech API (`hi-IN`, Chrome/Edge) | Sarvam, falls back to the browser on any error |
 | Read-back voice | browser `speechSynthesis` (hi-IN voice if installed, else default voice; text always shown) | Sarvam, falls back to the browser on any error |
 | Parser, ledger, read-back text | our own TypeScript, no LLM | same |
@@ -75,6 +80,8 @@ service). Firefox shows a banner and the typed box and keypad keep working.
  │ keypad after 2 failures      │                  │                                               │
  └──────────────────────────────┘                  │ better-sqlite3  ──►  /data/hisaabsuno.db      │
                                                    │                      (named Docker volume)    │
+                                                   │ live link only: libsql replica ──► Turso      │
+                                                   │ proxy.ts: cookie ──► this browser's group     │
  Pages: / · /meeting/[id] · /meeting/[id]/summary  └───────────────────────────────────────────────┘
         /meetings/[id]/register · /members/[id]
 ```
@@ -97,13 +104,49 @@ The end-to-end test (`tests/e2e.test.ts`) runs a full meeting through the real r
 file: start, 8 members (an absentee, a correction with history, a name choice, a kisht-or-bachat choice), summary, a cash
 mismatch, close, final balances, the lock, register, passbook and reset.
 
+Against a running app (local or the live link):
+
+```bash
+node scripts/smoke.mjs http://localhost:3000
+```
+
+It runs a full meeting through the same API the screen uses (8 members, absentee, fine, interest, Bengali and Marathi
+read-backs), the cash check, close, the register and passbook pages, then checks that a second browser cannot open the
+first one's meeting and that `/api/tts` says "key not set".
+
+## Live link and hosting
+
+| Part | What we use (free, no time limit) | Why |
+|---|---|---|
+| App | Render free web service, Docker, Singapore (`render.yaml`) | builds this same Dockerfile; HTTPS, so the mic works |
+| Data | Turso free (hosted SQLite), via `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` set in Render only | Render's free disk is wiped on every restart; Turso keeps the data. Same SQL as local |
+| Awake | a free uptime monitor calls `/api/health` every 10 minutes | Render free sleeps after 15 minutes idle (about a minute to wake). 31 days x 24 h = 744 h, inside Render's 750 free hours a month for one service |
+| Health | `GET /api/health` returns `{ ok, store }` (`turso` or `local`), never the URL or key | for Render's health check and the monitor |
+
+If Turso cannot be reached the app falls back to its local file and keeps working (`store: "local"` on `/api/health`);
+entries then last until the next restart. `docker compose up` never uses Turso and needs no key.
+
+What the free tiers do **not** change: voice input and read-back run in the browser, the parser and all money maths are
+our own code, so every feature works on the live link. Limits we accept for a demo: one small instance (slow if many
+people use it at once) and Render's free monthly bandwidth. Real groups' money is personal financial data (DPDP Act
+2023): it belongs on a paid plan with backups and logins, not on a free demo tier.
+
+## Built for Round 2 vs planned for Round 3
+
+Built and tested now: voice entry with read-back and confirmation, corrections, name and category choices, warnings
+(including an instalment above the loan left), absent, fines, interest, loan requests, agla / pichhla / meeting khatam,
+spoken cash check, close and lock, printable register, spoken passbook, Hindi / Marathi / Bengali read-back text,
+typed box and keypad fallbacks, per-browser demo copies, optional Sarvam engines (code ready, not verified without a key).
+
 ## Round 3 roadmap (from SPEC §8)
+
+- Sarvam voices switched on and measured against the browser voice on real accents
 
 - Offline queue and sync
 - Stored audio
 - WhatsApp voice notes
 - Field-worker dashboard for many groups
 - LokOS export
-- Multiple groups and logins
+- Multiple groups and logins (real groups instead of per-browser demo copies)
 - LLM-written meeting minutes
 - Loan approval voting
