@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | **Live demo** | <https://hisaabsuno.onrender.com> (Chrome, allow the microphone; each visitor gets their own demo group) |
-| **Demo video** | <https://youtu.be/Lnw9YlxP8F8> (2:55) |
+| **Demo video** | <https://www.youtube.com/watch?v=Lnw9YlxP8F8> (2:55) |
 | **Run locally** | `docker compose up` → <http://localhost:3000>, no `.env` and no keys |
 | **Pitch deck** | submitted as a PDF with the entry |
 
