@@ -24,6 +24,11 @@ export default async function Home() {
           <section className="book-head" aria-label="Group">
             <h1 className="book-title">{h.group.name}</h1>
             <Bi hi="स्वयं सहायता समूह" en="Self-help group" className="book-sub" />
+            <Bi
+              className="book-note demo-note"
+              hi="डेमो समूह: 8 नमूना सदस्य, नमूना बचत और लोन। यह कॉपी सिर्फ़ आपकी है, कभी भी रीसेट करें।"
+              en="Demo group: 8 sample members with sample savings and loans. This copy is yours alone; reset it any time."
+            />
             <dl className="mtg-balances figures">
               <div>
                 <dt>
