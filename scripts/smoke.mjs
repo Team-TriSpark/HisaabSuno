@@ -76,7 +76,7 @@ const expected = sum.data.expected;
 ok('summary', sum.status === 200 && sum.data.pending.length === 0, `expected cash ₹${expected}`);
 const cash = await a(`/api/meetings/${mid}/cash`, { method: 'POST', body: { amount: expected - 100 } });
 ok('cash short by 100 detected', cash.status === 200 && cash.data.check?.difference === -100, cash.data.textEn);
-ok('close meeting', (await a(`/api/meetings/${mid}/close`, { method: 'POST', body: {} })).status === 200);
+{ const cl = await a(`/api/meetings/${mid}/close`, { method: 'POST', body: {} }); ok('close meeting', cl.status === 200, cl.status === 200 ? '' : `${cl.status} ${JSON.stringify(cl.data).slice(0, 200)}`); }
 const reg = await a(`/meetings/${mid}/register`);
 ok('register page', reg.status === 200);
 ok('passbook page', (await a(`/members/${members[0].id}`)).status === 200);
