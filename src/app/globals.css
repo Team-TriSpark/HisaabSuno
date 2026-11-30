@@ -676,3 +676,4 @@ html[data-ui="en"] .tagline { display: none; }
 html:not([data-ui="en"]) .en-only { display: none !important; }
 html[data-ui="en"] .hi-only { display: none !important; }
 html[data-ui="en"] .choice-sub { font-size: var(--text-lg); font-weight: 600; font-family: var(--font-display); }
+.demo-note { display: block; }
