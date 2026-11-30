@@ -22,6 +22,10 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     DATABASE_PATH=/data/hisaabsuno.db
+# ca-certificates: libsql (the Turso client, Rust) trusts only the system CA store, which the slim image lacks
+# ("no valid native root CA certificates found"). Node's own fetch bundles its CAs and does not need this.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 # /data is the named volume: SQLite file lives here and survives rebuilds.
 RUN mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /app/.next/standalone ./
