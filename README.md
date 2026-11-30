@@ -1,5 +1,15 @@
 # HisaabSuno · हिसाब सुनो
 
+> **Hear your money, then say yes.** Voice-first meeting book for women's self-help groups.
+> Scaler × Wispr Flow *India Runs on Voice*, Round 2 · Theme: Livelihoods and small business · Team TriSpark (Karnataka)
+
+| | |
+|---|---|
+| **Live demo** | LIVE_URL_PENDING (Chrome, allow the microphone; each visitor gets their own demo group) |
+| **Demo video** | VIDEO_URL_PENDING (under 3 minutes) |
+| **Run locally** | `docker compose up` → <http://localhost:3000>, no `.env` and no keys |
+| **Pitch deck** | submitted as a PDF with the entry |
+
 **A voice-first meeting book for India's women's self-help groups.** At the weekly meeting the bookkeeper speaks each
 member's entry in Hindi or Hinglish ("सौ बचत पाँच सौ किस्त"). A rule-based parser, with no AI near the money, pulls out
 the amounts. The app reads the entry back aloud with the member's new balances, so a woman who cannot read can still check
@@ -17,7 +27,7 @@ No `.env` file and no keys are needed. The demo group ("Jai Maa Durga SHG", 8 me
 named Docker volume. **Each browser gets its own copy of the demo group** (a cookie), so two people testing at once
 never see each other's entries; "Reset demo" on the Home screen resets only your copy.
 
-**Live link:** LIVE_URL_PENDING (free hosting, see "Live link and hosting" below). Open it in Chrome; the
+The live link runs the same code on free hosting (see [Live link and hosting](#live-link-and-hosting)). The
 microphone works there because the link is HTTPS.
 
 ## 60-second judge walkthrough
@@ -39,7 +49,7 @@ microphone works there because the link is HTTPS.
    - "500 दिए" for a member with a loan (asks किस्त या बचत?)
    - "Sunena 100 bachat" (asks सुनीता या सुनैना?)
    - Commands: "अगला", "पिछला", "मीटिंग खत्म"
-7. Tap **समरी / Summary**. Listen to the totals, then say or type the cash in hand, e.g. "दो हज़ार दो सौ". It speaks
+7. Tap **कुल हिसाब / Summary**. Listen to the totals, then say or type the cash in hand, e.g. "दो हज़ार दो सौ". It speaks
    "₹50 कम है" or "हिसाब बराबर है". **Close the meeting**: balances update and it locks. Open the **Register** and print it.
    Open a member's **passbook** from Home and tap **सुनिए / Listen**.
 
@@ -62,6 +72,19 @@ number keypad (button below the typed box) also opens by itself after two failed
 
 Browser speech recognition needs Chrome or Edge and an internet connection (the browser sends audio to its own speech
 service). Firefox shows a banner and the typed box and keypad keep working.
+
+## Project layout
+
+```
+src/app/            pages (Home, meeting, summary, register, passbook) and /api/* route handlers
+src/components/     meeting screen state machine, keypad, summary, shared UI
+src/lib/parse/      numbers.ts (Hindi / Hinglish / English number words), entry.ts (intent, fields, names)
+src/lib/            ledger.ts (balances, totals, cash), readback.ts (hi / mr / bn templates), service.ts (use cases),
+                    db.ts (SQLite or Turso), sandbox.ts (per-browser demo groups), voice/ (browser and Sarvam engines)
+src/proxy.ts        gives each browser its demo-group cookie
+tests/              vitest suites;  scripts/smoke.mjs  end-to-end check against any running URL
+docs/               SPEC (build spec), DECISIONS, PLAN, SARVAM_FACTS
+```
 
 ## Architecture
 
@@ -95,7 +118,8 @@ and the Sarvam API facts (with source URLs) in `docs/SARVAM_FACTS.md`.
 
 ```bash
 npm install
-npm test          # vitest: parser (200+ phrases), ledger, warnings, read-back, voice fallback, full-meeting e2e
+npm test          # vitest, 265 tests: parser (200+ phrases), ledger, warnings, read-back, voice fallback,
+                  # sandbox isolation, full-meeting e2e
 npm run build
 npm run lint
 ```
