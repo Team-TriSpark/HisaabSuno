@@ -214,6 +214,8 @@ export interface PreviewInput {
   base?: Partial<EntryFields>;
   /** explicit fields (name choice, kisht-or-bachat choice, keypad): bypass the parser, no merge */
   fields?: Partial<EntryFields>;
+  /** screen language: 'en' makes the read-back English; otherwise the member's own language */
+  uiLang?: 'hi' | 'en';
 }
 
 export interface PreviewResult {
@@ -291,7 +293,7 @@ export function previewEntry(db: DB, meetingId: number, input: PreviewInput): Pr
     ...extraWarnings,
     ...entryWarnings(member, fields, { group, alreadyEntered: entries.some((e) => e.memberId === member.id) }),
   ];
-  const readback = buildReadback({ member, entry: fields, projected, warnings });
+  const readback = buildReadback({ member, entry: fields, projected, warnings, lang: input.uiLang === 'en' ? 'en' : undefined });
   return { parse, memberId: member.id, member, fields, projected, warnings, warningTexts: warningTexts(warnings), readback, needs: null };
 }
 

@@ -114,3 +114,19 @@ describe('migration', () => {
     db2.close();
   });
 });
+
+describe('English screen', () => {
+  it('uiLang en gives an English read-back with en-IN speech; default stays the member language', () => {
+    const g = groupForToken(db, 'e'.repeat(32));
+    const mId = startMeeting(db, undefined, g).meeting.id;
+    const sunita = listMembers(db, g)[0];
+    const en = previewEntry(db, mId, { memberId: sunita.id, text: '100 savings 500 instalment', uiLang: 'en' });
+    expect(en.readback?.lang).toBe('en');
+    expect(en.readback?.text).toBe(
+      'Sunita ji, today you paid 100 rupees savings and 500 rupees instalment. Your total savings are now 2,400 rupees and your loan left is 3,000 rupees. Is this correct?',
+    );
+    const hi = previewEntry(db, mId, { memberId: sunita.id, text: '100 savings 500 instalment' });
+    expect(hi.readback?.lang).toBe('hi');
+    expect(hi.fields).toEqual(en.fields);
+  });
+});

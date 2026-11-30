@@ -49,8 +49,10 @@ export default async function Home() {
               </div>
             </dl>
             <p className="book-note">
-              हर हफ्ते की बचत <Rupees n={h.group.weeklySaving} className="font-bold text-ink" />
-              <span className="en" lang="en">Weekly saving per member</span>
+              <Bi
+                hi={<>हर हफ्ते की बचत <Rupees n={h.group.weeklySaving} className="font-bold text-ink" /></>}
+                en={<>Weekly saving per member<span className="en-only">: <Rupees n={h.group.weeklySaving} className="font-bold text-ink" /></span></>}
+              />
             </p>
           </section>
 
@@ -58,8 +60,10 @@ export default async function Home() {
             <StartMeetingButton resume={h.openMeeting?.id} />
             {h.openMeeting && (
               <p className="book-note">
-                एक मीटिंग खुली है ({dateLabel(h.openMeeting.date)})
-                <span className="en" lang="en">A meeting is open. Resume it, or finish it from the summary.</span>
+                <Bi
+                  hi={<>एक मीटिंग खुली है ({dateLabel(h.openMeeting.date)})</>}
+                  en={<>A meeting is open ({dateLabel(h.openMeeting.date)}). Resume it, or finish it from the summary.</>}
+                />
               </p>
             )}
           </div>
@@ -70,8 +74,7 @@ export default async function Home() {
             </h2>
             {h.pastMeetings.length === 0 ? (
               <p className="ledger-empty">
-                अभी कोई मीटिंग पूरी नहीं हुई
-                <span className="en" lang="en">No closed meetings yet</span>
+                <Bi hi="अभी कोई मीटिंग पूरी नहीं हुई" en="No closed meetings yet" />
               </p>
             ) : (
               <ul>
@@ -80,8 +83,10 @@ export default async function Home() {
                     <div className="min-w-0 flex-1">
                       <div className="ledger-date">{dateLabel(m.date)}</div>
                       <div className="text-sm">
-                        <Rupees n={m.expected} /> जमा, {m.totals.present} उपस्थित, {m.totals.absent} अनुपस्थित
-                        <span className="en" lang="en">Collected, present, absent</span>
+                        <Bi
+                          hi={<><Rupees n={m.expected} /> जमा, {m.totals.present} उपस्थित, {m.totals.absent} अनुपस्थित</>}
+                          en={<><span className="en-only"><Rupees n={m.expected} /> </span>collected,<span className="en-only"> {m.totals.present}</span> present,<span className="en-only"> {m.totals.absent}</span> absent</>}
+                        />
                       </div>
                     </div>
                     <Link href={`/meetings/${m.id}/register`} className="mtg-textlink text-sm">
@@ -104,8 +109,9 @@ export default async function Home() {
                 <Link href={`/members/${m.id}`} className="roll-row">
                   <span className="no">{m.rollNo}</span>
                   <span className="min-w-0">
-                    <span className="who block truncate">{m.nameHi}</span>
-                    <span className="en" lang="en">{m.nameEn}</span>
+                    <span className="who block truncate">
+                      <Bi hi={m.nameHi} en={m.nameEn} />
+                    </span>
                   </span>
                   <Rupees n={m.savings} className="st" />
                 </Link>

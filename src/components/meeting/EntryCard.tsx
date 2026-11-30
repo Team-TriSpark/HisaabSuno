@@ -19,11 +19,11 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
     <section className="slip" aria-label="Entry card">
       {f.absent ? (
         <p className="slip-empty">
-          आज अनुपस्थित<span className="en" lang="en">Absent today</span>
+          <Bi hi="आज अनुपस्थित" en="Absent today" />
         </p>
       ) : parts.length === 0 ? (
         <p className="slip-empty">
-          कुछ जमा नहीं<span className="en" lang="en">Nothing deposited</span>
+          <Bi hi="कुछ जमा नहीं" en="Nothing deposited" />
         </p>
       ) : (
         <ul className="slip-lines">
@@ -39,12 +39,16 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
       {preview.projected && !f.absent && (
         <div className="slip-line slip-line--total">
           <span>
-            नई कुल बचत <b className="amt"><Rupees n={preview.projected.savings} /></b>
-            <span className="en" lang="en">New total savings</span>
+            <Bi
+              hi={<>नई कुल बचत <b className="amt"><Rupees n={preview.projected.savings} /></b></>}
+              en={<>New total savings<span className="en-only"> <b className="amt"><Rupees n={preview.projected.savings} /></b></span></>}
+            />
           </span>
           <span className="text-right">
-            बाकी लोन <b className="amt loan"><Rupees n={preview.projected.loanLeft} /></b>
-            <span className="en" lang="en">Loan left</span>
+            <Bi
+              hi={<>बाकी लोन <b className="amt loan"><Rupees n={preview.projected.loanLeft} /></b></>}
+              en={<>Loan left<span className="en-only"> <b className="amt loan"><Rupees n={preview.projected.loanLeft} /></b></span></>}
+            />
           </span>
         </div>
       )}
@@ -55,8 +59,7 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
             <li key={i} className="slip-warning">
               <WarnIcon />
               <span>
-                {w.hi}
-                <span className="en" lang="en">{w.en}</span>
+                <Bi hi={w.hi} en={w.en} />
               </span>
             </li>
           ))}

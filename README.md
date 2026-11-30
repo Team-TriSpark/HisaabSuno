@@ -27,6 +27,10 @@ No `.env` file and no keys are needed. The demo group ("Jai Maa Durga SHG", 8 me
 named Docker volume. **Each browser gets its own copy of the demo group** (a cookie), so two people testing at once
 never see each other's entries; "Reset demo" on the Home screen resets only your copy.
 
+**हिं / EN switch** (top right of every screen): Hindi shows Hindi labels with a small English line; English shows
+English only, listens in English (`en-IN`: "100 savings 500 instalment", "yes", "no, instalment 400", "next") and reads
+every entry back in English. In Hindi mode each member hears her own language (Hindi, Marathi or Bengali).
+
 The live link runs the same code on free hosting (see [Live link and hosting](#live-link-and-hosting)). The
 microphone works there because the link is HTTPS.
 

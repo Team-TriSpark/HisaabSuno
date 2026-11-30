@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bi } from "./Bi";
 import { MicIcon } from "./Icons";
+import { LangSwitch } from "./LangSwitch";
 
 export function Shell({
   children,
@@ -32,11 +33,11 @@ export function Shell({
             </h1>
           ) : (
             <div className="font-display text-xl font-bold leading-tight text-green-dark">
-              हिसाब सुनो
-              <span className="en" lang="en">HisaabSuno · voice meeting book</span>
+              <Bi hi="हिसाब सुनो" en={<>HisaabSuno<span className="tagline"> · voice meeting book</span></>} />
             </div>
           )}
         </div>
+        <LangSwitch />
       </header>
       {children}
     </div>

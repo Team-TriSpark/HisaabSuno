@@ -5,7 +5,8 @@ import { SpeakerIcon } from "@/components/Icons";
 import { ListenButton } from "@/components/ListenButton";
 import { Shell } from "@/components/Shell";
 import { dbForMember } from "@/lib/scope";
-import { passbookSpeech, SPEECH_LANG } from "@/lib/readback";
+import { formatIndian, passbookSpeech, SPEECH_LANG } from "@/lib/readback";
+import { uiLang } from "@/lib/ui-lang-server";
 import { passbook, ServiceError } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,14 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
     throw e;
   }
   const m = p.member;
-  const speech = passbookSpeech(m);
+  const en = (await uiLang()) === "en";
+  const englishSpeech = (grouped: boolean) => {
+    const fmt = grouped ? formatIndian : String;
+    const loan = m.loanLeft > 0 ? `your loan left is ${fmt(m.loanLeft)} rupees` : "you have no loan left";
+    return `${m.nameEn}, your total savings are ${fmt(m.savings)} rupees and ${loan}.`;
+  };
+  const speech = en ? englishSpeech(false) : passbookSpeech(m);
+  const speechLang = en ? "en-IN" : SPEECH_LANG[m.lang];
   return (
     <Shell title={{ hi: "पासबुक", en: "Passbook" }} back="/">
       <div className="page-cols">
@@ -45,8 +53,10 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
               {m.rollNo}
             </span>
             <div className="min-w-0">
-              <h2 className="mtg-name truncate">{m.nameHi}</h2>
-              <div className="mtg-name-en">{m.nameEn}</div>
+              <h2 className="mtg-name truncate">
+                <Bi hi={m.nameHi} en={m.nameEn} />
+              </h2>
+              <div className="mtg-name-en hi">{m.nameEn}</div>
             </div>
             <dl className="mtg-balances figures figures--two">
               <div>
@@ -67,16 +77,18 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
               </div>
             </dl>
             <p className="book-note col-span-2">
-              आम किस्त <Rupees n={m.usualInstalment} className="font-bold text-ink" />
-              <span className="en" lang="en">Usual instalment</span>
+              <Bi
+                hi={<>आम किस्त <Rupees n={m.usualInstalment} className="font-bold text-ink" /></>}
+                en={<>Usual instalment<span className="en-only"> <Rupees n={m.usualInstalment} className="font-bold text-ink" /></span></>}
+              />
             </p>
           </section>
 
           <div className="page-action">
-            <ListenButton text={speech} lang={SPEECH_LANG[m.lang]} />
+            <ListenButton text={speech} lang={speechLang} />
             <p className="slip-readback mt-4">
               <SpeakerIcon />
-              <span lang={m.lang}>{passbookSpeech(m, true)}</span>
+              <span lang={en ? "en" : m.lang}>{en ? englishSpeech(true) : passbookSpeech(m, true)}</span>
             </p>
           </div>
         </div>
@@ -87,7 +99,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
           </h2>
           {p.history.length === 0 ? (
             <p className="ledger-empty">
-              अभी कोई बंद मीटिंग नहीं<span className="en" lang="en">No closed meetings yet</span>
+              <Bi hi="अभी कोई बंद मीटिंग नहीं" en="No closed meetings yet" />
             </p>
           ) : (
             <ul>
@@ -95,39 +107,41 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
                 <li key={h.meetingId} className="ledger-row ledger-row--stack">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="ledger-date">{dateLabel(h.date)}</span>
-                    {h.absent ? <span className="text-sm font-semibold text-muted">अनुपस्थित</span> : null}
+                    {h.absent ? <span className="text-sm font-semibold text-muted"><Bi hi="अनुपस्थित" en="Absent" /></span> : null}
                   </div>
                   {!h.absent && (
                     <ul className="ledger-items">
                       <li>
-                        बचत <b><Rupees n={h.savings} /></b>
+                        <Bi hi="बचत" en="Savings" /> <b><Rupees n={h.savings} /></b>
                       </li>
                       {h.instalment > 0 && (
                         <li>
-                          किस्त <b><Rupees n={h.instalment} /></b>
+                          <Bi hi="किस्त" en="Instalment" /> <b><Rupees n={h.instalment} /></b>
                         </li>
                       )}
                       {h.interest > 0 && (
                         <li>
-                          ब्याज <b><Rupees n={h.interest} /></b>
+                          <Bi hi="ब्याज" en="Interest" /> <b><Rupees n={h.interest} /></b>
                         </li>
                       )}
                       {h.fine > 0 && (
                         <li>
-                          जुर्माना <b><Rupees n={h.fine} /></b>
+                          <Bi hi="जुर्माना" en="Fine" /> <b><Rupees n={h.fine} /></b>
                         </li>
                       )}
                       {h.loanRequest > 0 && (
                         <li>
-                          लोन माँग <b><Rupees n={h.loanRequest} /></b>
+                          <Bi hi="लोन माँग" en="Loan request" /> <b><Rupees n={h.loanRequest} /></b>
                         </li>
                       )}
                     </ul>
                   )}
                   {h.savingsAfter !== null && (
                     <p className="text-sm text-muted">
-                      उसके बाद: कुल बचत <Rupees n={h.savingsAfter} />, बाकी लोन <Rupees n={h.loanAfter ?? 0} />
-                      <span className="en" lang="en">Balance after that meeting</span>
+                      <Bi
+                        hi={<>उसके बाद: कुल बचत <Rupees n={h.savingsAfter} />, बाकी लोन <Rupees n={h.loanAfter ?? 0} /></>}
+                        en={<>Balance after that meeting<span className="en-only">: total savings <Rupees n={h.savingsAfter} />, loan left <Rupees n={h.loanAfter ?? 0} /></span></>}
+                      />
                     </p>
                   )}
                 </li>

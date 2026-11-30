@@ -19,7 +19,7 @@ export function formatIndian(n: number): string {
   return neg ? `-${out}` : out;
 }
 
-export const SPEECH_LANG: Record<Lang, string> = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN' };
+export const SPEECH_LANG: Record<Lang, string> = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', en: 'en-IN' };
 
 interface Templates {
   rupee: string; // word after the number
@@ -128,7 +128,43 @@ const BN: Templates = {
   },
 };
 
-const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN };
+const enFirst = (m: RosterMember) => m.nameEn.trim().split(/\s+/)[0];
+
+/** English screen: the same template, in plain English (Indian English voice). */
+const EN: Templates = {
+  rupee: 'rupees',
+  savings: 'savings',
+  instalment: 'instalment',
+  interest: 'interest',
+  fine: 'fine',
+  and: 'and',
+  honorific: 'ji',
+  question: 'Is this correct?',
+  name: (m) => `${enFirst(m)} ji`,
+  deposit: (name, parts) => `${name}, today you paid ${parts}.`,
+  noDeposit: (name) => `${name}, today you paid nothing.`,
+  loanRequest: (amt) => `You asked for a loan of ${amt} rupees.`,
+  balances: (s, l, lt) =>
+    l > 0 ? `Your total savings are now ${s} rupees and your loan left is ${lt} rupees.` : `Your total savings are now ${s} rupees and you have no loan left.`,
+  absent: (name) => `${name} is absent today.`,
+  warnings: {
+    instalment_differs: (p) => `The usual instalment is ${p.usual} rupees.`,
+    instalment_exceeds_loan: (p) => `The instalment is more than the loan left, ${p.loanLeft} rupees.`,
+    savings_differs: (p) => `The weekly saving is ${p.weekly} rupees.`,
+    not_said: (p) => (p.what === 'both' ? 'Savings and instalment were not said.' : p.what === 'savings' ? 'Savings were not said.' : 'The instalment was not said.'),
+    instalment_no_loan: () => 'She has no loan left, but an instalment is being entered.',
+    already_entered: () => 'She is already entered in this meeting; this replaces it.',
+    big_amount: (p) => `${p.amount} rupees is a large amount, please check.`,
+    unknown_name: (p) => `The name ${p.heard} is not in the list; the highlighted member is used.`,
+    multiple_members: () => 'Please say one member at a time.',
+    non_integer: () => 'The amount was not clear.',
+    duplicate_field: () => 'The same item was heard twice; the last amount is used.',
+    loan_request_no_amount: () => 'The loan amount was not heard.',
+    extra_amount: (p) => `The amount ${p.amount} rupees was not attached to anything and was left out.`,
+  },
+};
+
+const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, en: EN };
 
 function join(parts: string[], and: string): string {
   if (parts.length <= 1) return parts.join('');
