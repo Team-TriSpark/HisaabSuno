@@ -39,7 +39,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
 
       {r.meeting.status === "open" && (
         <p className="no-print mtg-notice">
-          मीटिंग अभी खुली है, आँकड़े अनुमानित हैं<span className="en" lang="en">Meeting still open: totals are projected</span>
+          <Bi hi="मीटिंग अभी खुली है, आँकड़े अनुमानित हैं" en="Meeting still open: totals are projected" />
         </p>
       )}
 
@@ -51,12 +51,11 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
           </div>
           {r.meeting.status === "open" && (
             <p className="provisional print-only">
-              अनुमानित<span className="en" lang="en">Provisional: the meeting is still open</span>
+              <Bi hi="अनुमानित" en="Provisional: the meeting is still open" />
             </p>
           )}
           <p className="sheet-date">
-            दिनांक <b>{`${d}/${m}/${y}`}</b>
-            <span className="en" lang="en">Date</span>
+            <Bi hi={<>दिनांक <b>{`${d}/${m}/${y}`}</b></>} en={<>Date <b>{`${d}/${m}/${y}`}</b></>} />
           </p>
         </header>
 
@@ -76,8 +75,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
                   ["हस्ताक्षर / अंगूठा", "Signature / thumb"],
                 ].map(([hi, en]) => (
                   <th key={en} scope="col">
-                    {hi}
-                    <span className="en" lang="en">{en}</span>
+                    <Bi hi={hi} en={en} />
                   </th>
                 ))}
               </tr>
@@ -87,12 +85,11 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
                 <tr key={row.member.id}>
                   <td className="c-no">{row.sNo}</td>
                   <td className="c-name">
-                    {row.member.nameHi}
-                    <span className="en" lang="en">{row.member.nameEn}</span>
+                    <Bi hi={row.member.nameHi} en={row.member.nameEn} />
                   </td>
                   {row.status === "absent" ? (
                     <td className="c-absent" colSpan={1}>
-                      अनुपस्थित
+                      <Bi hi="अनुपस्थित" en="Absent" />
                     </td>
                   ) : (
                     <td className="num">{row.status === "pending" ? "" : n(row.savings)}</td>
@@ -110,7 +107,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
               <tr>
                 <td />
                 <td className="c-name">
-                  कुल<span className="en" lang="en">Total</span>
+                  <Bi hi="कुल" en="Total" />
                 </td>
                 <td className="num">{formatIndian(r.totals.savings)}</td>
                 <td className="num">{formatIndian(r.totals.totalSavings)}</td>
@@ -128,25 +125,25 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
         <dl className="sheet-figures">
           <div>
             <dt>
-              कैश होना चाहिए<span className="en" lang="en">Expected cash</span>
+              <Bi hi="कैश होना चाहिए" en="Expected cash" />
             </dt>
             <dd>₹{formatIndian(r.expected)}</dd>
           </div>
           <div>
             <dt>
-              गिना हुआ कैश<span className="en" lang="en">Cash counted</span>
+              <Bi hi="गिना हुआ कैश" en="Cash counted" />
             </dt>
             <dd>{r.cashCounted === null ? "–" : `₹${formatIndian(r.cashCounted)}`}</dd>
           </div>
           <div>
             <dt>
-              लोन की माँग<span className="en" lang="en">Loan requests</span>
+              <Bi hi="लोन की माँग" en="Loan requests" />
             </dt>
             <dd>₹{formatIndian(r.totals.loanRequest)}</dd>
           </div>
           <div>
             <dt>
-              उपस्थित / अनुपस्थित<span className="en" lang="en">Present / absent</span>
+              <Bi hi="उपस्थित / अनुपस्थित" en="Present / absent" />
             </dt>
             <dd>
               {r.totals.present} / {r.totals.absent}
@@ -155,9 +152,13 @@ export default async function RegisterPage({ params }: { params: Promise<{ id: s
         </dl>
 
         <div className="sheet-sign">
-          {["अध्यक्ष", "सचिव / लेखाकार", "कोषाध्यक्ष"].map((t) => (
-            <div key={t}>
-              {t}
+          {[
+            ["अध्यक्ष", "President"],
+            ["सचिव / लेखाकार", "Secretary / accountant"],
+            ["कोषाध्यक्ष", "Treasurer"],
+          ].map(([hi, en]) => (
+            <div key={en}>
+              <Bi hi={hi} en={en} />
             </div>
           ))}
         </div>

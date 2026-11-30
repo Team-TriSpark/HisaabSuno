@@ -16,6 +16,7 @@ export async function POST(req: Request, ctx: IdParams) {
       text: typeof body.text === 'string' ? body.text : undefined,
       base: body.base as Partial<EntryFields> | undefined,
       fields: body.fields as Partial<EntryFields> | undefined,
+      uiLang: body.uiLang === 'en' ? 'en' : 'hi',
     }),
   );
 }

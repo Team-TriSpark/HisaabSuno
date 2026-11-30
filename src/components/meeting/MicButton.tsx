@@ -1,5 +1,6 @@
 "use client";
 
+import { Bi } from "@/components/Bi";
 import { MicIcon } from "@/components/Icons";
 
 export function MicButton({
@@ -41,8 +42,11 @@ export function MicButton({
         )}
       </button>
       <span className="mt-3 text-lg font-semibold text-green-dark">
-        {listening ? "सुन रही हूँ… (रोकने के लिए दबाएँ)" : busy ? "बोल रही हूँ…" : "बोलने के लिए दबाएँ"}
-        <span className="en text-center" lang="en">{listening ? "Listening… tap to stop" : busy ? "Speaking…" : "Tap to speak"}</span>
+        <Bi
+          className="text-center"
+          hi={listening ? "सुन रही हूँ… (रोकने के लिए दबाएँ)" : busy ? "बोल रही हूँ…" : "बोलने के लिए दबाएँ"}
+          en={listening ? "Listening… tap to stop" : busy ? "Speaking…" : "Tap to speak"}
+        />
       </span>
     </div>
   );

@@ -40,6 +40,17 @@
   color: color-mix(in oklab, var(--color-accent-ink) 82%, transparent);
 }
 
+/* English screen: the Hindi part hides and the English line takes the label's own size, weight and colour */
+html[data-ui="en"] .hi { display: none; }
+html[data-ui="en"] .en {
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  color: inherit;
+  font-family: inherit;
+}
+
 .card {
   background: var(--color-paper);
   border: 1px solid var(--color-rule);
@@ -357,11 +368,11 @@ input:focus-visible {
   background: var(--color-paper);
 }
 .confirm .btn { min-height: 4.5rem; padding-inline: var(--space-md); font-size: var(--text-lg); white-space: nowrap; text-align: left; }
-.confirm .mark { font-size: var(--text-3xl); line-height: 1; }
+.confirm .confirm-mark { font-size: var(--text-3xl); line-height: 1; }
 /* under 380px the pair may wrap and the marks shrink, so neither label is cut */
 @media (max-width: 23.75rem) {
   .confirm .btn { white-space: normal; padding-inline: var(--space-sm); font-size: var(--text-md); gap: var(--space-2xs); }
-  .confirm .mark { font-size: var(--text-2xl); }
+  .confirm .confirm-mark { font-size: var(--text-2xl); }
 }
 .mtg-undo {
   margin-top: var(--space-xs);
@@ -633,3 +644,35 @@ table.register tfoot td { font-weight: 700; border-top: 3px double var(--color-i
   .sheet-close { break-inside: avoid; page-break-inside: avoid; }
   .sheet-sign { margin-top: 12mm; }
 }
+
+/* screen language switch: two-segment pill in the page header */
+.lang-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+}
+.lang-switch button {
+  min-height: 40px;
+  min-width: 44px;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-muted);
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+}
+.lang-switch button:hover:not([aria-pressed="true"]) { color: var(--color-ink); background: var(--color-paper-2); }
+.lang-switch button:active { transform: scale(0.97); }
+.lang-switch button[aria-pressed="true"] { background: var(--color-green-dark); color: var(--color-accent-ink); }
+.mtg-bar--meeting { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+@media print { .lang-switch { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lang-switch button { transition: none; } .lang-switch button:active { transform: none; } }
+html[data-ui="en"] .tagline { display: none; }
+/* elements that exist in only one screen language */
+html:not([data-ui="en"]) .en-only { display: none !important; }
+html[data-ui="en"] .hi-only { display: none !important; }
+html[data-ui="en"] .choice-sub { font-size: var(--text-lg); font-weight: 600; font-family: var(--font-display); }

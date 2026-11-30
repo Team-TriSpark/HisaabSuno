@@ -14,6 +14,8 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { nextPendingIndex, stepIndex } from "@/lib/ledger";
 import { formatIndian, SPEECH_LANG } from "@/lib/readback";
+import { getUiLang, listenLang } from "@/lib/ui-lang";
+import { LangSwitch } from "@/components/LangSwitch";
 import type { HistoryItem, PreviewResult } from "@/lib/service";
 import type { EntryFields, GroupInfo, RosterMember } from "@/lib/types";
 import { playSavedTone } from "@/lib/voice/beep";
@@ -66,8 +68,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<Status>({
-    hi: "माइक दबाकर एंट्री बोलिए",
-    en: "Tap the mic and speak the entry",
+    hi: "सदस्य का नाम बोलना ज़रूरी नहीं",
+    en: "Saying the member's name is optional",
     tone: "info",
   });
   const [keypad, setKeypad] = useState(false);
@@ -110,6 +112,22 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     () => false,
   );
   const problem: VoiceProblem = voiceProblem ?? (unsupportedBrowser ? "unsupported" : null);
+  // screen language, hydration-safe; follows the switch (it changes <html data-ui>)
+  const uiEn = useSyncExternalStore(
+    (cb) => {
+      const mo = new MutationObserver(cb);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-ui"] });
+      return () => mo.disconnect();
+    },
+    () => getUiLang() === "en",
+    () => false,
+  );
+
+  /** Speak the line in the screen language: Hindi (hi-IN) or, on the English screen, English (en-IN). */
+  async function sayBi(hi: string, en: string) {
+    if (getUiLang() === "en") await say(en, "en-IN");
+    else await say(hi);
+  }
 
   async function say(text: string, tag = "hi-IN") {
     try {
@@ -124,7 +142,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     try {
       setPhaseBoth("listening");
       setTranscript("");
-      const text = await voice.current.input.listen({ lang: "hi-IN", onInterim: setTranscript, maxMs });
+      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), onInterim: setTranscript, maxMs });
       if (text) usedVoiceRef.current = true;
       return text;
     } catch (e) {
@@ -145,7 +163,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   };
 
   async function callParse(body: Record<string, unknown>): Promise<PreviewResult> {
-    const r = await fetch(`/api/meetings/${meetingId}/parse`, { method: "POST", body: JSON.stringify(body) });
+    const r = await fetch(`/api/meetings/${meetingId}/parse`, { method: "POST", body: JSON.stringify({ ...body, uiLang: getUiLang() }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "parse failed");
     return j as PreviewResult;
@@ -159,7 +177,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setKeypad(true);
       announce("कीपैड खुल गया है, रकम भरिए", "Keypad opened: type the amounts", "warn");
     }
-    await say(MSG_UNCLEAR.hi);
+    await sayBi(MSG_UNCLEAR.hi, MSG_UNCLEAR.en);
   }
 
   /** Name, kisht-or-bachat, read-back, then auto-listen for the confirmation. */
@@ -183,8 +201,9 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setChoice({ kind: "name", candidates: cands });
       setPhaseBoth("choose");
       const names = cands.map((id) => members.find((m) => m.id === id)?.nameHi.split(" ")[0]).join(" या ");
-      announce(`${names}?`, "Which member? Tap a name", "warn");
-      await say(`${names}?`);
+      const namesEn = cands.map((id) => members.find((m) => m.id === id)?.nameEn.split(" ")[0]).join(" or ");
+      announce(`${names}?`, `${namesEn}? Tap a name`, "warn");
+      await sayBi(`${names}?`, `${namesEn}?`);
       return;
     }
     if (res.needs === "amount-category" && res.parse?.ambiguousAmount) {
@@ -192,8 +211,9 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setChoice({ kind: "category", amount: a.amount, options: a.options as Array<"instalment" | "savings" | "interest"> });
       setPhaseBoth("choose");
       const q = `${a.options.map((o) => CATEGORY_LABEL[o].hi).join(" है या ")} है?`;
-      announce(q, "Is this instalment or savings? Tap one", "warn");
-      await say(`${a.amount} रुपये, ${q}`);
+      const qEn = `${a.options.map((o) => CATEGORY_LABEL[o].en.toLowerCase()).join(" or ")}?`;
+      announce(q, `₹${formatIndian(a.amount)}: ${qEn} Tap one`, "warn");
+      await sayBi(`${a.amount} रुपये, ${q}`, `${a.amount} rupees, ${qEn}`);
       return;
     }
     if (res.needs === "excess-instalment" && res.excess) {
@@ -201,19 +221,20 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setChoice({ kind: "excess", amount: x.amount, loanLeft: x.loanLeft, toSavings: x.toSavings, capped: x.capped });
       setPhaseBoth("choose");
       const q = `₹${formatIndian(x.amount)} ज़्यादा है। बचत में डालें या किस्त ${formatIndian(x.loanLeft)} करें?`;
+      const qEn = `${x.amount} rupees more than the loan left. Put it in savings, or make the instalment ${x.loanLeft} rupees?`;
       announce(q, `₹${formatIndian(x.amount)} more than the loan left. Put it in savings, or make the instalment ₹${formatIndian(x.loanLeft)}?`, "warn");
-      await say(q);
+      await sayBi(q, qEn);
       return;
     }
     if (!res.readback || !res.member) return;
 
     setPhaseBoth("parsed");
-    announce("पढ़कर सुना रहे हैं, फिर 'हाँ' बोलिए", "Reading it back. Then say haan to confirm", "info");
+    announce("पढ़कर सुना रहे हैं, फिर 'हाँ' बोलिए", "Reading it back. Then say yes (or haan) to confirm", "info");
     setPhaseBoth("readback");
     await say(res.readback.speech, SPEECH_LANG[res.readback.lang]);
     if (run !== runRef.current) return;
     setPhaseBoth("awaiting");
-    announce("सही है? 'हाँ' बोलिए, या 'नहीं, किस्त 400' जैसे सुधारिए", "Correct? Say haan, or fix it: nahi, kisht 400", "info");
+    announce("सही है? 'हाँ' बोलिए, या 'नहीं, किस्त 400' जैसे सुधारिए", "Correct? Say yes, or fix it: no, instalment 400", "info");
 
     // listen for up to 5 s, but only when she is using the microphone
     if (usedVoiceRef.current && voice.current.input.isSupported()) {
@@ -283,8 +304,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const run = ++runRef.current;
     voice.current.output.cancel();
     setPhaseBoth("awaiting");
-    announce("ठीक है, जो गलत है वो बोलिए", "OK, say what is wrong, e.g. kisht 400", "info");
-    await say("ठीक है, जो गलत है वो बोलिए");
+    announce("ठीक है, जो गलत है वो बोलिए", "OK, say what is wrong, e.g. instalment 400", "info");
+    await sayBi("ठीक है, जो गलत है वो बोलिए", "OK, say what is wrong");
     if (run !== runRef.current) return;
     if (voice.current.input.isSupported() && !problem) {
       const text = await listenOnce(8000);
@@ -312,7 +333,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         setPhaseBoth("awaiting");
         if (overLoan) {
           announce("किस्त बाकी लोन से ज़्यादा है, सेव नहीं हुआ। सुधारिए", "Instalment is more than the loan left. Not saved: correct it", "warn");
-          await say("किस्त बाकी लोन से ज़्यादा है, सेव नहीं हुआ। सुधारिए");
+          await sayBi("किस्त बाकी लोन से ज़्यादा है, सेव नहीं हुआ। सुधारिए", "The instalment is more than the loan left. Not saved, please correct it.");
         } else {
           announce("सेव नहीं हो पाया, दोबारा दबाइए", "Could not save, tap again", "warn");
         }
@@ -432,23 +453,15 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         {transcript ? (
           `“${transcript}”`
         ) : (
-          <span className="hint">
-            उदाहरण: &ldquo;सौ बचत पाँच सौ किस्त&rdquo;
-            <span className="en" lang="en">
-              Try: 100 bachat 500 kisht
-            </span>
-          </span>
+          <Bi className="hint" hi={<>उदाहरण: &ldquo;सौ बचत पाँच सौ किस्त&rdquo;</>} en={<>Try: &ldquo;100 savings 500 instalment&rdquo;</>} />
         )}
       </p>
       <p role="status" aria-live="polite" className="mtg-status" data-tone={status.tone}>
-        {status.hi}
-        <span className="en" lang="en">
-          {status.en}
-        </span>
+        <Bi hi={status.hi} en={status.en} />
       </p>
       {undoIdx !== null && (
         <button type="button" className="mtg-undo" onClick={() => selectMember(undoIdx)}>
-          सुधारें<span className="en" lang="en">Undo: re-enter {members[undoIdx]?.nameEn}</span>
+          <Bi hi={`सुधारें: ${members[undoIdx]?.nameHi ?? ""} फिर से`} en={`Undo: re-enter ${members[undoIdx]?.nameEn ?? ""}`} />
         </button>
       )}
     </>
@@ -456,14 +469,14 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
   return (
     <div className="mtg">
-      <header className="mtg-bar">
+      <header className="mtg-bar mtg-bar--meeting">
         <Link href="/" aria-label="होम / Home" className="mtg-back">
           ←
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <h1 className="truncate !text-lg text-green-dark">
-              <Bi hi="मीटिंग" en={group.name} />
+              <Bi hi="मीटिंग" en={<><span className="hi-only">{group.name}</span><span className="en-only">Meeting</span></>} />
             </h1>
             <span className="font-display text-lg font-bold tabular-nums text-green-dark">
               {done}/{members.length}
@@ -473,6 +486,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         <Link href={`/meeting/${meetingId}/summary`} className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
           <Bi hi="कुल हिसाब" en="Summary" />
         </Link>
+        <LangSwitch />
         <div className="mtg-progress" role="progressbar" aria-label="एंट्री पूरी / Entries done" aria-valuemin={0} aria-valuemax={members.length} aria-valuenow={done}>
           <span style={{ transform: `scaleX(${done / members.length})` }} />
         </div>
@@ -482,37 +496,22 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       {problem && (
         <div role="alert" className="mtg-notice">
           {problem === "unsupported" && (
-            <>
-              इस ब्राउज़र में बोलकर एंट्री नहीं हो सकती। Chrome या Edge में खोलिए। अभी नीचे टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en" lang="en">Voice input is not available in this browser (use Chrome or Edge). Type the phrase or use the keypad.</span>
-            </>
+            <Bi hi="इस ब्राउज़र में बोलकर एंट्री नहीं हो सकती। Chrome या Edge में खोलिए। अभी नीचे टाइप कीजिए या कीपैड इस्तेमाल कीजिए।" en="Voice input is not available in this browser (use Chrome or Edge). Type the phrase or use the keypad." />
           )}
           {problem === "denied" && (
-            <>
-              माइक की अनुमति नहीं मिली। ब्राउज़र में माइक की अनुमति दीजिए। तब तक टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en" lang="en">Microphone permission was denied. Allow it in the browser, or type / use the keypad.</span>
-            </>
+            <Bi hi="माइक की अनुमति नहीं मिली। ब्राउज़र में माइक की अनुमति दीजिए। तब तक टाइप कीजिए या कीपैड इस्तेमाल कीजिए।" en="Microphone permission was denied. Allow it in the browser, or type / use the keypad." />
           )}
           {problem === "nomic" && (
-            <>
-              माइक नहीं मिला। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en" lang="en">No microphone found. Type or use the keypad.</span>
-            </>
+            <Bi hi="माइक नहीं मिला। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।" en="No microphone found. Type or use the keypad." />
           )}
           {problem === "network" && (
-            <>
-              आवाज़ पहचान सेवा तक नहीं पहुँच पाए। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।
-              <span className="en" lang="en">Speech recognition service unreachable. Type or use the keypad.</span>
-            </>
+            <Bi hi="आवाज़ पहचान सेवा तक नहीं पहुँच पाए। टाइप कीजिए या कीपैड इस्तेमाल कीजिए।" en="Speech recognition service unreachable. Type or use the keypad." />
           )}
         </div>
       )}
       {fellBack && (
         <div role="status" className="mtg-notice mtg-notice--quiet">
-          Sarvam उपलब्ध नहीं, ब्राउज़र की आवाज़ इस्तेमाल हो रही है
-          <span className="en" lang="en">
-            Sarvam unavailable, using browser voice
-          </span>
+          <Bi hi="Sarvam उपलब्ध नहीं, ब्राउज़र की आवाज़ इस्तेमाल हो रही है" en="Sarvam unavailable, using browser voice" />
         </div>
       )}
 
@@ -524,9 +523,16 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
               {current.rollNo}
             </span>
             <div className="min-w-0">
-              <h2 className="mtg-name truncate">{current.nameHi}</h2>
-              <div className="mtg-name-en">{current.nameEn}</div>
-              {currentEntry && <span className="mtg-state">{currentEntry.absent ? "अनुपस्थित" : "दर्ज ✓"}</span>}
+              <h2 className="mtg-name truncate">
+                <span className="hi">{current.nameHi}</span>
+                <span className="en-only" lang="en">{current.nameEn}</span>
+              </h2>
+              <div className="mtg-name-en hi-only">{current.nameEn}</div>
+              {currentEntry && (
+                <span className="mtg-state">
+                  {currentEntry.absent ? <Bi hi="अनुपस्थित" en="Absent" /> : <Bi hi="दर्ज ✓" en="Entered ✓" />}
+                </span>
+              )}
             </div>
             <dl className="mtg-balances">
               <div>
@@ -566,15 +572,16 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                 {choice.kind === "name" ? (
                   <>
                     <p className="choose-q">
-                      किसकी एंट्री है?<span className="en" lang="en">Whose entry is this?</span>
+                      <Bi hi="किसकी एंट्री है?" en="Whose entry is this?" />
                     </p>
                     <div className="choose-grid">
                       {choice.candidates.map((id) => {
                         const m = members.find((x) => x.id === id)!;
                         return (
                           <button type="button" key={id} onClick={() => onChoose(id)} className="btn btn-accent">
-                            <span className="font-display text-2xl">{m.nameHi.split(" ")[0]}</span>
-                            <span className="text-sm font-normal">{m.nameEn}</span>
+                            <span className="font-display text-2xl hi">{m.nameHi.split(" ")[0]}</span>
+                            <span className="font-display text-2xl en-only" lang="en">{m.nameEn.split(" ")[0]}</span>
+                            <span className="text-sm font-normal hi-only" lang="en">{m.nameEn}</span>
                           </button>
                         );
                       })}
@@ -583,25 +590,25 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                 ) : choice.kind === "excess" ? (
                   <>
                     <p className="choose-q">
-                      <Rupees n={choice.amount} /> ज़्यादा है। बचत में डालें या किस्त <Rupees n={choice.loanLeft} /> करें?
-                      <span className="en" lang="en">
-                        ₹{formatIndian(choice.amount)} is more than the loan left. Savings, or a smaller instalment?
-                      </span>
+                      <Bi
+                        hi={<><Rupees n={choice.amount} /> ज़्यादा है। बचत में डालें या किस्त <Rupees n={choice.loanLeft} /> करें?</>}
+                        en={<><Rupees n={choice.amount} /> is more than the loan left. Savings, or a smaller instalment?</>}
+                      />
                     </p>
                     <div className="choose-grid">
                       <button type="button" onClick={() => onChoose("toSavings")} className="btn btn-accent">
-                        <span className="font-display text-lg">
+                        <span className="font-display text-lg hi">
                           <Rupees n={choice.amount} /> बचत में डालें
                         </span>
-                        <span className="text-sm font-normal" lang="en">
+                        <span className="text-sm font-normal choice-sub" lang="en">
                           Put ₹{formatIndian(choice.amount)} in savings
                         </span>
                       </button>
                       <button type="button" onClick={() => onChoose("capped")} className="btn btn-accent">
-                        <span className="font-display text-lg">
+                        <span className="font-display text-lg hi">
                           किस्त <Rupees n={choice.loanLeft} /> करें
                         </span>
-                        <span className="text-sm font-normal" lang="en">
+                        <span className="text-sm font-normal choice-sub" lang="en">
                           Make the instalment ₹{formatIndian(choice.loanLeft)}
                         </span>
                       </button>
@@ -610,13 +617,13 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                 ) : (
                   <>
                     <p className="choose-q">
-                      <Rupees n={choice.amount} />: किस्त है या बचत?<span className="en" lang="en">Instalment or savings?</span>
+                      <Bi hi={<><Rupees n={choice.amount} />: किस्त है या बचत?</>} en={<><Rupees n={choice.amount} />: instalment or savings?</>} />
                     </p>
                     <div className="choose-grid">
                       {choice.options.map((o) => (
                         <button type="button" key={o} onClick={() => onChoose(o)} className="btn btn-accent">
-                          <span className="font-display text-2xl">{CATEGORY_LABEL[o].hi}</span>
-                          <span className="text-sm font-normal">{CATEGORY_LABEL[o].en}</span>
+                          <span className="font-display text-2xl hi">{CATEGORY_LABEL[o].hi}</span>
+                          <span className="text-sm font-normal choice-sub" lang="en">{CATEGORY_LABEL[o].en}</span>
                         </button>
                       ))}
                     </div>
@@ -631,13 +638,13 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             {canConfirm && (
               <div className="confirm">
                 <button type="button" onClick={askCorrection} className="btn btn-reject">
-                  <span className="mark" aria-hidden>
+                  <span className="confirm-mark" aria-hidden>
                     ✗
                   </span>
-                  <Bi hi="नहीं, सुधारें" en="No, correct" />
+                  <Bi hi="नहीं, सुधारें" en="No, fix it" />
                 </button>
                 <button type="button" onClick={saveDraft} className="btn btn-primary on-dark">
-                  <span className="mark" aria-hidden>
+                  <span className="confirm-mark" aria-hidden>
                     ✓
                   </span>
                   <Bi hi="हाँ, सही है" en="Yes, save" />
@@ -654,8 +661,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           {/* typed phrase */}
           <form onSubmit={onTypedSubmit} className="mtg-type">
             <label htmlFor="typed">
-              बोलने की जगह टाइप करें
-              <span className="en" lang="en">Type the phrase (same as speaking), e.g. Sunita 100 bachat 500 kisht</span>
+              <Bi hi="बोलने की जगह टाइप करें" en="Or type the phrase (same as speaking), e.g. Sunita 100 savings 500 instalment" />
             </label>
             <div className="mtg-type-row">
               <input
@@ -663,7 +669,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
                 autoComplete="off"
-                placeholder="100 बचत 500 किस्त"
+                placeholder={uiEn ? "100 savings 500 instalment" : "100 बचत 500 किस्त"}
                 className="mtg-input"
               />
               <button type="submit" className="btn btn-primary on-dark !px-4">
@@ -671,7 +677,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
               </button>
             </div>
             <button type="button" onClick={() => setKeypad(true)} className="mtg-keypad-link whitespace-nowrap">
-              नंबर कीपैड खोलें<span className="en" lang="en">Open number keypad</span>
+              <Bi hi="नंबर कीपैड खोलें" en="Open number keypad" />
             </button>
           </form>
         </div>
@@ -692,11 +698,12 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                       {m.rollNo}
                     </span>
                     <span className="min-w-0">
-                      <span className="who block truncate">{m.nameHi}</span>
-                      <span className="en" lang="en">{m.nameEn}</span>
+                      <span className="who block truncate hi">{m.nameHi}</span>
+                      <span className="who block truncate en-only" lang="en">{m.nameEn}</span>
+                      <span className="en hi-only" lang="en">{m.nameEn}</span>
                     </span>
                     <span className="st" data-state={state}>
-                      {state === "done" ? "दर्ज ✓" : state === "absent" ? "अनुपस्थित" : "बाकी"}
+                      {state === "done" ? <Bi hi="दर्ज ✓" en="Done ✓" /> : state === "absent" ? <Bi hi="अनुपस्थित" en="Absent" /> : <Bi hi="बाकी" en="Pending" />}
                     </span>
                   </button>
                 </li>
@@ -704,10 +711,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             })}
           </ol>
           <p className="mtg-engine">
-            आवाज़ इंजन: {label === "sarvam" ? "Sarvam" : "Browser (free)"}
-            <span className="en" lang="en">
-              Voice engine
-            </span>
+            <Bi hi={<>आवाज़ इंजन: {label === "sarvam" ? "Sarvam" : "Browser (free)"}</>} en={<>Voice engine: {label === "sarvam" ? "Sarvam" : "Browser (free)"}</>} />
           </p>
         </section>
       </div>
@@ -715,7 +719,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       {keypad && (
         <Keypad
           initial={draftForCurrent?.fields ?? undefined}
-          memberName={current.nameHi}
+          memberName={uiEn ? current.nameEn : current.nameHi}
           onCancel={() => setKeypad(false)}
           onSubmit={onKeypad}
         />

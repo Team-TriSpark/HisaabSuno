@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Bi } from "./Bi";
 
 /** "Voice engine: Browser (free) / Sarvam". Reads /api/voice. */
 export function VoiceEngineChip() {
@@ -14,7 +15,7 @@ export function VoiceEngineChip() {
   return (
     <div className="engine-line">
       <span>
-        आवाज़ इंजन<span className="en" lang="en">Voice engine</span>
+        <Bi hi="आवाज़ इंजन" en="Voice engine" />
       </span>
       <span
         className="text-right font-semibold text-green-dark"

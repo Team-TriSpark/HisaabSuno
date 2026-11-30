@@ -4,6 +4,7 @@ import "@fontsource/noto-sans-devanagari/600.css";
 import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/mukta/700.css";
 import "./globals.css";
+import { uiLang } from "@/lib/ui-lang-server";
 
 export const metadata: Metadata = {
   title: { default: "हिसाब सुनो · HisaabSuno", template: "%s · हिसाब सुनो" },
@@ -17,9 +18,10 @@ export const viewport: Viewport = {
   themeColor: "#1d5a3a",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const ui = await uiLang();
   return (
-    <html lang="hi">
+    <html lang={ui} data-ui={ui}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

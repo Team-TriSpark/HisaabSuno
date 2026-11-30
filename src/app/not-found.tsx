@@ -11,16 +11,10 @@ export default function NotFound() {
     <Shell>
       <section className="book-head" aria-label="Not found">
         <h1 className="book-title">
-          यह पन्ना नहीं मिला
-          <span className="en" lang="en">
-            This page could not be found
-          </span>
+          <Bi hi="यह पन्ना नहीं मिला" en="This page could not be found" />
         </h1>
         <p className="book-note">
-          हो सकता है मीटिंग या सदस्य का नंबर गलत हो।
-          <span className="en" lang="en">
-            The meeting or member number may be wrong.
-          </span>
+          <Bi hi="हो सकता है मीटिंग या सदस्य का नंबर गलत हो।" en="The meeting or member number may be wrong." />
         </p>
       </section>
       <div className="page-action mt-6">

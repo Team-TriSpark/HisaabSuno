@@ -7,9 +7,27 @@ import { Bi, Rupees } from "@/components/Bi";
 import { LockIcon, SpeakerIcon, WarnIcon } from "@/components/Icons";
 import { MicButton } from "@/components/meeting/MicButton";
 import type { summary as summaryFn } from "@/lib/service";
+import { getUiLang, listenLang } from "@/lib/ui-lang";
 import { useVoice } from "@/lib/voice/useVoice";
 
 type Summary = ReturnType<typeof summaryFn>;
+
+/** English spoken summary (the Hindi one comes from the server). */
+function summarySpeechEn(t: { savings: number; instalment: number; interest: number; fine: number }, expected: number): string {
+  const parts: string[] = [];
+  if (t.savings) parts.push(`savings ${t.savings} rupees`);
+  if (t.instalment) parts.push(`instalments ${t.instalment} rupees`);
+  if (t.interest) parts.push(`interest ${t.interest} rupees`);
+  if (t.fine) parts.push(`fines ${t.fine} rupees`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "nothing";
+  return `In today's meeting: ${list}. Total cash should be ${expected} rupees. How much cash is in hand?`;
+}
+
+function cashSpeechEn(c: { status: string; difference: number }): string {
+  if (c.status === "match") return "The cash matches.";
+  const a = Math.abs(c.difference);
+  return c.status === "short" ? `The cash is ${a} rupees short.` : `The cash is ${a} rupees extra.`;
+}
 
 export function SummaryScreen({ initial }: { initial: Summary }) {
   const router = useRouter();
@@ -37,12 +55,16 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
       const j = await r.json();
       if (!r.ok) {
         setNote({ hi: "रकम समझ नहीं आई, दोबारा बोलिए या टाइप कीजिए", en: "Amount not understood. Speak again or type it." });
-        await voice.current.output.speak("रकम समझ नहीं आई, दोबारा बोलिए", "hi-IN").catch(() => {});
+        const en = getUiLang() === "en";
+        await voice.current.output
+          .speak(en ? "Amount not understood, please say it again" : "रकम समझ नहीं आई, दोबारा बोलिए", en ? "en-IN" : "hi-IN")
+          .catch(() => {});
         return;
       }
       setNote(null);
       await refresh();
-      await voice.current.output.speak(j.speech, "hi-IN").catch(() => {});
+      const en = getUiLang() === "en";
+      await voice.current.output.speak(en ? cashSpeechEn(j.check) : j.speech, en ? "en-IN" : "hi-IN").catch(() => {});
     } finally {
       busyRef.current = false;
     }
@@ -56,7 +78,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
     voice.current.output.cancel();
     setListening(true);
     try {
-      const text = await voice.current.input.listen({ lang: "hi-IN", maxMs: 10000, onInterim: setTyped });
+      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), maxMs: 10000, onInterim: setTyped });
       if (text) await submitCash({ text });
       else setNote({ hi: "आवाज़ साफ़ नहीं आई, दोबारा बोलिए", en: "Could not hear clearly, please say it again" });
     } catch {
@@ -67,7 +89,10 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
   }
 
   async function listen() {
-    await voice.current.output.speak(s.speech, "hi-IN").catch(() => {});
+    const en = getUiLang() === "en";
+    await voice.current.output
+      .speak(en ? summarySpeechEn(s.totals, s.expected) : s.speech, en ? "en-IN" : "hi-IN")
+      .catch(() => {});
   }
 
   async function close(force: boolean) {
@@ -103,7 +128,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
         <div role="status" className="well well--ok">
           <LockIcon size={20} />
           <span>
-            मीटिंग बंद और लॉक हो गई<span className="en" lang="en">Meeting closed and locked. Balances are updated.</span>
+            <Bi hi="मीटिंग बंद और लॉक हो गई" en="Meeting closed and locked. Balances are updated." />
           </span>
         </div>
       )}
@@ -126,7 +151,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
             </ul>
             <div className="slip-line slip-line--total sum-expected">
               <span>
-                कैश कितना होना चाहिए<span className="en" lang="en">Expected cash = savings + instalments + interest + fines</span>
+                <Bi hi="कैश कितना होना चाहिए" en="Expected cash = savings + instalments + interest + fines" />
               </span>
               <Rupees n={s.expected} className="amt" />
             </div>
@@ -137,12 +162,21 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
 
           <section className="ledger" aria-label="Attendance">
             <h2>
-              <Bi hi={`उपस्थित ${s.totals.present}, अनुपस्थित ${s.totals.absent}`} en="Present, absent" />
+              <Bi hi={`उपस्थित ${s.totals.present}, अनुपस्थित ${s.totals.absent}`} en={`Present ${s.totals.present}, absent ${s.totals.absent}`} />
             </h2>
             {s.absent.length > 0 ? (
-              <p className="ledger-text">{s.absent.map((m) => m.nameHi).join(", ")}</p>
+              <p className="ledger-text">
+                {s.absent.map((m, i) => (
+                  <span key={m.id}>
+                    {i > 0 && ", "}
+                    <Bi hi={m.nameHi} en={m.nameEn} />
+                  </span>
+                ))}
+              </p>
             ) : (
-              <p className="ledger-text text-muted">कोई अनुपस्थित नहीं</p>
+              <p className="ledger-text text-muted">
+                <Bi hi="कोई अनुपस्थित नहीं" en="No one absent" />
+              </p>
             )}
           </section>
 
@@ -154,9 +188,16 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
               <WarnIcon size={20} />
               <div className="min-w-0 flex-1">
                 <h2 className="!text-lg text-warn">
-                  {s.pending.length} सदस्यों की एंट्री बाकी है<span className="en" lang="en">Members still pending</span>
+                  <Bi hi={`${s.pending.length} सदस्यों की एंट्री बाकी है`} en={`${s.pending.length} members still pending`} />
                 </h2>
-                <p className="mt-1 text-sm text-ink">{s.pending.map((m) => m.nameHi).join(", ")}</p>
+                <p className="mt-1 text-sm text-ink">
+                  {s.pending.map((m, i) => (
+                    <span key={m.id}>
+                      {i > 0 && ", "}
+                      <Bi hi={m.nameHi} en={m.nameEn} />
+                    </span>
+                  ))}
+                </p>
                 {open && (
                   <Link href={`/meeting/${id}`} className="btn btn-accent mt-3 w-full">
                     <Bi hi="एंट्री पूरी करें" en="Go back and finish" />
@@ -167,7 +208,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
           )}
           <section className="cash" aria-label="Cash check">
             <h2 className="cash-q">
-              हाथ में कितना कैश है?<span className="en" lang="en">How much cash is in hand?</span>
+              <Bi hi="हाथ में कितना कैश है?" en="How much cash is in hand?" />
             </h2>
 
             {open && (
@@ -184,7 +225,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                     value={typed}
                     onChange={(e) => setTyped(e.target.value)}
                     inputMode="text"
-                    placeholder="2250 या दो हज़ार दो सौ पचास"
+                    placeholder="2250"
                     aria-label="Cash in hand"
                     className="mtg-input"
                   />
@@ -197,8 +238,7 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
             {note && (
               <p role="alert" className="well well--warn mt-3 text-sm font-semibold text-warn">
                 <span>
-                  {note.hi}
-                  <span className="en" lang="en">{note.en}</span>
+                  <Bi hi={note.hi} en={note.en} />
                 </span>
               </p>
             )}
@@ -206,11 +246,13 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
             {s.cash && (
               <div aria-live="polite" className="cash-result" data-status={s.cash.status}>
                 <p className="text-sm text-ink">
-                  गिना हुआ कैश <b><Rupees n={s.cash.counted} /></b>, होना चाहिए <b><Rupees n={s.cash.expected} /></b>
+                  <Bi
+                    hi={<>गिना हुआ कैश <b><Rupees n={s.cash.counted} /></b>, होना चाहिए <b><Rupees n={s.cash.expected} /></b></>}
+                    en={<>Cash counted<span className="en-only"> <b><Rupees n={s.cash.counted} /></b></span>, expected<span className="en-only"> <b><Rupees n={s.cash.expected} /></b></span></>}
+                  />
                 </p>
                 <p className="cash-verdict">
-                  {s.cashTextHi}
-                  <span className="en" lang="en">{s.cashTextEn}</span>
+                  <Bi hi={s.cashTextHi} en={s.cashTextEn} />
                 </p>
               </div>
             )}
@@ -222,8 +264,10 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 {confirmClose ? (
                   <div role="alertdialog" className="well well--warn block">
                     <p className="mb-3 font-bold text-ink">
-                      {s.pending.length} सदस्य बाकी हैं। फिर भी बंद करें?
-                      <span className="en" lang="en">Some members have no entry. Close anyway? Their balances stay unchanged.</span>
+                      <Bi
+                        hi={`${s.pending.length} सदस्य बाकी हैं। फिर भी बंद करें?`}
+                        en={`${s.pending.length} members have no entry. Close anyway? Their balances stay unchanged.`}
+                      />
                     </p>
                     <div className="flex gap-2">
                       <button type="button" disabled={busy} onClick={() => close(true)} className="btn btn-primary on-dark flex-1">
