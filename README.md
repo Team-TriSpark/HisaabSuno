@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Live demo** | LIVE_URL_PENDING (Chrome, allow the microphone; each visitor gets their own demo group) |
+| **Live demo** | <https://hisaabsuno.onrender.com> (Chrome, allow the microphone; each visitor gets their own demo group) |
 | **Demo video** | VIDEO_URL_PENDING (under 3 minutes) |
 | **Run locally** | `docker compose up` → <http://localhost:3000>, no `.env` and no keys |
 | **Pitch deck** | submitted as a PDF with the entry |
@@ -122,7 +122,7 @@ and the Sarvam API facts (with source URLs) in `docs/SARVAM_FACTS.md`.
 
 ```bash
 npm install
-npm test          # vitest, 265 tests: parser (200+ phrases), ledger, warnings, read-back, voice fallback,
+npm test          # vitest, 266 tests: parser (200+ phrases), ledger, warnings, read-back, voice fallback,
                   # sandbox isolation, full-meeting e2e
 npm run build
 npm run lint
