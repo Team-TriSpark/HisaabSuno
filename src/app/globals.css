@@ -773,7 +773,6 @@ html[data-ui="en"] .start-label .en { font-family: var(--font-display); font-siz
   min-height: 7rem;
   padding: var(--space-md) var(--space-xs);
   border: 1px solid var(--color-rule);
-  border-bottom: 3px solid var(--color-accent);
   border-radius: var(--radius-card);
   background: var(--color-paper);
   color: var(--color-green-dark);
@@ -1037,7 +1036,7 @@ table.register.schedule { min-width: 420px; }
 .cluster-sum { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
 .cluster { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--color-ink-2); }
 .cl-row { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--space-sm); padding-block: var(--space-md); border-bottom: 1px solid var(--color-rule); }
-.cl-row[data-need="true"] { border-left: 4px solid var(--color-turmeric); padding-left: var(--space-xs); }
+.cl-row[data-need="true"] { background: var(--color-turmeric-soft); padding-inline: var(--space-xs); }
 .cl-row[data-own="true"] { background: var(--color-green-soft); }
 .cl-rank { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; color: var(--color-muted); text-align: right; font-variant-numeric: tabular-nums; }
 .cl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
