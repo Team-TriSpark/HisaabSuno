@@ -20,5 +20,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // pages and API routes; not static files, not the health check (pings must not create groups)
-  matcher: ['/((?!_next/|api/health|icon.svg|favicon.ico).*)'],
+  matcher: ['/((?!_next/|api/health|api/p/|p/|icon.svg|favicon.ico|sw.js|manifest.webmanifest|icons/).*)'],
 };
