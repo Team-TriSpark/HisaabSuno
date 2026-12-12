@@ -860,3 +860,50 @@ dialog.intro[open] { animation: rise var(--dur-long) var(--ease-out); }
 .skel--short { width: 60%; }
 @keyframes skel { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } dialog.intro[open], .intro-step { animation: none; } }
+
+/* ---- feedback motion on the meeting screen ---- */
+/* read-back: the word being spoken gets a green underline; words already said go a shade quieter */
+.rb-word { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 3px; text-underline-offset: 0.28em; }
+.rb-word.is-now { text-decoration-color: var(--color-accent); color: var(--color-green-dark); }
+.rb-word.is-said { color: var(--color-ink-2); }
+.rb-bar { display: block; height: 3px; margin-top: var(--space-xs); background: transparent; overflow: hidden; border-radius: 2px; }
+.rb-bar[data-on="true"] { background: var(--color-rule); }
+.rb-bar > span { display: block; height: 100%; background: var(--color-accent); transform: scaleX(0); transform-origin: left center; }
+.rb-bar[data-on="true"] > span { animation: fill-bar linear forwards; }
+@keyframes fill-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* a warning slides in beside its icon, so a new one is noticed */
+.slip-warning { animation: slide-in var(--dur-long) var(--ease-out) both; }
+.slip-warning + .slip-warning { animation-delay: 80ms; }
+@keyframes slide-in { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* saved: her coin drops into the group's box, her total counts up */
+.saved-flash {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-card);
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+  animation: fade-in var(--dur-short) var(--ease-out);
+}
+.saved-box { position: relative; display: inline-flex; padding-top: 14px; }
+.saved-coin { position: absolute; top: 0; left: 50%; margin-left: -11px; color: var(--color-turmeric); animation: coin-drop 520ms var(--ease-in) forwards; }
+@keyframes coin-drop {
+  0% { transform: translateY(-14px); opacity: 0; }
+  25% { opacity: 1; }
+  80% { transform: translateY(12px); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+.saved-text { display: grid; text-align: left; font-size: var(--text-sm); font-weight: 600; }
+.saved-text .en { color: var(--color-green-dark); }
+.saved-num { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1.1; }
+.local-note { display: flex; align-items: flex-start; gap: var(--space-xs); text-align: left; }
+.local-note svg { flex-shrink: 0; margin-top: 0.2em; }
+@media (prefers-reduced-motion: reduce) {
+  .slip-warning, .saved-flash { animation: none; }
+  .saved-coin { animation: none; opacity: 0; }
+  .rb-bar[data-on="true"] > span { animation: none; transform: scaleX(1); opacity: 0.4; }
+}

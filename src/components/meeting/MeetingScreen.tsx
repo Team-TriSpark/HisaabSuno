@@ -10,7 +10,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { nextPendingIndex, stepIndex } from "@/lib/ledger";
 import { formatIndian, SPEECH_LANG } from "@/lib/readback";
@@ -22,6 +22,13 @@ import { playSavedTone } from "@/lib/voice/beep";
 import { VoiceError } from "@/lib/voice/types";
 import { useVoice } from "@/lib/voice/useVoice";
 import { EntryCard } from "./EntryCard";
+import { ReadbackLine, SavedFlash } from "./Feedback";
+import { cancelTracked, speakTracked, trackedSupported } from "@/lib/client/speak-tracked";
+import { estimateSpeechMs } from "@/lib/client/view";
+import { previewLocal } from "@/lib/offline/preview";
+import { mergeQueued } from "@/lib/offline/queue";
+import { flushNow, newClientId, queueSave, queuedFor } from "@/lib/offline/sync";
+import { OfflineIcon } from "@/components/Icons";
 import { Keypad } from "./Keypad";
 import { MicButton } from "./MicButton";
 
@@ -78,6 +85,15 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   // after a save: a short window to go back to that member (UI only; a new entry replaces hers)
   const [undoIdx, setUndoIdx] = useState<number | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // read-back highlight: the word being spoken (null = no word boundaries from the engine: show the bar)
+  const [rbWord, setRbWord] = useState<number | null>(null);
+  const [rbSpeaking, setRbSpeaking] = useState(false);
+  // the coin-into-the-box moment after a save
+  const [flash, setFlash] = useState<{ name: { hi: string; en: string }; from: number; to: number; key: number } | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashSeq = useRef(0);
+  // the parse ran in the browser (no network): say so beside the slip
+  const [localParse, setLocalParse] = useState(false);
 
   // Mirrors for async code that must see the latest values.
   const idxRef = useRef(idx);
@@ -101,6 +117,41 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     previewRef.current = p;
     setPreview(p);
   };
+
+  // entries saved on this phone while offline (waiting to sync) count as done on the roll
+  useEffect(() => {
+    let alive = true;
+    void queuedFor(meetingId).then((q) => {
+      if (!alive || !q.length) return;
+      const merged = mergeQueued(entriesRef.current, q, meetingId) as StoredEntry[];
+      entriesRef.current = merged;
+      setEntries(merged);
+      if (merged.length >= members.length) setAllDone(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [meetingId, members.length]);
+
+  /** Stop every voice that may be speaking (engine and the tracked read-back). */
+  const stopSpeech = () => {
+    voice.current.output.cancel();
+    cancelTracked();
+  };
+
+  /** Speak the read-back; highlight words where the engine reports them. */
+  async function sayReadback(rb: { speech: string; lang: keyof typeof SPEECH_LANG }) {
+    setRbWord(null);
+    setRbSpeaking(true);
+    try {
+      if (voice.current.label === "browser" && trackedSupported()) await speakTracked(rb.speech, SPEECH_LANG[rb.lang], setRbWord);
+      else await say(rb.speech, SPEECH_LANG[rb.lang]);
+    } catch {
+      /* the sentence is on screen */
+    } finally {
+      setRbSpeaking(false);
+    }
+  }
 
   const current = members[idx];
   const announce = (hi: string, en: string, tone: Status["tone"] = "info") => setStatus({ hi, en, tone });
@@ -162,10 +213,27 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setTranscript("");
   };
 
-  async function callParse(body: Record<string, unknown>): Promise<PreviewResult> {
-    const r = await fetch(`/api/meetings/${meetingId}/parse`, { method: "POST", body: JSON.stringify({ ...body, uiLang: getUiLang() }) });
+  /**
+   * The server parser; when it cannot be reached (offline, or a 5xx), the same pure parser runs here on the
+   * roster this screen already holds, and the read-back and "हाँ" confirm still guard the save.
+   */
+  async function callParse(body: { memberId: number; text?: string; base?: Partial<EntryFields>; fields?: Partial<EntryFields> }): Promise<PreviewResult> {
+    const input = { ...body, uiLang: getUiLang() };
+    const local = () => {
+      setLocalParse(true);
+      return previewLocal({ group, members, entries: entriesRef.current }, input);
+    };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return local();
+    let r: Response;
+    try {
+      r = await fetch(`/api/meetings/${meetingId}/parse`, { method: "POST", body: JSON.stringify(input) });
+    } catch {
+      return local();
+    }
+    if (r.status >= 500) return local();
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "parse failed");
+    setLocalParse(false);
     return j as PreviewResult;
   }
 
@@ -231,7 +299,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setPhaseBoth("parsed");
     announce("पढ़कर सुना रहे हैं, फिर 'हाँ' बोलिए", "Reading it back. Then say yes (or haan) to confirm", "info");
     setPhaseBoth("readback");
-    await say(res.readback.speech, SPEECH_LANG[res.readback.lang]);
+    await sayReadback(res.readback);
     if (run !== runRef.current) return;
     setPhaseBoth("awaiting");
     announce("सही है? 'हाँ' बोलिए, या 'नहीं, किस्त 400' जैसे सुधारिए", "Correct? Say yes, or fix it: no, instalment 400", "info");
@@ -254,7 +322,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const draft = previewRef.current;
     let res: PreviewResult;
     try {
-      res = await callParse({ memberId: cur.id, text, base: draft && draft.memberId === cur.id ? draft.fields : undefined });
+      res = await callParse({ memberId: cur.id, text, base: draft && draft.memberId === cur.id ? draft.fields ?? undefined : undefined });
     } catch {
       announce("कुछ गड़बड़ हुई, दोबारा कोशिश कीजिए", "Something went wrong, try again", "warn");
       setPhaseBoth(previewRef.current ? "awaiting" : "idle");
@@ -284,7 +352,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
   function runCommand(cmd: "next" | "back" | "end") {
     runRef.current++;
-    voice.current.output.cancel();
+    stopSpeech();
     if (cmd === "end") {
       router.push(`/meeting/${meetingId}/summary`);
       return;
@@ -302,7 +370,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
   async function askCorrection() {
     const run = ++runRef.current;
-    voice.current.output.cancel();
+    stopSpeech();
     setPhaseBoth("awaiting");
     announce("ठीक है, जो गलत है वो बोलिए", "OK, say what is wrong, e.g. instalment 400", "info");
     await sayBi("ठीक है, जो गलत है वो बोलिए", "OK, say what is wrong");
@@ -319,14 +387,30 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const p = previewRef.current;
     if (!p?.fields || p.memberId === null) return;
     runRef.current++;
-    voice.current.output.cancel();
+    stopSpeech();
     voice.current.input.abort();
     setPhaseBoth("saving");
+    const clientId = newClientId();
+    const memberId = p.memberId;
+    const payload = { memberId, fields: p.fields, history: historyRef.current };
+    /** No network (or the server is down): keep the confirmed entry on the phone, send it later. */
+    const saveOnPhone = async () => {
+      await queueSave({ meetingId, ...payload }, clientId);
+      const saved = mergeQueued(entriesRef.current, [{ ...payload, meetingId, clientId, createdAt: Date.now(), status: "waiting", attempts: 0 }], meetingId) as StoredEntry[];
+      afterSave(p, saved, true);
+    };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return saveOnPhone();
     try {
-      const r = await fetch(`/api/meetings/${meetingId}/entries`, {
-        method: "POST",
-        body: JSON.stringify({ memberId: p.memberId, fields: p.fields, history: historyRef.current }),
-      });
+      let r: Response;
+      try {
+        r = await fetch(`/api/meetings/${meetingId}/entries`, {
+          method: "POST",
+          body: JSON.stringify({ ...payload, clientId }),
+        });
+      } catch {
+        return saveOnPhone();
+      }
+      if (r.status >= 500) return saveOnPhone();
       const j = await r.json();
       if (!r.ok) {
         const overLoan = r.status === 400 && /instalment/i.test(String(j.error ?? ""));
@@ -339,14 +423,30 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         }
         return;
       }
-      const saved = j.entries as StoredEntry[];
+      // anything saved on this phone earlier goes now too, while the network is up
+      void flushNow();
+      afterSave(p, j.entries as StoredEntry[], false);
+    } catch {
+      setPhaseBoth("awaiting");
+      announce("सेव नहीं हो पाया, दोबारा दबाइए", "Could not save, tap again", "warn");
+    }
+  }
+
+  function afterSave(p: PreviewResult, saved: StoredEntry[], onPhone: boolean) {
+    {
       entriesRef.current = saved;
       setEntries(saved);
       playSavedTone();
       const who = members.find((m) => m.id === p.memberId)!;
       resetDraft();
       setPhaseBoth("idle");
-      announce(`${who.nameHi} की एंट्री सेव हो गई`, `${who.nameEn}: saved`, "ok");
+      if (onPhone) announce(`${who.nameHi}: फ़ोन में सेव, इंटरनेट आने पर भेज देंगे`, `${who.nameEn}: saved on this phone, will sync when online`, "ok");
+      else announce(`${who.nameHi} की एंट्री सेव हो गई`, `${who.nameEn}: saved`, "ok");
+      if (!p.fields?.absent) {
+        if (flashTimer.current) clearTimeout(flashTimer.current);
+        setFlash({ name: { hi: who.nameHi, en: who.nameEn }, from: who.savings, to: p.projected?.savings ?? who.savings, key: ++flashSeq.current });
+        flashTimer.current = setTimeout(() => setFlash(null), 2600);
+      }
       const savedIdx = members.findIndex((m) => m.id === p.memberId);
       if (undoTimer.current) clearTimeout(undoTimer.current);
       setUndoIdx(savedIdx);
@@ -359,9 +459,6 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       } else if (savedForCurrent || members[idxRef.current] === undefined) {
         setIdxBoth(n);
       }
-    } catch {
-      setPhaseBoth("awaiting");
-      announce("सेव नहीं हो पाया, दोबारा दबाइए", "Could not save, tap again", "warn");
     }
   }
 
@@ -373,7 +470,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       return;
     }
     const run = ++runRef.current;
-    voice.current.output.cancel();
+    stopSpeech();
     const text = await listenOnce(12000);
     if (run !== runRef.current) return;
     setPhaseBoth(previewRef.current ? "awaiting" : "idle");
@@ -390,7 +487,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     if (!t) return;
     setTyped("");
     runRef.current++;
-    voice.current.output.cancel();
+    stopSpeech();
     voice.current.input.abort();
     await handleUtterance(t, "typed");
   }
@@ -402,7 +499,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     let res: PreviewResult;
     try {
       if (choice.kind === "name") {
-        res = await callParse({ memberId: pick, fields: p.fields });
+        res = await callParse({ memberId: Number(pick), fields: p.fields ?? undefined });
       } else if (choice.kind === "excess") {
         res = await callParse({ memberId: members[idxRef.current].id, fields: pick === "toSavings" ? choice.toSavings : choice.capped });
       } else {
@@ -417,7 +514,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
   async function onKeypad(fields: Partial<EntryFields>) {
     const run = ++runRef.current;
-    voice.current.output.cancel();
+    stopSpeech();
     try {
       const res = await callParse({ memberId: members[idxRef.current].id, fields });
       setKeypad(false);
@@ -431,7 +528,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndoIdx(null);
     runRef.current++;
-    voice.current.output.cancel();
+    stopSpeech();
     voice.current.input.abort();
     resetDraft();
     setPhaseBoth("idle");
@@ -459,6 +556,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       <p role="status" aria-live="polite" className="mtg-status" data-tone={status.tone}>
         <Bi hi={status.hi} en={status.en} />
       </p>
+      {flash && <SavedFlash name={flash.name} from={flash.from} to={flash.to} flashKey={flash.key} />}
       {undoIdx !== null && (
         <button type="button" className="mtg-undo" onClick={() => selectMember(undoIdx)}>
           <Bi hi={`सुधारें: ${members[undoIdx]?.nameHi ?? ""} फिर से`} en={`Undo: re-enter ${members[undoIdx]?.nameEn ?? ""}`} />
@@ -564,7 +662,28 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
           <div className={`mtg-stage${hasDraft ? " has-draft" : ""}`}>
             {/* what she said (placed first by CSS), the slip, then the confirm pair */}
-            {draftForCurrent?.fields && !(phase === "choose" && choice?.kind === "category") && <EntryCard preview={draftForCurrent} />}
+            {draftForCurrent?.fields && !(phase === "choose" && choice?.kind === "category") && (
+              <EntryCard
+                preview={draftForCurrent}
+                readbackSlot={
+                  draftForCurrent.readback ? (
+                    <ReadbackLine
+                      text={draftForCurrent.readback.text}
+                      lang={draftForCurrent.readback.lang}
+                      word={rbWord}
+                      speaking={rbSpeaking}
+                      estMs={estimateSpeechMs(draftForCurrent.readback.speech)}
+                    />
+                  ) : undefined
+                }
+              />
+            )}
+            {localParse && hasDraft && (
+              <p className="mtg-notice mtg-notice--quiet local-note">
+                <OfflineIcon size={18} />
+                <Bi hi="इंटरनेट नहीं: फ़ोन पर ही समझा। सुनकर 'हाँ' दबाइए, एंट्री फ़ोन में रहेगी।" en="No internet: understood on this phone. Check the read-back and confirm; it stays on the phone until online." />
+              </p>
+            )}
 
             {/* choices */}
             {choice && phase === "choose" && (
