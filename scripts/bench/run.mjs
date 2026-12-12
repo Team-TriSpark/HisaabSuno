@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// Voice bench: how well does each speech engine hear SHG entries, and how well does our parser read what it heard?
+//
+//   node scripts/bench/run.mjs [--engines sarvam,wispr] [--lang hi,kn] [--limit 20] [--audio bench/audio]
+//
+// For each keyed engine and each phrase with a WAV file in the audio folder:
+//   - transcript quality: WER and CER against the reference text
+//   - field accuracy: our parser on the transcript must give exactly the expected member and amounts
+//   - latency: p50 and p95 of the request, one call at a time
+// The "reference" row is always run: our parser on the reference text itself, the ceiling any engine can reach.
+// Engines without a key are skipped and the report says so. Writes bench/results.json and bench/results.md.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { LANG_TAG, benchRoster, cer, fieldsMatch, setFields, summarizeRows, wer } from './score.mjs';
+import { ROOT, loadApp, loadEnv, parseArgs } from './load.mjs';
+
+loadEnv();
+const args = parseArgs(process.argv.slice(2));
+const CALL_TIMEOUT_MS = 15000;
+
+const audioDir = path.resolve(ROOT, typeof args.audio === 'string' ? args.audio : 'bench/audio');
+const wantEngines = (typeof args.engines === 'string' ? args.engines : 'sarvam,wispr').split(',').map((s) => s.trim());
+const langs = typeof args.lang === 'string' ? args.lang.split(',') : null;
+let phrases = JSON.parse(readFileSync(path.join(ROOT, 'scripts/bench/phrases.json'), 'utf8')).phrases;
+if (langs) phrases = phrases.filter((p) => langs.includes(p.lang));
+if (args.limit) phrases = phrases.slice(0, Number(args.limit));
+
+const app = await loadApp();
+const roster = benchRoster(app.demo.DEMO_MEMBERS);
+const keys = { sarvam: (process.env.SARVAM_API_KEY ?? '').trim(), wispr: (process.env.WISPR_API_KEY ?? '').trim() };
+
+/** One parser pass, shaped for the report. */
+function read(transcript, p) {
+  const r = app.parse.parseUtterance(transcript, { roster, currentMemberId: p.current });
+  return { ok: fieldsMatch(p.expect, r), intent: r.intent, memberId: r.memberId, fields: setFields(r.fields), asked: !!r.ambiguousAmount };
+}
+
+const engines = [];
+const skipped = [];
+
+// 1. reference: parser ceiling on the exact reference text, no audio involved
+engines.push({
+  engine: 'reference',
+  note: 'our parser on the reference text itself (no speech engine): the best any engine can score',
+  rows: phrases.map((p) => ({ id: p.id, lang: p.lang, text: p.text, transcript: p.text, wer: 0, cer: 0, ms: 0, ...read(p.text, p) })),
+});
+
+// 2. speech engines
+async function callEngine(engine, blob, tag) {
+  const signal = AbortSignal.timeout(CALL_TIMEOUT_MS);
+  if (engine === 'sarvam') return app.sarvam.sarvamTranscribe(blob, tag, keys.sarvam, fetch, { signal });
+  return app.wispr.wisprTranscribe(blob, tag, keys.wispr, { signal });
+}
+
+for (const engine of wantEngines) {
+  if (engine !== 'sarvam' && engine !== 'wispr') {
+    skipped.push({ engine, reason: 'unknown engine (use sarvam or wispr)' });
+    continue;
+  }
+  if (!keys[engine]) {
+    skipped.push({ engine, reason: `${engine.toUpperCase()}_API_KEY is not set` });
+    continue;
+  }
+  const withAudio = phrases.filter((p) => existsSync(path.join(audioDir, `${p.id}.wav`)));
+  if (withAudio.length === 0) {
+    skipped.push({ engine, reason: `no ${path.relative(ROOT, audioDir)}/<id>.wav files (run make-audio.mjs, or record them)` });
+    continue;
+  }
+  const rows = [];
+  for (const p of withAudio) {
+    const blob = new Blob([readFileSync(path.join(audioDir, `${p.id}.wav`))], { type: 'audio/wav' });
+    const t0 = performance.now();
+    try {
+      const transcript = await callEngine(engine, blob, LANG_TAG[p.lang]);
+      const ms = Math.round(performance.now() - t0);
+      rows.push({ id: p.id, lang: p.lang, text: p.text, transcript, wer: wer(p.text, transcript), cer: cer(p.text, transcript), ms, ...read(transcript, p) });
+    } catch (e) {
+      const ms = Math.round(performance.now() - t0);
+      const error = e && typeof e === 'object' && 'status' in e ? `HTTP ${e.status}` : String(e?.name ?? 'error');
+      rows.push({ id: p.id, lang: p.lang, text: p.text, transcript: '', wer: 1, cer: 1, ms, ok: false, error });
+    }
+    process.stdout.write('.');
+  }
+  process.stdout.write('\n');
+  engines.push({ engine, note: `${withAudio.length} of ${phrases.length} phrases had audio`, rows });
+}
+await app.close();
+
+// 3. report
+const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
+const ms = (x) => (x == null ? 'n/a' : `${x} ms`);
+const results = {
+  generatedAt: new Date().toISOString(),
+  phraseCount: phrases.length,
+  audioDir: path.relative(ROOT, audioDir),
+  engines: engines.map((e) => ({ engine: e.engine, note: e.note, summary: summarizeRows(e.rows), rows: e.rows })),
+  skipped,
+};
+const outDir = path.join(ROOT, 'bench');
+mkdirSync(outDir, { recursive: true });
+writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2) + '\n');
+writeFileSync(path.join(outDir, 'results.md'), toMarkdown(results));
+
+function toMarkdown(r) {
+  const L = [];
+  L.push('# Voice bench results', '');
+  L.push(`Run ${r.generatedAt}. ${r.phraseCount} reference phrases (hi, mr, bn, kn, en), audio from \`${r.audioDir}\`.`, '');
+  const measured = r.engines.filter((e) => e.engine !== 'reference');
+  if (measured.length === 0) L.push('**No speech engine was measured in this run.** Only the parser ceiling below is real; see "Skipped".', '');
+  L.push('| Engine | Clips | Failed | WER | CER | Field accuracy | p50 | p95 |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+  for (const e of r.engines) {
+    const s = e.summary;
+    L.push(`| ${e.engine} | ${s.n} | ${s.failed} | ${pct(s.wer)} | ${pct(s.cer)} | ${pct(s.fieldAccuracy)} | ${ms(s.p50)} | ${ms(s.p95)} |`);
+  }
+  L.push('', 'Field accuracy = our parser, run on the transcript, gives exactly the expected member and amounts. A failed call counts as a miss.', '');
+  for (const e of r.engines) L.push(`- **${e.engine}**: ${e.note}`);
+  L.push('');
+  for (const e of r.engines) {
+    L.push(`## ${e.engine} by language`, '', '| Language | Clips | Failed | WER | CER | Field accuracy |', '| --- | ---: | ---: | ---: | ---: | ---: |');
+    for (const [lang, s] of Object.entries(e.summary.byLang)) L.push(`| ${lang} | ${s.n} | ${s.failed} | ${pct(s.wer)} | ${pct(s.cer)} | ${pct(s.fieldAccuracy)} |`);
+    L.push('');
+    const miss = e.rows.filter((x) => !x.ok).slice(0, 12);
+    if (miss.length) {
+      L.push(`First ${miss.length} misses:`, '', '| id | reference | heard | result |', '| --- | --- | --- | --- |');
+      for (const x of miss) L.push(`| ${x.id} | ${x.text} | ${x.transcript || '(nothing)'} | ${x.error ?? (x.asked ? 'asked back' : JSON.stringify(x.fields))} |`);
+      L.push('');
+    }
+  }
+  if (r.skipped.length) {
+    L.push('## Skipped', '');
+    for (const s of r.skipped) L.push(`- ${s.engine}: ${s.reason}`);
+    L.push('');
+  }
+  return L.join('\n');
+}
+
+for (const e of results.engines) {
+  const s = e.summary;
+  console.log(`${e.engine.padEnd(9)} n=${s.n} failed=${s.failed} WER=${pct(s.wer)} CER=${pct(s.cer)} fields=${pct(s.fieldAccuracy)} p50=${ms(s.p50)} p95=${ms(s.p95)}`);
+}
+for (const s of skipped) console.log(`skipped ${s.engine}: ${s.reason}`);
+console.log('wrote bench/results.json and bench/results.md');

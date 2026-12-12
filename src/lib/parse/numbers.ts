@@ -6,6 +6,22 @@
  * spelling variant in `canon()` lands on the same key.
  */
 import { canon, tokenize } from './normalize';
+import {
+  BENGALI_FRACTIONS,
+  BENGALI_HUNDREDS,
+  BENGALI_MODIFIERS,
+  BENGALI_MULTIPLIERS,
+  BENGALI_TABLE,
+  KANNADA_FRACTIONS,
+  KANNADA_HUNDREDS,
+  KANNADA_MULTIPLIERS,
+  KANNADA_TABLE,
+  MARATHI_FRACTIONS,
+  MARATHI_HUNDREDS,
+  MARATHI_MODIFIERS,
+  MARATHI_MULTIPLIERS,
+  MARATHI_TABLE,
+} from './numbers-indic';
 
 /**
  * Hindi 0..99. Each row: value, then Devanagari spellings, then roman spellings (space separated).
@@ -151,6 +167,8 @@ interface Word {
   /** english tens (twenty..ninety) may take a following english unit: "twenty five". */
   engTens?: boolean;
   engUnit?: boolean;
+  /** "n hundred" written as one word (Marathi दोनशे, Bengali পাঁচশো, Kannada ಐನೂರು): value already includes the hundreds. */
+  hundreds?: boolean;
 }
 
 const WORDS = new Map<string, Word>();
@@ -169,14 +187,42 @@ for (const [v, dev, rom] of MULTIPLIERS) add(`${dev} ${rom}`, { kind: 'multiplie
 for (const [v, dev, rom] of ATOM_FRACTIONS) add(`${dev} ${rom}`, { kind: 'atom', value: v });
 for (const [m, dev, rom] of MODIFIERS) add(`${dev} ${rom}`, { kind: 'modifier', value: 0, mod: m });
 
+// Marathi, Bengali and Kannada (native script). Hindi spellings were added first and win on a clash.
+for (const [v, w] of MARATHI_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of BENGALI_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of KANNADA_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of [...MARATHI_MULTIPLIERS, ...BENGALI_MULTIPLIERS, ...KANNADA_MULTIPLIERS]) add(w, { kind: 'multiplier', value: v });
+for (const [v, w] of [...MARATHI_HUNDREDS, ...BENGALI_HUNDREDS, ...KANNADA_HUNDREDS]) {
+  add(w, { kind: 'atom', value: v, hundreds: true });
+}
+for (const [v, w] of [...MARATHI_FRACTIONS, ...BENGALI_FRACTIONS, ...KANNADA_FRACTIONS]) add(w, { kind: 'atom', value: v });
+for (const m of [MARATHI_MODIFIERS, BENGALI_MODIFIERS]) {
+  add(m.plusHalf, { kind: 'modifier', value: 0, mod: 'plusHalf' });
+  add(m.minusQuarter, { kind: 'modifier', value: 0, mod: 'minusQuarter' });
+  add(m.plusQuarter, { kind: 'modifier', value: 0, mod: 'plusQuarter' });
+}
+
 // Hindi roman spellings that collide after canon() are resolved by the first writer. Make sure that the
 // ambiguous ones are right: "sat"(7) vs "sath"(60) differ; "tin"(3) vs "tis"(30) differ; "no"(9) is kept
 // because "nau" is canon "nau" and "no" is rare as English "no" inside an amount phrase.
 WORDS.delete(canon('no')); // "no" is English 'reject' far more often than the number 9.
 WORDS.delete(canon('नो'));
-WORDS.delete(canon('सो')); // "सो" is a filler ("so") in speech; "सौ" is the real hundred.
+// "सो" / "so" is a filler ("so, 100 bachat") but also how STT often writes "सौ" after a number ("paanch so").
+// They are NOT in the table; findNumbers() reads them as "sau" only right after a number word, see weakHundred().
+WORDS.delete(canon('सो'));
 WORDS.delete(canon('sao'));
 WORDS.delete(canon('sou'));
+const WEAK_HUNDRED = new Set([canon('सो'), canon('sao'), canon('sou'), canon('so')]);
+const SAU = canon('sau');
+
+/** Tokens with "so"/"sao" turned into "sau" when they directly follow a number WORD (paanch so -> paanch sau). */
+function weakHundred(tokens: string[]): string[] {
+  return tokens.map((t, i) => {
+    if (!WEAK_HUNDRED.has(t) || i === 0) return t;
+    const prev = WORDS.get(tokens[i - 1]);
+    return prev && prev.kind === 'atom' && !prev.hundreds ? SAU : t;
+  });
+}
 // 'do' is both "two" and "give"; keep it as 2 (Hindi speakers say "do sau"). A bare "do" is harmless
 // because the parser needs a category keyword next to it before it becomes money.
 
@@ -184,6 +230,9 @@ WORDS.delete(canon('sou'));
 export function isNumberToken(tok: string): boolean {
   return /^\d+(\.\d+)?$/.test(tok) || WORDS.has(tok);
 }
+
+/** Largest amount the parser will return: 100 crore rupees. Anything bigger is read as "amount not clear". */
+export const MAX_AMOUNT = 1_000_000_000;
 
 export interface NumberSpan {
   value: number;
@@ -202,7 +251,8 @@ export interface NumberSpan {
  * with multipliers strictly decreasing inside one number, and two plain atoms in a row starting a new
  * number ("100 500" is two numbers, "twenty five" is one).
  */
-export function findNumbers(tokens: string[]): NumberSpan[] {
+export function findNumbers(rawTokens: string[]): NumberSpan[] {
+  const tokens = weakHundred(rawTokens);
   const spans: NumberSpan[] = [];
   let i = 0;
   while (i < tokens.length) {
@@ -215,6 +265,17 @@ export function findNumbers(tokens: string[]): NumberSpan[] {
     }
   }
   return spans;
+}
+
+/**
+ * findNumbers for an ENTRY phrase. A lone spoken "do"/"दो" is far more often the verb "give" (kisht do, likh do)
+ * than two rupees, so it is not an amount here. A real two comes as a digit, or inside a bigger number (do sau,
+ * do hazaar), both of which are kept. (The cash question and the keypad use plain findNumbers.)
+ */
+export function findEntryNumbers(tokens: string[]): NumberSpan[] {
+  return findNumbers(tokens).filter(
+    (s) => !(s.end - s.start === 1 && s.value === 2 && (tokens[s.start] === 'do' || tokens[s.start] === 'दो')),
+  );
 }
 
 function readNumber(tokens: string[], from: number): NumberSpan | null {
@@ -251,6 +312,23 @@ function readNumber(tokens: string[], from: number): NumberSpan | null {
         continue;
       }
       pendingMod = w.mod;
+      continue;
+    }
+
+    if (w.kind === 'atom' && w.hundreds) {
+      // "paanchso" / ಐನೂರು: a whole hundreds group. It may follow thousands, never another plain atom.
+      if (lastAtom || current >= 100) break;
+      let v = w.value;
+      if (pendingMod) {
+        v += (pendingMod === 'plusHalf' ? 50 : pendingMod === 'plusQuarter' ? 25 : -25);
+        pendingMod = null;
+      }
+      current += v;
+      lastAtom = false;
+      lastAtomWasEngTens = false;
+      sawAny = true;
+      end = i + 1;
+      snap = { total, current, end, minMult };
       continue;
     }
 
@@ -306,7 +384,8 @@ function readNumber(tokens: string[], from: number): NumberSpan | null {
   if (!sawAny || end === from) return null;
   // A leading multiplier after a hundred ("sau") sets minMult only for >100 multipliers; fine.
   const value = round6(total + current);
-  return { value, start: from, end, integer: Number.isInteger(value) };
+  // Above MAX_AMOUNT the value is not a believable rupee amount (and past 2^53 it is not even exact): treat as unclear.
+  return { value, start: from, end, integer: Number.isInteger(value) && value <= MAX_AMOUNT };
 }
 
 function round6(n: number): number {

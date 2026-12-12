@@ -8,7 +8,7 @@
  * So "100 bachat 500 kisht" (N K N K) and "bachat 100 kisht 500" (K N K N) both pair correctly, and a
  * trailing "500" with no keyword is left unpaired (the "ambiguous amount" case).
  */
-import { findNumbers, isNumberToken, type NumberSpan } from './numbers';
+import { findEntryNumbers, findNumbers, isNumberToken, type NumberSpan } from './numbers';
 import { tokenize } from './normalize';
 import {
   ABSENT_WORDS,
@@ -77,7 +77,7 @@ function blank(transcript: string, memberId: number | null, intent: Intent): Par
 }
 
 export function parseUtterance(transcript: string, ctx: ParseContext): ParseResult {
-  const tokens = tokenize(transcript);
+  const tokens = dropStutter(tokenize(transcript));
   const current = ctx.roster.find((m) => m.id === ctx.currentMemberId);
 
   if (tokens.length === 0) return blank(transcript, ctx.currentMemberId, 'empty');
@@ -93,7 +93,7 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
     return res;
   }
 
-  const hasNumbers = findNumbers(tokens).length > 0;
+  const hasNumbers = findEntryNumbers(tokens).length > 0;
 
   // ---- names -------------------------------------------------------------------------------
   const nameHits: Array<{ index: number; memberId: number; ambiguous?: number[]; token: string }> = [];
@@ -134,7 +134,14 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
 
   // ---- leading reject ("nahi, kisht 400") ------------------------------------------------------
   const firstMeaningful = tokens.findIndex((t) => !STOPWORDS.has(t) || REJECT_WORDS.has(t));
-  const startsWithReject = !absent && firstMeaningful >= 0 && REJECT_WORDS.has(tokens[firstMeaningful]);
+  // "sahi nahi" / "सही नहीं": a bare yes-word followed by a no-word is a no, never a yes
+  const bareNo =
+    !hasNumbers &&
+    !absent &&
+    tokens.some((t) => REJECT_WORDS.has(t)) &&
+    tokens.every((t) => STOPWORDS.has(t) || REJECT_WORDS.has(t) || CONFIRM_WORDS.has(t));
+  const startsWithReject =
+    !absent && ((firstMeaningful >= 0 && REJECT_WORDS.has(tokens[firstMeaningful])) || bareNo);
 
   // ---- confirm ("haan", "sahi hai", "ji") ------------------------------------------------------
   if (!hasNumbers && !absent && !startsWithReject) {
@@ -190,6 +197,14 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
   return res;
 }
 
+/**
+ * STT stutter: "sau sau bachat" is one hundred, not two. Only repeated number WORDS are collapsed; repeated digits
+ * ("100 100") are left alone, because two typed numbers are a real thing she may have meant.
+ */
+function dropStutter(tokens: string[]): string[] {
+  return tokens.filter((t, i) => !(i > 0 && t === tokens[i - 1] && isNumberToken(t) && !/^\d/.test(t)));
+}
+
 function detectCommand(rest: string[]): Command | null {
   if (rest.length === 0 || rest.length > 4) return null;
   const has = (set: Set<string>) => rest.some((t) => set.has(t));
@@ -217,13 +232,18 @@ function detectAbsent(tokens: string[]): boolean {
         const nx = tokens[i + k];
         if (nx && isComeForm(nx)) return true;
       }
+      // Marathi / Hindi order: "आली नाही", "aayi nahi"
+      for (let k = 1; k <= 2; k++) {
+        const pv = tokens[i - k];
+        if (pv && isComeForm(pv)) return true;
+      }
     }
   }
   return false;
 }
 
 function extractFields(tokens: string[], target: RosterMember | undefined, res: ParseResult) {
-  const spans = findNumbers(tokens);
+  const spans = findEntryNumbers(tokens);
   const requestVerb = tokens.some((t) => REQUEST_WORDS.has(t));
 
   const items: Item[] = [];
@@ -272,14 +292,23 @@ function extractFields(tokens: string[], target: RosterMember | undefined, res: 
   }
 
   // an amount with no category
+  // a loose "0" / "00" says nothing; it is not worth a question
+  const loose = unpaired.filter((u) => u.value !== 0);
+  unpaired.length = 0;
+  unpaired.push(...loose);
   if (unpaired.length) {
     const first = unpaired[0];
     if (unpaired.length > 1) res.warnings.push({ code: 'extra_amount', params: { amount: unpaired[1].value } });
+    const spoken = Object.keys(res.fields).length > 0;
     if (target && target.loanLeft > 0 && res.fields.instalment === undefined && res.fields.savings === undefined) {
       res.ambiguousAmount = { amount: first.value, options: ['instalment', 'savings'] };
     } else if (target && target.loanLeft > 0 && res.fields.instalment === undefined) {
       // savings is already given; the extra amount is most likely the instalment, but ask
       res.ambiguousAmount = { amount: first.value, options: ['instalment', 'interest'] };
+    } else if (res.fields.savings === undefined && spoken) {
+      // she named other items and one loose amount is left: never guess which one it belongs to
+      const other = (['instalment', 'interest', 'fine'] as MoneyField[]).find((f) => res.fields[f] === undefined);
+      res.ambiguousAmount = { amount: first.value, options: other ? ['savings', other] : ['savings'] };
     } else if (res.fields.savings === undefined) {
       res.fields.savings = first.value;
     } else {

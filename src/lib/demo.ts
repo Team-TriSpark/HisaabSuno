@@ -60,5 +60,5 @@ export const DEMO_MEMBERS: DemoMember[] = [
   { nameHi: 'रानी कुमारी', nameEn: 'Rani Kumari', savings: 900, loanLeft: 0, usualInstalment: 0, lang: 'hi' },
   { nameHi: 'शबनम बानो', nameEn: 'Shabnam Bano', savings: 1700, loanLeft: 4000, usualInstalment: 500, lang: 'hi' },
   { nameHi: 'गीता महतो', nameEn: 'Geeta Mahato', nameLocal: 'গীতা মাহাতো', savings: 1200, loanLeft: 0, usualInstalment: 0, lang: 'bn' },
-  { nameHi: 'लक्ष्मी गौडा', nameEn: 'Lakshmi Gowda', nameLocal: 'ಲಕ್ಷ್ಮಿ ಗೌಡ', lang: 'kn', savings: 1600, loanLeft: 3000, usualInstalment: 500 },
+  { nameHi: 'लक्ष्मी गौड़ा', nameEn: 'Lakshmi Gowda', nameLocal: 'ಲಕ್ಷ್ಮಿ ಗೌಡ', lang: 'kn', savings: 1600, loanLeft: 3000, usualInstalment: 500 },
 ];

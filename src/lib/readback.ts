@@ -1,6 +1,6 @@
 /**
  * Read-back sentences. Built by code from the stored/parsed numbers, never by a model, so what she
- * hears is exactly what will be saved. Hindi, Marathi and Bengali. Only the non-zero parts are said.
+ * hears is exactly what will be saved. Hindi, Marathi, Bengali, Kannada and English. Only the non-zero parts are said.
  */
 import type { CashCheck } from './ledger';
 import type { EntryFields, Lang, ProjectedBalances, RosterMember, Warning } from './types';
@@ -128,6 +128,41 @@ const BN: Templates = {
   },
 };
 
+const KN: Templates = {
+  rupee: 'ರೂಪಾಯಿ',
+  savings: 'ಉಳಿತಾಯ',
+  instalment: 'ಕಂತು',
+  interest: 'ಬಡ್ಡಿ',
+  fine: 'ದಂಡ',
+  and: 'ಮತ್ತು',
+  honorific: 'ಅವರೇ',
+  question: 'ಸರಿಯೇ?',
+  name: (m) => `${(m.nameLocal ?? hiFirst(m)).trim().split(/\s+/)[0]} ಅವರೇ`,
+  deposit: (name, parts) => `${name}, ಇಂದು ನೀವು ${parts} ಜಮಾ ಮಾಡಿದ್ದೀರಿ.`,
+  noDeposit: (name) => `${name}, ಇಂದು ನೀವು ಏನೂ ಜಮಾ ಮಾಡಿಲ್ಲ.`,
+  loanRequest: (amt) => `ನೀವು ${amt} ರೂಪಾಯಿ ಸಾಲ ಕೇಳಿದ್ದೀರಿ.`,
+  balances: (s, l, lt) =>
+    l > 0
+      ? `ಈಗ ನಿಮ್ಮ ಒಟ್ಟು ಉಳಿತಾಯ ${s} ರೂಪಾಯಿ ಮತ್ತು ಉಳಿದ ಸಾಲ ${lt} ರೂಪಾಯಿ.`
+      : `ಈಗ ನಿಮ್ಮ ಒಟ್ಟು ಉಳಿತಾಯ ${s} ರೂಪಾಯಿ, ಯಾವುದೇ ಸಾಲ ಬಾಕಿ ಇಲ್ಲ.`,
+  absent: (name) => `${name} ಇಂದು ಗೈರುಹಾಜರಾಗಿದ್ದಾರೆ.`,
+  warnings: {
+    instalment_differs: (p) => `ಸಾಮಾನ್ಯವಾಗಿ ಕಂತು ${p.usual} ರೂಪಾಯಿ.`,
+    instalment_exceeds_loan: (p) => `ಕಂತು ಉಳಿದ ಸಾಲ ${p.loanLeft} ರೂಪಾಯಿಗಿಂತ ಹೆಚ್ಚಾಗಿದೆ.`,
+    savings_differs: (p) => `ವಾರದ ಉಳಿತಾಯ ${p.weekly} ರೂಪಾಯಿ.`,
+    not_said: (p) => (p.what === 'both' ? 'ಉಳಿತಾಯ ಮತ್ತು ಕಂತು ಹೇಳಿಲ್ಲ.' : p.what === 'savings' ? 'ಉಳಿತಾಯ ಹೇಳಿಲ್ಲ.' : 'ಕಂತು ಹೇಳಿಲ್ಲ.'),
+    instalment_no_loan: () => 'ಇವರಿಗೆ ಯಾವುದೇ ಸಾಲ ಬಾಕಿ ಇಲ್ಲ, ಆದರೂ ಕಂತು ದಾಖಲಾಗುತ್ತಿದೆ.',
+    already_entered: () => 'ಈ ಮೀಟಿಂಗ್‌ನಲ್ಲಿ ಇವರ ನಮೂದು ಈಗಾಗಲೇ ಆಗಿದೆ, ಹೊಸದು ಹಳೆಯದರ ಜಾಗ ಪಡೆಯುತ್ತದೆ.',
+    big_amount: (p) => `${p.amount} ರೂಪಾಯಿ ದೊಡ್ಡ ಮೊತ್ತ, ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.`,
+    unknown_name: (p) => `'${p.heard}' ಹೆಸರು ಪಟ್ಟಿಯಲ್ಲಿ ಸಿಗಲಿಲ್ಲ, ಈಗಿನ ಸದಸ್ಯರ ನಮೂದು ಎಂದು ಪರಿಗಣಿಸಲಾಗಿದೆ.`,
+    multiple_members: () => 'ಒಮ್ಮೆಗೆ ಒಬ್ಬ ಸದಸ್ಯರ ನಮೂದನ್ನು ಮಾತ್ರ ಹೇಳಿ.',
+    non_integer: () => 'ಮೊತ್ತ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ.',
+    duplicate_field: () => 'ಒಂದೇ ವಿಷಯ ಎರಡು ಬಾರಿ ಕೇಳಿಸಿತು, ಕೊನೆಯ ಮೊತ್ತ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.',
+    loan_request_no_amount: () => 'ಸಾಲದ ಮೊತ್ತ ಕೇಳಿಸಲಿಲ್ಲ.',
+    extra_amount: (p) => `${p.amount} ರೂಪಾಯಿ ಮೊತ್ತ ಯಾವುದಕ್ಕೂ ಸೇರಿಲ್ಲ, ಬಿಡಲಾಗಿದೆ.`,
+  },
+};
+
 const enFirst = (m: RosterMember) => m.nameEn.trim().split(/\s+/)[0];
 
 /** English screen: the same template, in plain English (Indian English voice). */
@@ -164,12 +199,17 @@ const EN: Templates = {
   },
 };
 
-const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, kn: HI, en: EN }; // kn falls back to Hindi text until the voice work adds Kannada
+const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, kn: KN, en: EN };
 
 function join(parts: string[], and: string): string {
   if (parts.length <= 1) return parts.join('');
   if (parts.length === 2) return `${parts[0]} ${and} ${parts[1]}`;
   return `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`;
+}
+
+/** How the app calls a member in her language: "सुनीता जी", "মীনা দি", "ಲಕ್ಷ್ಮಿ ಅವರೇ", "Rekha ji". */
+export function callName(member: RosterMember, lang?: Lang): string {
+  return T[lang ?? member.lang].name(member);
 }
 
 export interface ReadbackInput {

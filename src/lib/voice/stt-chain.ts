@@ -1,0 +1,116 @@
+/**
+ * The server half of the speech-to-text chain: Wispr Flow -> Sarvam Saaras (in STT_ORDER order, only engines with a
+ * key). Each engine gets a hard timeout; an error or a timeout moves on to the next. The result says which engine
+ * answered and how every attempt went, so the client can keep its health record. The browser engine is the client's
+ * own last stage and is not here.
+ *
+ * Pure apart from the injected fetch and clock, so the fallback logic is unit-tested with fakes.
+ */
+import { SarvamError, sarvamTranscribe } from '../sarvam';
+import { parseSttOrder } from './order';
+import { WisprError, wisprTranscribe } from './wispr';
+
+export const STT_TIMEOUT_MS = 8000;
+
+export type ServerSttEngine = 'wispr' | 'sarvam';
+
+export interface SttAttempt {
+  engine: ServerSttEngine;
+  ok: boolean;
+  /** how long this engine took (to answer or to fail) */
+  ms: number;
+  /** HTTP status of the failure, when there was one */
+  status?: number;
+  error?: 'timeout' | 'http' | 'unsupported' | 'network' | 'empty';
+}
+
+export interface SttOutcome {
+  transcript: string;
+  engine: ServerSttEngine;
+  ms: number;
+  tried: SttAttempt[];
+}
+
+export class SttChainError extends Error {
+  constructor(
+    public status: number,
+    public tried: SttAttempt[],
+  ) {
+    super('stt unavailable');
+  }
+}
+
+export interface SttEnv {
+  WISPR_API_KEY?: string;
+  SARVAM_API_KEY?: string;
+  STT_ORDER?: string;
+}
+
+/** Server engines that have a key, in STT_ORDER order. `want` (from the client) narrows the list, never widens it. */
+export function serverSttEngines(env: SttEnv, want?: string[]): ServerSttEngine[] {
+  const keyed = (e: ServerSttEngine) => Boolean(((e === 'wispr' ? env.WISPR_API_KEY : env.SARVAM_API_KEY) ?? '').trim());
+  const order = parseSttOrder(env.STT_ORDER).filter((e): e is ServerSttEngine => e !== 'browser' && keyed(e));
+  if (!want?.length) return order;
+  const allowed = new Set(want);
+  return order.filter((e) => allowed.has(e));
+}
+
+export interface RunSttInput {
+  file: Blob;
+  /** BCP-47, e.g. "hi-IN" */
+  lang: string;
+  hints?: string[];
+  env: SttEnv;
+  /** which server engines the client wants (default: all keyed ones, in order) */
+  want?: string[];
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+  now?: () => number;
+}
+
+function classify(e: unknown): Pick<SttAttempt, 'status' | 'error'> {
+  if (e instanceof WisprError) return e.status === 415 ? { status: 415, error: 'unsupported' } : { status: e.status, error: 'http' };
+  if (e instanceof SarvamError) return { status: e.status, error: 'http' };
+  const name = (e as { name?: string } | null)?.name;
+  if (name === 'TimeoutError' || name === 'AbortError') return { error: 'timeout' };
+  return { error: 'network' };
+}
+
+/**
+ * Try each keyed engine in order and return the first non-empty transcript. An engine that answers with silence is
+ * given a second opinion by the next engine (cheap, and engines differ), but if nobody hears anything the answer is ''
+ * (she said nothing). Throws SttChainError when every engine failed: status = the last HTTP status, else 502; 503 when
+ * no engine has a key.
+ */
+export async function runStt(input: RunSttInput): Promise<SttOutcome> {
+  const f = input.fetchImpl ?? fetch;
+  const now = input.now ?? Date.now;
+  const timeout = input.timeoutMs ?? STT_TIMEOUT_MS;
+  const engines = serverSttEngines(input.env, input.want);
+  if (!engines.length) throw new SttChainError(503, []);
+
+  const tried: SttAttempt[] = [];
+  let silent: { engine: ServerSttEngine; ms: number } | null = null;
+  for (const engine of engines) {
+    const t0 = now();
+    const signal = AbortSignal.timeout(timeout);
+    try {
+      const text =
+        engine === 'wispr'
+          ? await wisprTranscribe(input.file, input.lang, (input.env.WISPR_API_KEY ?? '').trim(), { hints: input.hints, fetchImpl: f, signal })
+          : await sarvamTranscribe(input.file, input.lang, (input.env.SARVAM_API_KEY ?? '').trim(), f, { hints: input.hints, signal });
+      const ms = now() - t0;
+      if (text) {
+        tried.push({ engine, ok: true, ms });
+        return { transcript: text, engine, ms, tried };
+      }
+      tried.push({ engine, ok: true, ms, error: 'empty' });
+      silent ??= { engine, ms };
+    } catch (e) {
+      tried.push({ engine, ok: false, ms: now() - t0, ...classify(e) });
+    }
+  }
+  if (silent) return { transcript: '', engine: silent.engine, ms: silent.ms, tried };
+  const status = [...tried].reverse().find((a) => a.status && a.status !== 415)?.status;
+  throw new SttChainError(status && status >= 400 && status < 600 ? status : 502, tried);
+}

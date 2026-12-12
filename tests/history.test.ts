@@ -16,7 +16,7 @@ describe('demo history', () => {
   it('has 9 members, one of them a Kannada speaker, and 12 closed weekly meetings', () => {
     const ms = listMembers(db, g);
     expect(ms).toHaveLength(9);
-    expect(ms[8]).toMatchObject({ nameEn: 'Lakshmi Gowda', nameHi: 'लक्ष्मी गौडा', nameLocal: 'ಲಕ್ಷ್ಮಿ ಗೌಡ', lang: 'kn', savings: 1600, loanLeft: 3000, usualInstalment: 500 });
+    expect(ms[8]).toMatchObject({ nameEn: 'Lakshmi Gowda', nameHi: 'लक्ष्मी गौड़ा', nameLocal: 'ಲಕ್ಷ್ಮಿ ಗೌಡ', lang: 'kn', savings: 1600, loanLeft: 3000, usualInstalment: 500 });
     const h = homeOverview(db, g);
     expect(h.pastMeetings).toHaveLength(12);
     expect(h.openMeeting).toBeNull();

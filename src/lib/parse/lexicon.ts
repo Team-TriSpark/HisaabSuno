@@ -22,30 +22,55 @@ function map(entries: Record<string, string>): Map<string, string> {
 /** Category keywords. Value = field name. Loan words are handled separately (they need a request verb). */
 export const CATEGORY = map({
   savings:
-    'बचत bachat bachhat bachaat bachta bchat saving savings sevings सेविंग सेविंग्स सेविंग्',
+    'बचत bachat bachhat bachaat bachta bchat saving savings sevings सेविंग सेविंग्स सेविंग् ' +
+    'সঞ্চয় সঞ্চয়ের সঞ্চয়ে সেভিংস সেভিংস সেভিং ' +
+    'ಉಳಿತಾಯ ಉಳಿತಾಯದ ಉಳಿತಾಯಕ್ಕೆ ಸೇವಿಂಗ್ಸ್ ಸೇವಿಂಗ್ ಸೇವಿಂಗ್ಸ',
   instalment:
-    'किस्त किश्त किस्ते किश्ते कीस्त kisht kist kisth kishth kisst kiste kishte kishat installment installments instalment instalments emi ईएमआई ईएमआइ इंस्टॉलमेंट इंस्टालमेंट',
+    'किस्त किश्त किस्ते किश्ते कीस्त kisht kist kisth kishth kisst kiste kishte kishat installment installments instalment instalments emi ईएमआई ईएमआइ इंस्टॉलमेंट इंस्टालमेंट हप्ता हप्ते हप्त्याचा हप्त्याचे ' +
+    'কিস্তি কিস্তির কিস্তিতে কিস্তী কিসতি ইএমআই ' +
+    'ಕಂತು ಕಂತಿನ ಕಂತಿನಲ್ಲಿ ಕಂತ ಕಿಸ್ತು ಕಿಸ್ತ ಇಎಂಐ',
   interest:
-    'ब्याज व्याज बियाज byaj byaaj biyaj beyaj vyaj सूद सुद sood sud interest intrest इंटरेस्ट',
-  fine: 'फाइन फ़ाइन fine fain जुर्माना जुरमाना jurmana jurmaana दंड दण्ड dand penalty पेनल्टी penlti',
+    'ब्याज व्याज बियाज byaj byaaj biyaj beyaj vyaj सूद सुद sood sud interest intrest इंटरेस्ट ' +
+    'সুদ সুদের সুদে ইন্টারেস্ট ಬಡ್ಡಿ ಬಡ್ಡಿಯ ಬಡ್ಡಿಗೆ ಇಂಟರೆಸ್ಟ್',
+  fine:
+    'फाइन फ़ाइन fine fain जुर्माना जुरमाना jurmana jurmaana दंड दण्ड dand penalty पेनल्टी penlti ' +
+    'জরিমানা জরিমানার ফাইন ' +
+    'ದಂಡ ದಂಡವನ್ನು ಫೈನ್ ಫೈನು',
 });
 
 /** Loan words. Only meaningful together with a request verb. */
-export const LOAN_WORDS = set('लोन loan lon कर्ज़ कर्ज karz karj ऋण rin');
+export const LOAN_WORDS = set(
+  'लोन loan lon कर्ज़ कर्ज karz karj ऋण rin कर्जाची कर्जाचे ' + 'ঋণ ঋণের লোন ধার ' + 'ಸಾಲ ಸಾಲವನ್ನು ಸಾಲದ ಲೋನ್ ಲೋನು',
+);
 /** Request verbs. */
 export const REQUEST_WORDS = set(
-  'चाहिए चाहिये चाहिएं chahiye chahie chaiye chahiyen chahiyeh चाहता चाहती chahta chahti लेना लेनी लेने lena leni lene मांगता मांगती mangta mangti मांग मांगना mang mangna',
+  'चाहिए चाहिये चाहिएं chahiye chahie chaiye chahiyen chahiyeh चाहता चाहती chahta chahti लेना लेनी लेने lena leni lene मांगता मांगती mangta mangti मांग मांगना mang mangna ' +
+    'हवे हवा हवी हव्या पाहिजे पाहिजेत मागितले मागते मागितला ' +
+    'চাই চাইছেন চেয়েছেন চায় দরকার লাগবে নেবেন নিতে ' +
+    'ಬೇಕು ಬೇಕಾಗಿದೆ ಬೇಕಿದೆ ಬೇಕಾಗಿದ್ದಾರೆ ಕೇಳಿದ್ದಾರೆ ಕೇಳಿದರು ಕೇಳು ಬೇಕಂತೆ ' +
+    'need needs needed want wants wanted requested request asked asks zaroorat jarurat ज़रूरत जरूरत ' +
+    'legi lega lenge lungi लेगी लेगा लेंगे लूंगी mangi manga mange मांगी मांगा माँगा मांगे',
 );
 
-export const REJECT_WORDS = set('नहीं नही nahi nahin nai na ना no nope galat ghalat गलत wrong');
+export const REJECT_WORDS = set(
+  'नहीं नही nahi nahin nai na ना no nope galat ghalat गलत wrong ' +
+    'नाही नको चुकीचे चुकीचा not didnt dont isnt wasnt hasnt never ' +
+    'না নয় ভুল নাহ ' +
+    'ಇಲ್ಲ ಬೇಡ ತಪ್ಪು ಅಲ್ಲ ಇಲ್ಲಾ',
+);
 export const CONFIRM_WORDS = set(
-  'हाँ हां हा haan han ha haa hanji सही sahi ठीक thik theek yes yep yeah yup ok okay okk ji जी correct right bilkul बिल्कुल बिलकुल pakka पक्का done confirm',
+  'हाँ हां हा haan han ha haa hanji सही sahi ठीक thik theek yes yep yeah yup ok okay okk ji जी correct right bilkul बिल्कुल बिलकुल pakka पक्का done confirm ' +
+    'होय हो बरोबर ' +
+    'হ্যাঁ হ্যা হাঁ ঠিক ঠিকই বেশ ' +
+    'ಹೌದು ಸರಿ ಸರಿಯಾಗಿದೆ ಆಯ್ತು ಆಯಿತು ಓಕೆ ಹೂಂ',
 );
 
-export const COMMAND_NEXT = set('अगला अगली अगले agla agli agle next aage आगे skip');
-export const COMMAND_BACK = set('पिछला पिछली पिछले pichhla pichla pichhle pichhli back previous पीछे peeche');
-export const COMMAND_END_VERBS = set('खत्म ख़त्म khatam khatm समाप्त samapt band बंद end finish finished complete over');
-export const MEETING_WORDS = set('मीटिंग meeting');
+export const COMMAND_NEXT = set(
+  'अगला अगली अगले agla agli agle next aage आगे skip पुढे पुढचा पुढची पुढचे পরের পরবর্তী সামনে এগিয়ে ಮುಂದೆ ಮುಂದಿನ ಮುಂದಕ್ಕೆ',
+);
+export const COMMAND_BACK = set('पिछला पिछली पिछले pichhla pichla pichhle pichhli back previous पीछे peeche मागे मागचा मागची আগের পেছনে পিছনে ফিরে ಹಿಂದೆ ಹಿಂದಿನ ಹಿಂದಕ್ಕೆ');
+export const COMMAND_END_VERBS = set('खत्म ख़त्म khatam khatm समाप्त samapt band बंद end finish finished complete over संपले संपली संपला संपवा শেষ সমাপ্ত ಮುಗಿಯಿತು ಮುಗಿದಿದೆ ಮುಗಿಸಿ ಮುಗಿಸು ಅಂತ್ಯ');
+export const MEETING_WORDS = set('मीटिंग meeting মিটিং ಮೀಟಿಂಗ್ ಮೀಟಿಂಗ ಸಭೆ सभा');
 
 /** Fillers that never carry meaning and are never names. */
 export const STOPWORDS = set(
@@ -58,20 +83,29 @@ export const STOPWORDS = set(
     'हमने humne मैंने maine उसने usne उन्होंने unhone अब ab अभी abhi',
     'the a an of and for her she has paid pay gave give given deposit deposited also with is was it to please',
     'kuch कुछ bar बार',
+    'bhai भाई mera meri मेरा मेरी naam नाम likh likho likhiye likhna लिख लिखो लिखिए लिखना achha accha अच्छा arey arre अरे umm um hmm uh',
+    'मला तुम्ही त्यांनी त्यांना यांना आम्ही माझे माझा आमची',
+    'ला चे ची चा आहे आहेत होते दिले दिली भरले भरली आणि व आता कृपया एकूण सुद्धा पण',
+    'আজ আজকে এর কে টাকা ও এবং আছে ছিল দিয়েছেন দিয়েছে দিলেন দিল জমা দিদি বৌদি মোট আর আবার এখন কিন্তু সব তার তাঁর কত',
+    'ಇಂದು ಇವತ್ತು ಈ ಅವರು ಅವರ ಅವರಿಗೆ ಕೊಟ್ಟರು ಕೊಟ್ಟಿದ್ದಾರೆ ಕಟ್ಟಿದರು ಕಟ್ಟಿದ್ದಾರೆ ಜಮಾ ಮಾಡಿದರು ಮಾಡಿದ್ದಾರೆ ಮತ್ತು ಹಾಗೂ ಒಟ್ಟು ರೂಪಾಯಿ ರೂಪಾಯಿಗಳು ರೂ ಇದೆ ಆಗಿದೆ ಇದ್ದಾರೆ ಅಕ್ಕ ಅಕ್ಕಾ ಅಮ್ಮ ತಂಗಿ ದಯವಿಟ್ಟು ಈಗ ಇನ್ನು ಸಹ ಕೂಡ ಅಷ್ಟೇ',
   ].join(' '),
 );
 
 /** Word-order helper words that are fine inside a name-less command phrase. */
-export const COMMAND_FILLERS = set('member सदस्य sadasya please plz kijiye कीजिए karo करो jao जाओ ab अब aur और go जाइए');
+export const COMMAND_FILLERS = set(
+  'member सदस्य sadasya please plz kijiye कीजिए karo करो jao जाओ ab अब aur और go जाइए करा कृपया সদস্য দয়া করে করুন করো ಸದಸ್ಯ ಸದಸ್ಯರು ದಯವಿಟ್ಟು ಮಾಡಿ ಮಾಡು',
+);
 
 /** Tokens that start a form of "to come" (आना), used for "nahi aayi" (did not come). */
 export function isComeForm(tok: string): boolean {
-  if (/^[a-z]+$/.test(tok)) return /^(a|ai|ay|ayi|aye|ayin|ae|aaye|aya|ayee|aei|ayie)$/.test(tok) || tok === 'ayin';
-  return /^आ(ई|यी|ए|ये|या|ईं|यीं|ईन)?$/.test(tok);
+  if (/^[a-z]+$/.test(tok)) return /^(a|ai|ay|ayi|aye|ayin|ae|aaye|aya|ayee|aei|ayie)$/.test(tok) || tok === 'ayin' || /^(come|came|coming|present|attend|attended|here|hajir|hazir|haajir)$/.test(tok);
+  return /^आ(ई|यी|ए|ये|या|ईं|यीं|ईन|ली|ले|ला)?$/.test(tok);
 }
 
 /** Single-token absent markers. */
-export const ABSENT_WORDS = set('absent एब्सेंट अबसेंट गैरहाज़िर गैरहाजिर gairhajir gairhaazir anupasthit अनुपस्थित');
+export const ABSENT_WORDS = set('absent एब्सेंट अबसेंट गैरहाज़िर गैरहाजिर gairhajir gairhaazir anupasthit अनुपस्थित गैरहजर ' +
+    'আসেনি আসেননি অনুপস্থিত গরহাজির অ্যাবসেন্ট ' +
+    'ಗೈರು ಗೈರುಹಾಜರು ಗೈರುಹಾಜರಿ ಅನುಪಸ್ಥಿತ ಬಂದಿಲ್ಲ ಬರಲಿಲ್ಲ ಬಂದಿಲ್ಲವೆ ಅಬ್ಸೆಂಟ್');
 
 export const BIG_AMOUNT = 50000;
 

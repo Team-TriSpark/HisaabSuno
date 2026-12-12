@@ -1,0 +1,861 @@
+{
+ "_note": "Reference phrases for the voice bench. Read each aloud, or run make-audio.mjs. expect = what our parser must produce from this exact text. current = member highlighted on screen; memberId = the member the entry lands on.",
+ "phrases": [
+  {
+   "id": "hi-01",
+   "lang": "hi",
+   "current": 1,
+   "text": "सौ बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "hi-02",
+   "lang": "hi",
+   "current": 1,
+   "text": "सौ बचत पांच सौ किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "hi-03",
+   "lang": "hi",
+   "current": 1,
+   "text": "सुनीता जी सौ बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "hi-04",
+   "lang": "hi",
+   "current": 1,
+   "text": "पांच सौ किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "hi-05",
+   "lang": "hi",
+   "current": 1,
+   "text": "पचास ब्याज",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "interest": 50
+    }
+   }
+  },
+  {
+   "id": "hi-06",
+   "lang": "hi",
+   "current": 1,
+   "text": "बीस जुर्माना",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "fine": 20
+    }
+   }
+  },
+  {
+   "id": "hi-07",
+   "lang": "hi",
+   "current": 1,
+   "text": "दो हज़ार बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 2000
+    }
+   }
+  },
+  {
+   "id": "hi-08",
+   "lang": "hi",
+   "current": 1,
+   "text": "डेढ़ हज़ार किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 1500
+    }
+   }
+  },
+  {
+   "id": "hi-09",
+   "lang": "hi",
+   "current": 1,
+   "text": "साढ़े तीन सौ किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 350
+    }
+   }
+  },
+  {
+   "id": "hi-10",
+   "lang": "hi",
+   "current": 1,
+   "text": "ढाई सौ किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 250
+    }
+   }
+  },
+  {
+   "id": "hi-11",
+   "lang": "hi",
+   "current": 1,
+   "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "interest": 50,
+     "fine": 20
+    }
+   }
+  },
+  {
+   "id": "hi-12",
+   "lang": "hi",
+   "current": 3,
+   "text": "रेखा आज नहीं आई",
+   "expect": {
+    "memberId": 3,
+    "fields": {
+     "absent": true
+    }
+   }
+  },
+  {
+   "id": "hi-13",
+   "lang": "hi",
+   "current": 3,
+   "text": "रेखा को पांच हज़ार का लोन चाहिए",
+   "expect": {
+    "memberId": 3,
+    "fields": {
+     "loanRequest": 5000
+    }
+   }
+  },
+  {
+   "id": "hi-14",
+   "lang": "hi",
+   "current": 1,
+   "text": "सुनीता ने पांच सौ किस्त दी",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "hi-15",
+   "lang": "hi",
+   "current": 1,
+   "text": "बारह सौ किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 1200
+    }
+   }
+  },
+  {
+   "id": "hi-16",
+   "lang": "hi",
+   "current": 1,
+   "text": "पच्चीस बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 25
+    }
+   }
+  },
+  {
+   "id": "hi-17",
+   "lang": "hi",
+   "current": 1,
+   "text": "पैंतालीस बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 45
+    }
+   }
+  },
+  {
+   "id": "hi-18",
+   "lang": "hi",
+   "current": 1,
+   "text": "सत्तर किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 70
+    }
+   }
+  },
+  {
+   "id": "hi-19",
+   "lang": "hi",
+   "current": 1,
+   "text": "निन्यानवे बचत",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 99
+    }
+   }
+  },
+  {
+   "id": "hi-20",
+   "lang": "hi",
+   "current": 1,
+   "text": "दो सौ पचास किस्त",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 250
+    }
+   }
+  },
+  {
+   "id": "hi-21",
+   "lang": "hi",
+   "current": 1,
+   "text": "sau bachat paanch sau kisht",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "hi-22",
+   "lang": "hi",
+   "current": 1,
+   "text": "paanch sau kisht",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "en-01",
+   "lang": "en",
+   "current": 1,
+   "text": "savings hundred, kisht five hundred",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "en-02",
+   "lang": "en",
+   "current": 1,
+   "text": "hundred rupees savings",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "en-03",
+   "lang": "en",
+   "current": 1,
+   "text": "paid five hundred as installment",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "en-04",
+   "lang": "en",
+   "current": 1,
+   "text": "500 rupees fine",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "fine": 500
+    }
+   }
+  },
+  {
+   "id": "en-05",
+   "lang": "en",
+   "current": 1,
+   "text": "fifty fine",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "fine": 50
+    }
+   }
+  },
+  {
+   "id": "en-06",
+   "lang": "en",
+   "current": 1,
+   "text": "twenty five savings",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 25
+    }
+   }
+  },
+  {
+   "id": "en-07",
+   "lang": "en",
+   "current": 1,
+   "text": "one thousand two hundred instalment",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "instalment": 1200
+    }
+   }
+  },
+  {
+   "id": "en-08",
+   "lang": "en",
+   "current": 1,
+   "text": "two thousand savings",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 2000
+    }
+   }
+  },
+  {
+   "id": "en-09",
+   "lang": "en",
+   "current": 1,
+   "text": "Sunita paid hundred savings and five hundred instalment",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "en-10",
+   "lang": "en",
+   "current": 3,
+   "text": "rekha did not come",
+   "expect": {
+    "memberId": 3,
+    "fields": {
+     "absent": true
+    }
+   }
+  },
+  {
+   "id": "en-11",
+   "lang": "en",
+   "current": 1,
+   "text": "ten thousand loan needed",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "loanRequest": 10000
+    }
+   }
+  },
+  {
+   "id": "en-12",
+   "lang": "en",
+   "current": 1,
+   "text": "savings 100 interest 35",
+   "expect": {
+    "memberId": 1,
+    "fields": {
+     "savings": 100,
+     "interest": 35
+    }
+   }
+  },
+  {
+   "id": "mr-01",
+   "lang": "mr",
+   "current": 4,
+   "text": "शंभर बचत पाचशे हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "mr-02",
+   "lang": "mr",
+   "current": 4,
+   "text": "मीना शंभर बचत पाचशे हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "mr-03",
+   "lang": "mr",
+   "current": 4,
+   "text": "साडेतीनशे हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "instalment": 350
+    }
+   }
+  },
+  {
+   "id": "mr-04",
+   "lang": "mr",
+   "current": 4,
+   "text": "दीड हजार हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "instalment": 1500
+    }
+   }
+  },
+  {
+   "id": "mr-05",
+   "lang": "mr",
+   "current": 4,
+   "text": "अडीच हजार हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "instalment": 2500
+    }
+   }
+  },
+  {
+   "id": "mr-06",
+   "lang": "mr",
+   "current": 4,
+   "text": "दोन हजार पाचशे हप्ता",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "instalment": 2500
+    }
+   }
+  },
+  {
+   "id": "mr-07",
+   "lang": "mr",
+   "current": 4,
+   "text": "मीना आज आली नाही",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "absent": true
+    }
+   }
+  },
+  {
+   "id": "mr-08",
+   "lang": "mr",
+   "current": 4,
+   "text": "पाच हजार कर्ज हवे",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "loanRequest": 5000
+    }
+   }
+  },
+  {
+   "id": "mr-09",
+   "lang": "mr",
+   "current": 4,
+   "text": "पन्नास व्याज",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "interest": 50
+    }
+   }
+  },
+  {
+   "id": "mr-10",
+   "lang": "mr",
+   "current": 4,
+   "text": "वीस दंड",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "fine": 20
+    }
+   }
+  },
+  {
+   "id": "mr-11",
+   "lang": "mr",
+   "current": 4,
+   "text": "दोनशे बचत",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "savings": 200
+    }
+   }
+  },
+  {
+   "id": "mr-12",
+   "lang": "mr",
+   "current": 4,
+   "text": "शंभर बचत",
+   "expect": {
+    "memberId": 4,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "bn-01",
+   "lang": "bn",
+   "current": 8,
+   "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "bn-02",
+   "lang": "bn",
+   "current": 8,
+   "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "bn-03",
+   "lang": "bn",
+   "current": 8,
+   "text": "সঞ্চয় একশো",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "bn-04",
+   "lang": "bn",
+   "current": 8,
+   "text": "পঞ্চাশ সুদ",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "interest": 50
+    }
+   }
+  },
+  {
+   "id": "bn-05",
+   "lang": "bn",
+   "current": 8,
+   "text": "পঞ্চাশ জরিমানা",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "fine": 50
+    }
+   }
+  },
+  {
+   "id": "bn-06",
+   "lang": "bn",
+   "current": 8,
+   "text": "সাড়ে তিনশো কিস্তি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "instalment": 350
+    }
+   }
+  },
+  {
+   "id": "bn-07",
+   "lang": "bn",
+   "current": 8,
+   "text": "দেড় হাজার কিস্তি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "instalment": 1500
+    }
+   }
+  },
+  {
+   "id": "bn-08",
+   "lang": "bn",
+   "current": 8,
+   "text": "আড়াইশো কিস্তি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "instalment": 250
+    }
+   }
+  },
+  {
+   "id": "bn-09",
+   "lang": "bn",
+   "current": 8,
+   "text": "দুশো সঞ্চয়",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "savings": 200
+    }
+   }
+  },
+  {
+   "id": "bn-10",
+   "lang": "bn",
+   "current": 8,
+   "text": "দুই হাজার সঞ্চয়",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "savings": 2000
+    }
+   }
+  },
+  {
+   "id": "bn-11",
+   "lang": "bn",
+   "current": 8,
+   "text": "গীতা আজ আসেনি",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "absent": true
+    }
+   }
+  },
+  {
+   "id": "bn-12",
+   "lang": "bn",
+   "current": 8,
+   "text": "পাঁচ হাজার টাকা ঋণ চাই",
+   "expect": {
+    "memberId": 8,
+    "fields": {
+     "loanRequest": 5000
+    }
+   }
+  },
+  {
+   "id": "kn-01",
+   "lang": "kn",
+   "current": 9,
+   "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "kn-02",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "kn-03",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 100,
+     "instalment": 500
+    }
+   }
+  },
+  {
+   "id": "kn-04",
+   "lang": "kn",
+   "current": 9,
+   "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 100
+    }
+   }
+  },
+  {
+   "id": "kn-05",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "interest": 35
+    }
+   }
+  },
+  {
+   "id": "kn-06",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "fine": 50
+    }
+   }
+  },
+  {
+   "id": "kn-07",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "instalment": 1500
+    }
+   }
+  },
+  {
+   "id": "kn-08",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 2000
+    }
+   }
+  },
+  {
+   "id": "kn-09",
+   "lang": "kn",
+   "current": 9,
+   "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "savings": 100,
+     "interest": 50,
+     "fine": 20
+    }
+   }
+  },
+  {
+   "id": "kn-10",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "absent": true
+    }
+   }
+  },
+  {
+   "id": "kn-11",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "loanRequest": 5000
+    }
+   }
+  },
+  {
+   "id": "kn-12",
+   "lang": "kn",
+   "current": 9,
+   "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+   "expect": {
+    "memberId": 9,
+    "fields": {
+     "instalment": 500
+    }
+   }
+  }
+ ]
+}

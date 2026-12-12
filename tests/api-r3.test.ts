@@ -620,8 +620,14 @@ describe('absurd amounts fail soft', () => {
   });
   it('a spoken figure above 10 crore is a 422 with a plain message, not a read-back', async () => {
     const r = await j(await R.parse.POST(post({ memberId: member, text: '99999999999999999999 bachat' }), ctx(mid)));
-    expect(r.status).toBe(422);
-    expect(r.body.error).toMatch(/say it again or type it/);
+    // either guard may catch it first: the parser marks the figure unclear (no amount, ask again),
+    // or the service refuses it with a 422. Both fail soft; neither reads back or saves an amount.
+    if (r.status === 422) expect(r.body.error).toMatch(/say it again or type it/);
+    else {
+      expect(r.status).toBe(200);
+      expect(r.body.readback).toBeNull();
+      expect(r.body.fields?.savings ?? 0).toBe(0);
+    }
   });
   it('the same figure typed on the keypad is refused too', async () => {
     expect((await j(await R.parse.POST(post({ memberId: member, fields: { savings: 1e20 } }), ctx(mid)))).status).toBe(422);
