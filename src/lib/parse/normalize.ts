@@ -117,6 +117,8 @@ export function tokenize(raw: string): string[] {
   s = s.replace(/(\d)\s*k\b/gi, '$1 hazaar ');
   // currency marks and sentence punctuation
   s = s.replace(/[₹]/g, ' rupaye ').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[,;:!?"“”'‘’()\[\]{}।|/\\]+/g, ' ');
+  // "पाँच-सौ", "500/-", "five–hundred": a dash between words is just a space
+  s = s.replace(/[-\u2010-\u2015]+/g, ' ');
   // a dot that is not a decimal point
   s = s.replace(/\.(?!\d)/g, ' ').replace(/(?<!\d)\./g, ' ');
   // split digit <-> letter boundaries

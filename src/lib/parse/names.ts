@@ -108,6 +108,8 @@ export function judgeName(token: string, roster: RosterMember[]): NameVerdict {
   const scores = scoreName(token, roster);
   if (!scores.length) return { status: 'none' };
   const [best, second] = scores;
+  // A 4-letter key with one wrong letter still scores 0.75: too loose, "mera" would become "Meena". Short keys must match exactly.
+  if (soundKey(token).length <= 4 && best.score < 0.99) return { status: 'none' };
   if (best.score >= 0.99) {
     const ties = scores.filter((s) => s.score >= 0.99).map((s) => s.memberId);
     if (ties.length > 1) return { status: 'ambiguous', candidates: ties, score: best.score };

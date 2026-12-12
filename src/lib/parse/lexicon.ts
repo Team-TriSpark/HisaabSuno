@@ -47,12 +47,14 @@ export const REQUEST_WORDS = set(
   'चाहिए चाहिये चाहिएं chahiye chahie chaiye chahiyen chahiyeh चाहता चाहती chahta chahti लेना लेनी लेने lena leni lene मांगता मांगती mangta mangti मांग मांगना mang mangna ' +
     'हवे हवा हवी हव्या पाहिजे पाहिजेत मागितले मागते मागितला ' +
     'চাই চাইছেন চেয়েছেন চায় দরকার লাগবে নেবেন নিতে ' +
-    'ಬೇಕು ಬೇಕಾಗಿದೆ ಬೇಕಿದೆ ಬೇಕಾಗಿದ್ದಾರೆ ಕೇಳಿದ್ದಾರೆ ಕೇಳಿದರು ಕೇಳು ಬೇಕಂತೆ',
+    'ಬೇಕು ಬೇಕಾಗಿದೆ ಬೇಕಿದೆ ಬೇಕಾಗಿದ್ದಾರೆ ಕೇಳಿದ್ದಾರೆ ಕೇಳಿದರು ಕೇಳು ಬೇಕಂತೆ ' +
+    'need needs needed want wants wanted requested request asked asks zaroorat jarurat ज़रूरत जरूरत ' +
+    'legi lega lenge lungi लेगी लेगा लेंगे लूंगी mangi manga mange मांगी मांगा माँगा मांगे',
 );
 
 export const REJECT_WORDS = set(
   'नहीं नही nahi nahin nai na ना no nope galat ghalat गलत wrong ' +
-    'नाही नको चुकीचे चुकीचा ' +
+    'नाही नको चुकीचे चुकीचा not didnt dont isnt wasnt hasnt never ' +
     'না নয় ভুল নাহ ' +
     'ಇಲ್ಲ ಬೇಡ ತಪ್ಪು ಅಲ್ಲ ಇಲ್ಲಾ',
 );
@@ -81,6 +83,8 @@ export const STOPWORDS = set(
     'हमने humne मैंने maine उसने usne उन्होंने unhone अब ab अभी abhi',
     'the a an of and for her she has paid pay gave give given deposit deposited also with is was it to please',
     'kuch कुछ bar बार',
+    'bhai भाई mera meri मेरा मेरी naam नाम likh likho likhiye likhna लिख लिखो लिखिए लिखना achha accha अच्छा arey arre अरे umm um hmm uh',
+    'मला तुम्ही त्यांनी त्यांना यांना आम्ही माझे माझा आमची',
     'ला चे ची चा आहे आहेत होते दिले दिली भरले भरली आणि व आता कृपया एकूण सुद्धा पण',
     'আজ আজকে এর কে টাকা ও এবং আছে ছিল দিয়েছেন দিয়েছে দিলেন দিল জমা দিদি বৌদি মোট আর আবার এখন কিন্তু সব তার তাঁর কত',
     'ಇಂದು ಇವತ್ತು ಈ ಅವರು ಅವರ ಅವರಿಗೆ ಕೊಟ್ಟರು ಕೊಟ್ಟಿದ್ದಾರೆ ಕಟ್ಟಿದರು ಕಟ್ಟಿದ್ದಾರೆ ಜಮಾ ಮಾಡಿದರು ಮಾಡಿದ್ದಾರೆ ಮತ್ತು ಹಾಗೂ ಒಟ್ಟು ರೂಪಾಯಿ ರೂಪಾಯಿಗಳು ರೂ ಇದೆ ಆಗಿದೆ ಇದ್ದಾರೆ ಅಕ್ಕ ಅಕ್ಕಾ ಅಮ್ಮ ತಂಗಿ ದಯವಿಟ್ಟು ಈಗ ಇನ್ನು ಸಹ ಕೂಡ ಅಷ್ಟೇ',
@@ -94,7 +98,7 @@ export const COMMAND_FILLERS = set(
 
 /** Tokens that start a form of "to come" (आना), used for "nahi aayi" (did not come). */
 export function isComeForm(tok: string): boolean {
-  if (/^[a-z]+$/.test(tok)) return /^(a|ai|ay|ayi|aye|ayin|ae|aaye|aya|ayee|aei|ayie)$/.test(tok) || tok === 'ayin';
+  if (/^[a-z]+$/.test(tok)) return /^(a|ai|ay|ayi|aye|ayin|ae|aaye|aya|ayee|aei|ayie)$/.test(tok) || tok === 'ayin' || /^(come|came|coming|present|attend|attended|here|hajir|hazir|haajir)$/.test(tok);
   return /^आ(ई|यी|ए|ये|या|ईं|यीं|ईन|ली|ले|ला)?$/.test(tok);
 }
 

@@ -207,9 +207,22 @@ for (const m of [MARATHI_MODIFIERS, BENGALI_MODIFIERS]) {
 // because "nau" is canon "nau" and "no" is rare as English "no" inside an amount phrase.
 WORDS.delete(canon('no')); // "no" is English 'reject' far more often than the number 9.
 WORDS.delete(canon('नो'));
-WORDS.delete(canon('सो')); // "सो" is a filler ("so") in speech; "सौ" is the real hundred.
+// "सो" / "so" is a filler ("so, 100 bachat") but also how STT often writes "सौ" after a number ("paanch so").
+// They are NOT in the table; findNumbers() reads them as "sau" only right after a number word, see weakHundred().
+WORDS.delete(canon('सो'));
 WORDS.delete(canon('sao'));
 WORDS.delete(canon('sou'));
+const WEAK_HUNDRED = new Set([canon('सो'), canon('sao'), canon('sou'), canon('so')]);
+const SAU = canon('sau');
+
+/** Tokens with "so"/"sao" turned into "sau" when they directly follow a number WORD (paanch so -> paanch sau). */
+function weakHundred(tokens: string[]): string[] {
+  return tokens.map((t, i) => {
+    if (!WEAK_HUNDRED.has(t) || i === 0) return t;
+    const prev = WORDS.get(tokens[i - 1]);
+    return prev && prev.kind === 'atom' && !prev.hundreds ? SAU : t;
+  });
+}
 // 'do' is both "two" and "give"; keep it as 2 (Hindi speakers say "do sau"). A bare "do" is harmless
 // because the parser needs a category keyword next to it before it becomes money.
 
@@ -217,6 +230,9 @@ WORDS.delete(canon('sou'));
 export function isNumberToken(tok: string): boolean {
   return /^\d+(\.\d+)?$/.test(tok) || WORDS.has(tok);
 }
+
+/** Largest amount the parser will return: 100 crore rupees. Anything bigger is read as "amount not clear". */
+export const MAX_AMOUNT = 1_000_000_000;
 
 export interface NumberSpan {
   value: number;
@@ -235,7 +251,8 @@ export interface NumberSpan {
  * with multipliers strictly decreasing inside one number, and two plain atoms in a row starting a new
  * number ("100 500" is two numbers, "twenty five" is one).
  */
-export function findNumbers(tokens: string[]): NumberSpan[] {
+export function findNumbers(rawTokens: string[]): NumberSpan[] {
+  const tokens = weakHundred(rawTokens);
   const spans: NumberSpan[] = [];
   let i = 0;
   while (i < tokens.length) {
@@ -248,6 +265,17 @@ export function findNumbers(tokens: string[]): NumberSpan[] {
     }
   }
   return spans;
+}
+
+/**
+ * findNumbers for an ENTRY phrase. A lone spoken "do"/"दो" is far more often the verb "give" (kisht do, likh do)
+ * than two rupees, so it is not an amount here. A real two comes as a digit, or inside a bigger number (do sau,
+ * do hazaar), both of which are kept. (The cash question and the keypad use plain findNumbers.)
+ */
+export function findEntryNumbers(tokens: string[]): NumberSpan[] {
+  return findNumbers(tokens).filter(
+    (s) => !(s.end - s.start === 1 && s.value === 2 && (tokens[s.start] === 'do' || tokens[s.start] === 'दो')),
+  );
 }
 
 function readNumber(tokens: string[], from: number): NumberSpan | null {
@@ -356,7 +384,8 @@ function readNumber(tokens: string[], from: number): NumberSpan | null {
   if (!sawAny || end === from) return null;
   // A leading multiplier after a hundred ("sau") sets minMult only for >100 multipliers; fine.
   const value = round6(total + current);
-  return { value, start: from, end, integer: Number.isInteger(value) };
+  // Above MAX_AMOUNT the value is not a believable rupee amount (and past 2^53 it is not even exact): treat as unclear.
+  return { value, start: from, end, integer: Number.isInteger(value) && value <= MAX_AMOUNT };
 }
 
 function round6(n: number): number {
