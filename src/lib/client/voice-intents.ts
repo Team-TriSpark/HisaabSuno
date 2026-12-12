@@ -1,16 +1,16 @@
 /**
  * Voice intents the UI needs: home commands, the loan vote, and "new member" by voice.
  *
- * MERGE NOTE: the real parsers live in src/lib/commands.ts (owner: Dhruv, branch r3/voice), which did not exist
- * when this was written. A dynamic import of a missing module breaks the Next build, so this file holds a small
- * local keyword matcher with the same shape. Once commands.ts is merged, replace the three function bodies with
- * calls into it (keep the return types, which the screens use). Everything here is pure and tested
- * (tests/voice-intents.test.ts).
+ * The real parsers (src/lib/commands.ts, src/lib/parse/vote.ts: all five languages incl. Kannada) answer first.
+ * The small local keyword matchers below stay as the second pass, for intents the real parser does not name
+ * (group, CRP view, a bare member name) and as a safety net. Pure and tested (tests/voice-intents.test.ts).
  */
 import { judgeName } from '../parse/names';
 import { tokenize } from '../parse/normalize';
 import { findNumbers } from '../parse/numbers';
-import type { RosterMember } from '../types';
+import type { Lang, RosterMember } from '../types';
+import { parseHomeCommand } from '../commands';
+import { parseVote } from '../parse/vote';
 
 export type HomeCommand =
   | { kind: 'start' }
@@ -38,6 +38,19 @@ const has = (toks: string[], set: Set<string>) => toks.some((t) => set.has(t));
 
 /** "मीटिंग शुरू करो", "सुनीता की पासबुक", "स्कोर बताओ", "रजिस्टर दिखाओ", "लोन". */
 export function matchHomeCommand(text: string, roster: RosterMember[]): HomeCommand {
+  const real = parseHomeCommand(text, roster);
+  switch (real.type) {
+    case 'start_meeting': return { kind: 'start' };
+    case 'open_passbook': return { kind: 'passbook', memberId: real.memberId, candidates: real.candidates };
+    case 'tell_score': return { kind: 'score' };
+    case 'show_register': return { kind: 'register' };
+    case 'show_loans': return { kind: 'loans' };
+    case 'add_member': return { kind: 'group' };
+    default: return localHomeCommand(text, roster);
+  }
+}
+
+function localHomeCommand(text: string, roster: RosterMember[]): HomeCommand {
   const toks = tokenize(text);
   if (!toks.length) return { kind: 'unknown' };
   if (has(toks, W.passbook)) {
@@ -67,7 +80,11 @@ const APPROVE = words('मंज़ूर मंजूर manjur manzoor manjoor
 const REJECT = words('नामंज़ूर नामंजूर namanjur namanzoor नहीं नही nahi nahin no reject rejected fail mat मत ना na cancel');
 
 /** The loan vote: "मंज़ूर / हाँ / pass" or "नामंज़ूर / नहीं / reject". Reject wins a tie (fail closed). */
-export function matchVote(text: string): 'approve' | 'reject' | null {
+export function matchVote(text: string, lang?: Lang): 'approve' | 'reject' | null {
+  return parseVote(text, lang) ?? localVote(text);
+}
+
+function localVote(text: string): 'approve' | 'reject' | null {
   const toks = tokenize(text);
   if (toks.some((t) => REJECT.has(t))) return 'reject';
   if (toks.some((t) => APPROVE.has(t))) return 'approve';
@@ -90,6 +107,16 @@ export interface NewMemberIntent {
  * The name is the words that are not keywords or numbers, kept as she said them. null when no name is left.
  */
 export function matchNewMember(text: string): NewMemberIntent | null {
+  let real = parseHomeCommand(text);
+  if (real.type !== 'add_member') real = parseHomeCommand(`नया सदस्य ${text}`);
+  if (real.type === 'add_member' && !real.missingName) {
+    const nameHi = (real.nameHi ?? real.nameLocal ?? '').trim();
+    if (nameHi) return { nameHi, savings: real.savings ?? real.unpairedAmount ?? 0, loanLeft: real.loanLeft ?? 0 };
+  }
+  return localNewMember(text);
+}
+
+function localNewMember(text: string): NewMemberIntent | null {
   const raw = text.replace(/[,।.!?]/g, ' ').split(/\s+/).filter(Boolean);
   const toks = tokenize(text);
   const nums = findNumbers(toks);
