@@ -60,12 +60,12 @@ describe('STT_ORDER', () => {
   it('browser is always kept, last if the owner left it out', () => expect(parseSttOrder('sarvam')).toEqual(['sarvam', 'browser']));
   it('browser can come first', () => expect(parseSttOrder('browser,sarvam')).toEqual(['browser', 'sarvam']));
   it('tts default is browser then sarvam', () => {
-    expect(parseTtsOrder(undefined)).toEqual(['browser', 'sarvam']);
+    expect(parseTtsOrder(undefined)).toEqual(['sarvam', 'browser']);
     expect(parseTtsOrder('sarvam')).toEqual(['sarvam']);
   });
   it('voiceInfo lists only engines that have a key, and never a key', () => {
     expect(voiceInfo({})).toMatchObject({ engine: 'browser', sttOrder: ['browser'], ttsOrder: ['browser'], sarvamKeySet: false, wisprKeySet: false });
-    expect(voiceInfo({ SARVAM_API_KEY: 'x' })).toMatchObject({ engine: 'sarvam', sttOrder: ['sarvam', 'browser'], ttsOrder: ['browser', 'sarvam'] });
+    expect(voiceInfo({ SARVAM_API_KEY: 'x' })).toMatchObject({ engine: 'sarvam', sttOrder: ['sarvam', 'browser'], ttsOrder: ['sarvam', 'browser'] });
     const both = voiceInfo(BOTH);
     expect(both).toMatchObject({ engine: 'wispr', sttOrder: ['wispr', 'sarvam', 'browser'] });
     expect(JSON.stringify(both)).not.toContain('secret');

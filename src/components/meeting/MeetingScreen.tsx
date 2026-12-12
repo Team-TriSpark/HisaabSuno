@@ -29,6 +29,7 @@ import { previewLocal } from "@/lib/offline/preview";
 import { mergeQueued } from "@/lib/offline/queue";
 import { flushNow, newClientId, queueSave, queuedFor } from "@/lib/offline/sync";
 import { OfflineIcon } from "@/components/Icons";
+import { sttHints } from "@/lib/voice/hints";
 import { Keypad } from "./Keypad";
 import { MicButton } from "./MicButton";
 
@@ -193,7 +194,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     try {
       setPhaseBoth("listening");
       setTranscript("");
-      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), onInterim: setTranscript, maxMs });
+      // hints: the roster names and money words, so the engine hears "सुनैना" and "किश्त", not look-alikes
+      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), onInterim: setTranscript, maxMs, hints: sttHints(members) });
       if (text) usedVoiceRef.current = true;
       return text;
     } catch (e) {

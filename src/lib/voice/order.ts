@@ -2,15 +2,17 @@
  * Engine order from the environment, shared by the server routes and the client. Pure.
  *
  * STT_ORDER (default `wispr,sarvam,browser`) lists who to try first for speech-to-text. `browser` always stays in the
- * list (last if the owner forgot it): Web Speech is the free fallback. TTS order is fixed by the spec: the browser's
- * own voice when one exists for the language, then Sarvam Bulbul, then text on the screen.
+ * list (last if the owner forgot it): Web Speech is the free fallback. TTS_ORDER (default `sarvam,browser`): Sarvam
+ * Bulbul first, because phone and laptop Hindi voices sound robotic and most devices have no Marathi, Bengali or
+ * Kannada voice at all (a Marathi read-back came out in a Hindi voice). The browser voice, then text on the screen, are
+ * the fallbacks; the daily cap in budget.ts bounds what Sarvam costs. Set TTS_ORDER=browser,sarvam to save credit.
  */
 
 export type SttEngine = 'wispr' | 'sarvam' | 'browser';
 export type TtsEngine = 'browser' | 'sarvam';
 
 export const DEFAULT_STT_ORDER: SttEngine[] = ['wispr', 'sarvam', 'browser'];
-export const DEFAULT_TTS_ORDER: TtsEngine[] = ['browser', 'sarvam'];
+export const DEFAULT_TTS_ORDER: TtsEngine[] = ['sarvam', 'browser'];
 
 /** "sarvam, WISPR ,browser" -> ['sarvam','wispr','browser']. Unknown names and repeats are dropped. */
 export function parseSttOrder(value: string | undefined): SttEngine[] {

@@ -101,3 +101,25 @@ describe('/api/tts respects the cap', () => {
     }
   });
 });
+
+describe('/api/tts cache', () => {
+  it('the same text and language is fetched once; the repeat is free and instant', async () => {
+    const { vi } = await import('vitest');
+    process.env.SARVAM_API_KEY = 'k';
+    let calls = 0;
+    vi.stubGlobal('fetch', async () => (calls++, Response.json({ audios: ['QUJD'] })));
+    try {
+      const { POST } = await import('@/app/api/tts/route');
+      const req = () => new Request('http://t/api/tts', { method: 'POST', body: JSON.stringify({ text: 'कैश की जाँच ' + 'अ', lang: 'hi-IN' }) });
+      const a = await (await POST(req())).json();
+      const b = await (await POST(req())).json();
+      expect(a.audio).toBe('QUJD');
+      expect(b).toMatchObject({ audio: 'QUJD', cached: true, ms: 0 });
+      expect(calls).toBe(1);
+      expect(budgetLeft().ttsChars).toBe(10000 - 'कैश की जाँच अ'.length);
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.SARVAM_API_KEY;
+    }
+  });
+});

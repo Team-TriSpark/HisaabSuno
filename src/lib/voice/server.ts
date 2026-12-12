@@ -170,7 +170,7 @@ function watchSilence(stream: MediaStream, onSilence: () => void): () => void {
         quietSince = 0;
       } else if (heardSpeech) {
         quietSince ||= now;
-        if (now - quietSince > 1300) onSilence();
+        if (now - quietSince > 1700) onSilence(); // 1.7 s: a bookkeeper pauses between a name and an amount
       }
     }, 120);
     return () => {

@@ -142,7 +142,7 @@ describe('/api/stt, /api/tts and /api/voice with no key', () => {
     process.env.SARVAM_API_KEY = 'secret-123';
     const res = await voice.GET();
     const text = await res.text();
-    expect(JSON.parse(text)).toMatchObject({ engine: 'sarvam', sarvamKeySet: true, sttOrder: ['sarvam', 'browser'], ttsOrder: ['browser', 'sarvam'] });
+    expect(JSON.parse(text)).toMatchObject({ engine: 'sarvam', sarvamKeySet: true, sttOrder: ['sarvam', 'browser'], ttsOrder: ['sarvam', 'browser'] });
     expect(text).not.toContain('secret-123');
   });
   it('with a key but a failing upstream the route answers an error, not a crash', async () => {
