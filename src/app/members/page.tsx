@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bi, Rupees } from "@/components/Bi";
+import { LangChip } from "@/components/LangChip";
 import { Shell } from "@/components/Shell";
 import { scoped } from "@/lib/scope";
 import { homeOverview } from "@/lib/service";
@@ -34,6 +35,7 @@ export default async function MembersPage() {
                     <span className="who block truncate">
                       <Bi hi={m.nameHi} en={m.nameEn} />
                     </span>
+                    <LangChip lang={m.lang} />
                   </span>
                   <span className="text-right">
                     <Rupees n={m.savings} className="st block !text-green-dark" />

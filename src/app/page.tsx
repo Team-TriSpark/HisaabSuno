@@ -5,6 +5,7 @@ import { FirstVisitIntro, IntroLink } from "@/components/home/FirstVisitIntro";
 import { HomeVoice } from "@/components/home/HomeVoice";
 import { GroupIcon, LoanIcon, PassbookIcon, RegisterIcon, ScoreIcon, VisitIcon } from "@/components/Icons";
 import { Shell } from "@/components/Shell";
+import { Tour } from "@/components/Tour";
 import { VoiceEngineChip } from "@/components/VoiceEngineChip";
 import { scoped } from "@/lib/scope";
 import { homeOverview } from "@/lib/service";
@@ -39,7 +40,7 @@ export default async function Home() {
           <section className="book-head home-card" aria-label="Group">
             <h1 className="book-title">{h.group.name}</h1>
             <Bi hi="स्वयं सहायता समूह" en="Self-help group" className="book-sub" />
-            <dl className="mtg-balances figures">
+            <dl className="mtg-balances figures" data-tour="h-totals">
               <div>
                 <dt>
                   <Bi hi="सदस्य" en="Members" />
@@ -80,7 +81,7 @@ export default async function Home() {
             </p>
           </section>
 
-          <div className="page-action">
+          <div className="page-action" data-tour="h-start">
             <StartMeetingButton resume={h.openMeeting?.id} />
             {h.openMeeting && (
               <>
@@ -100,7 +101,7 @@ export default async function Home() {
         </div>
 
         <div className="home-side">
-          <nav aria-label="Sections">
+          <nav aria-label="Sections" data-tour="h-tiles">
             <ul className="tiles">
               {tiles.map((t) => (
                 <li key={t.href}>
@@ -123,14 +124,21 @@ export default async function Home() {
               </Link>
             </p>
           )}
-          <HomeVoice members={h.members} openMeetingId={h.openMeeting?.id} />
+          <div data-tour="h-voice">
+            <HomeVoice members={h.members} openMeetingId={h.openMeeting?.id} />
+          </div>
           <div className="page-foot">
-            <VoiceEngineChip />
-            <ResetDemoButton />
+            <div data-tour="h-engine">
+              <VoiceEngineChip />
+            </div>
+            <div data-tour="h-reset">
+              <ResetDemoButton />
+            </div>
           </div>
         </div>
       </div>
       <FirstVisitIntro memberCount={h.members.length} />
+      <Tour name="home" />
     </Shell>
   );
 }
