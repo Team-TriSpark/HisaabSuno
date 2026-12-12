@@ -46,8 +46,8 @@
   --color-warn-soft: oklch(94% 0.04 65);
   --color-danger: oklch(48% 0.17 28);
 
-  --font-display: "Mukta", "Noto Sans Devanagari", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Noto Sans Devanagari", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mukta", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Kannada", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Kannada", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body);
   --font-outlier: var(--font-body);
   --radius-card: 6px;

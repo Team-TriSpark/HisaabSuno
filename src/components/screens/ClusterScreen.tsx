@@ -91,17 +91,13 @@ export function ClusterScreen() {
                   )}
                 </div>
                 <p className="cl-meta">
-                  {g.village ? `${g.village}, ` : ""}
+                  {g.village && <span className="cl-village">{g.village}</span>}
                   <Bi hi={`आखिरी मीटिंग ${dateLabel(g.lastMeeting)}`} en={`Last meeting ${dateLabel(g.lastMeeting)}`} />
                   {g.score !== null && (
-                    <>
-                      {", "}
-                      <Bi hi={`स्कोर ${g.score}`} en={`score ${g.score}`} />
-                    </>
+                    <Bi hi={`स्कोर ${g.score}`} en={`score ${g.score}`} />
                   )}
                   {g.own && (
                     <>
-                      {" "}
                       <b className="cl-own">
                         <Bi hi="(आपका समूह)" en="(your group)" />
                       </b>

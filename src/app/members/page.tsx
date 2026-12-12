@@ -34,7 +34,7 @@ export default async function MembersPage() {
                     <Rupees n={m.savings} className="st block !text-green-dark" />
                     {m.loanLeft > 0 && (
                       <span className="block text-xs text-warn">
-                        <Bi hi={<>लोन <Rupees n={m.loanLeft} /></>} en={<>Loan <Rupees n={m.loanLeft} /></>} />
+                        <Bi hi={<>लोन <Rupees n={m.loanLeft} /></>} en={<>Loan <span className="en-only"><Rupees n={m.loanLeft} /></span></>} />
                       </span>
                     )}
                   </span>

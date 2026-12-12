@@ -711,7 +711,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                     <p className="choose-q">
                       <Bi
                         hi={<><Rupees n={choice.amount} /> ज़्यादा है। बचत में डालें या किस्त <Rupees n={choice.loanLeft} /> करें?</>}
-                        en={<><Rupees n={choice.amount} /> is more than the loan left. Savings, or a smaller instalment?</>}
+                        en={<><span className="en-only"><Rupees n={choice.amount} /></span> is more than the loan left. Savings, or a smaller instalment?</>}
                       />
                     </p>
                     <div className="choose-grid">
@@ -736,7 +736,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                 ) : (
                   <>
                     <p className="choose-q">
-                      <Bi hi={<><Rupees n={choice.amount} />: किस्त है या बचत?</>} en={<><Rupees n={choice.amount} />: instalment or savings?</>} />
+                      <Bi hi={<><Rupees n={choice.amount} />: किस्त है या बचत?</>} en={<><span className="en-only"><Rupees n={choice.amount} /></span>: instalment or savings?</>} />
                     </p>
                     <div className="choose-grid">
                       {choice.options.map((o) => (

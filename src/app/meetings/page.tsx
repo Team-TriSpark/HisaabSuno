@@ -39,7 +39,7 @@ export default async function MeetingsPage() {
                 <p className="text-sm">
                   <Bi
                     hi={<><Rupees n={m.expected} /> जमा, {m.totals.present} उपस्थित, {m.totals.absent} अनुपस्थित</>}
-                    en={<><Rupees n={m.expected} /> collected, {m.totals.present} present, {m.totals.absent} absent</>}
+                    en={<><span className="en-only"><Rupees n={m.expected} /></span> collected, {m.totals.present} present, {m.totals.absent} absent</>}
                   />
                 </p>
                 <div className="row-actions">

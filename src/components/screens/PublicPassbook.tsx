@@ -120,11 +120,11 @@ export function PublicPassbook({ token }: { token: string }) {
                   </span>
                 ) : (
                   <span className="text-sm">
-                    <Bi hi={<>बचत <Rupees n={h.savings} /></>} en={<>Savings <Rupees n={h.savings} /></>} />
+                    <Bi hi={<>बचत <Rupees n={h.savings} /></>} en={<>Savings <span className="en-only"><Rupees n={h.savings} /></span></>} />
                     {h.instalment > 0 && (
                       <>
                         {", "}
-                        <Bi hi={<>किस्त <Rupees n={h.instalment} /></>} en={<>Instalment <Rupees n={h.instalment} /></>} />
+                        <Bi hi={<>किस्त <Rupees n={h.instalment} /></>} en={<>Instalment <span className="en-only"><Rupees n={h.instalment} /></span></>} />
                       </>
                     )}
                   </span>

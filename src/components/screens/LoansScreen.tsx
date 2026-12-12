@@ -108,7 +108,7 @@ function LoanRow({ loan }: { loan: Loan }) {
           <Rupees n={loan.amount} className="loan-amt block" />
           {running && (
             <span className="block text-sm text-warn">
-              <Bi hi={<>बाकी <Rupees n={loan.outstanding} /></>} en={<>Left <Rupees n={loan.outstanding} /></>} />
+              <Bi hi={<>बाकी <Rupees n={loan.outstanding} /></>} en={<>Left <span className="en-only"><Rupees n={loan.outstanding} /></span></>} />
             </span>
           )}
         </span>
@@ -210,7 +210,7 @@ export function LoansScreen({ openMeetingId }: { openMeetingId: number | null })
           <Bi hi="चल रहे लोन" en="Running loans" />
         </h2>
         <p className="book-note">
-          <Bi hi={<>कुल बाकी <Rupees n={outstanding} className="font-bold text-warn" /></>} en={<>Total outstanding <Rupees n={outstanding} className="font-bold text-warn" /></>} />
+          <Bi hi={<>कुल बाकी <Rupees n={outstanding} className="font-bold text-warn" /></>} en={<>Total outstanding <span className="en-only"><Rupees n={outstanding} className="font-bold text-warn" /></span></>} />
         </p>
         {running.length === 0 ? (
           <p className="ledger-empty">

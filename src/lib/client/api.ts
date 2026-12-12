@@ -16,6 +16,8 @@ export interface ScorePart {
   score: number;
   max: number;
   detail: string;
+  /** the same detail in Hindi (backend adds it) */
+  detailHi?: string;
 }
 export interface Score {
   total: number;

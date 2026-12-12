@@ -111,7 +111,7 @@ export function ScoreScreen() {
                 <span className="bar-track" role="meter" aria-valuemin={0} aria-valuemax={p.max} aria-valuenow={p.score} aria-label={PART_LABEL[p.key]?.en ?? p.key}>
                   <span className="bar-fill" style={{ transform: `scaleX(${p.max ? p.score / p.max : 0})`, animationDelay: `${i * 70}ms` }} />
                 </span>
-                {p.detail && <p className="bar-detail">{p.detail}</p>}
+                {p.detail && <p className="bar-detail">{p.detailHi ? <Bi hi={p.detailHi} en={p.detail} /> : p.detail}</p>}
               </li>
             );
           })}

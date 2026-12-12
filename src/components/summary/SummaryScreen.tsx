@@ -175,9 +175,17 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
             </ul>
             <div className="slip-line slip-line--total sum-expected">
               <span>
-                <Bi hi="कैश कितना होना चाहिए" en={(s.totals.disbursed ?? 0) > 0 ? "Expected cash = collections minus loans paid out" : "Expected cash = savings + instalments + interest + fines"} />
+                {s.expected < 0 ? (
+                  <Bi hi="आज पेटी से नेट पैसा निकला" en="Net cash paid out of the box today (loans paid out minus collections)" />
+                ) : (
+                  <Bi hi="कैश कितना होना चाहिए" en={(s.totals.disbursed ?? 0) > 0 ? "Expected cash = collections minus loans paid out" : "Expected cash = savings + instalments + interest + fines"} />
+                )}
               </span>
-              <Rupees n={s.expected} className="amt" />
+              {s.expected < 0 ? (
+                <span className="amt">&minus;<Rupees n={-s.expected} /></span>
+              ) : (
+                <Rupees n={s.expected} className="amt" />
+              )}
             </div>
             <button type="button" onClick={listen} className="btn btn-ghost mt-4 w-full">
               <SpeakerIcon /> <Bi hi="सुनिए" en="Listen to the summary" />
@@ -214,14 +222,13 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 <h2 className="!text-lg text-warn">
                   <Bi hi={`${s.pending.length} सदस्यों की एंट्री बाकी है`} en={`${s.pending.length} members still pending`} />
                 </h2>
-                <p className="mt-1 text-sm text-ink">
-                  {s.pending.map((m, i) => (
-                    <span key={m.id}>
-                      {i > 0 && ", "}
+                <ul className="name-chips mt-2" aria-label="Pending members">
+                  {s.pending.map((m) => (
+                    <li key={m.id} className="name-chip">
                       <Bi hi={m.nameHi} en={m.nameEn} />
-                    </span>
+                    </li>
                   ))}
-                </p>
+                </ul>
                 {open && (
                   <Link href={`/meeting/${id}`} className="btn btn-accent mt-3 w-full">
                     <Bi hi="एंट्री पूरी करें" en="Go back and finish" />
