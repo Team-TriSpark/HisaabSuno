@@ -31,7 +31,7 @@ export function toCsv(header: string[], rows: Array<Array<string | number | null
   return '﻿' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-const safeName = (s: string) => s.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'group';
+export const safeName = (s: string) => s.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'group';
 
 export const MEETING_HEADER = [
   'Meeting date', 'Member no', 'Member name', 'Member name (Hindi)', 'Attendance', 'Savings (Rs)', 'Loan instalment paid (Rs)',

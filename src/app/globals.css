@@ -1083,3 +1083,14 @@ table.register.bench-table { min-width: 0; }
 
 /* a sign before an amount stays on its line */
 span.amt { display: inline-flex; align-items: baseline; white-space: nowrap; }
+
+/* LokOS entry sheet (/meetings/[id]/lokos): one card per LokOS screen */
+.lokos-steps { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
+.lokos-step { border-top: 1px solid var(--color-rule, currentColor); padding-top: 0.75rem; break-inside: avoid; }
+.lokos-step-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.lokos-step-head h3 { margin: 0; font-size: 1.05rem; }
+.lokos-n { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--color-green-dark); color: var(--color-paper, #fff); font-size: 0.9rem; }
+.lokos-done { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; font-size: 0.9rem; cursor: pointer; }
+.lokos-done input { width: 1.25rem; height: 1.25rem; }
+.lokos-done input:focus-visible { outline: 3px solid var(--color-green-dark); outline-offset: 2px; }
+.lokos-table { margin-top: 0.5rem; }

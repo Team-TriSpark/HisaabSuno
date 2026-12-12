@@ -342,6 +342,9 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 <Link href={`/meetings/${id}/register`} className="btn btn-primary on-dark !min-h-16">
                   <Bi hi="रजिस्टर देखें और छापें" en="View and print register" />
                 </Link>
+                <Link href={`/meetings/${id}/lokos`} className="btn btn-ghost">
+                  <Bi hi="LokOS में भरने की शीट" en="LokOS entry sheet (for the e-bookkeeper)" />
+                </Link>
                 <Link href={`/meetings/${id}/minutes`} className="btn btn-ghost">
                   <Bi hi="कार्यवाही (मिनट्स) सुनें" en="Hear the minutes" />
                 </Link>
