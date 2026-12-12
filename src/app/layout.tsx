@@ -6,6 +6,7 @@ import "@fontsource/noto-sans-kannada/400.css";
 import "@fontsource/mukta/700.css";
 import "./globals.css";
 import { NetworkStatus } from "@/components/NetworkStatus";
+import { SpeakingBar } from "@/components/SpeakingBar";
 import { uiLang } from "@/lib/ui-lang-server";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={ui} data-ui={ui}>
       <body className="min-h-dvh antialiased">
         <NetworkStatus />
+        <SpeakingBar />
         {children}
       </body>
     </html>

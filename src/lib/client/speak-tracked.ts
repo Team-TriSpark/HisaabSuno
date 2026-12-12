@@ -6,6 +6,7 @@
  */
 import { pickVoice, splitSentences } from '../voice/browser';
 import { wordIndexAt } from './view';
+import { beginSpeech, endSpeech } from '../voice/speech-bus';
 
 let token = 0;
 
@@ -35,6 +36,16 @@ export async function speakTracked(text: string, langTag: string, onWord: (i: nu
   const synth = window.speechSynthesis;
   synth.cancel();
   const mine = ++token;
+  const busId = beginSpeech(cancelTracked);
+  try {
+    await speakTrackedSentences(text, langTag, onWord, mine);
+  } finally {
+    endSpeech(busId);
+  }
+}
+
+async function speakTrackedSentences(text: string, langTag: string, onWord: (i: number) => void, mine: number): Promise<void> {
+  const synth = window.speechSynthesis;
   const voice = pickVoice(await voices(), langTag);
   let offset = 0;
   for (const sentence of splitSentences(text)) {

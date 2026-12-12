@@ -3,6 +3,7 @@
  * Free, no keys. Chrome and Edge only for recognition; speechSynthesis is wider.
  */
 import { VoiceError, type ListenOptions, type SpeechInput, type SpeechOutput } from './types';
+import { beginSpeech, endSpeech } from './speech-bus';
 
 /* Minimal typings: lib.dom does not ship SpeechRecognition everywhere. */
 interface SRAlternative {
@@ -115,18 +116,37 @@ export class BrowserSpeechInput implements SpeechInput {
   }
 }
 
-/** Pick a voice for a BCP-47 tag: exact (hi-IN), then same language, then Hindi for Marathi, else none (browser default). */
+/**
+ * How natural a device voice sounds, best first. Edge's "Online (Natural)" and other neural voices are close to human;
+ * Chrome's "Google ..." voices are network voices, far better than the old local SAPI voices ("Microsoft Hemant") that
+ * made read-backs sound robotic. All of these are free: they come with the browser or the phone.
+ */
+export function voiceScore(v: Pick<SpeechSynthesisVoice, 'name' | 'localService'>): number {
+  const n = v.name.toLowerCase();
+  if (/natural|neural|wavenet|premium|enhanced/.test(n)) return 3;
+  if (n.includes('google')) return 2;
+  if (v.localService === false) return 1; // some other network voice
+  return 0;
+}
+
+const best = (list: SpeechSynthesisVoice[]) =>
+  list.reduce<SpeechSynthesisVoice | null>((b, v) => (!b || voiceScore(v) > voiceScore(b) ? v : b), null);
+
+/**
+ * Pick a voice for a BCP-47 tag: the most natural voice with the exact tag (hi-IN), then of the same language, then a
+ * Hindi voice for Marathi (same script), else none (browser default).
+ */
 export function pickVoice(voices: SpeechSynthesisVoice[], tag: string): SpeechSynthesisVoice | null {
   const norm = (s: string) => s.replace('_', '-').toLowerCase();
   const want = norm(tag);
   const lang = want.split('-')[0];
-  const exact = voices.find((v) => norm(v.lang) === want);
+  const exact = best(voices.filter((v) => norm(v.lang) === want));
   if (exact) return exact;
-  const same = voices.find((v) => norm(v.lang).split('-')[0] === lang);
+  const same = best(voices.filter((v) => norm(v.lang).split('-')[0] === lang));
   if (same) return same;
   if (lang === 'mr') {
     // Marathi is written in Devanagari: a Hindi voice reads it far better than an English one
-    return voices.find((v) => norm(v.lang).startsWith('hi')) ?? null;
+    return best(voices.filter((v) => norm(v.lang).startsWith('hi')));
   }
   return null;
 }
@@ -174,6 +194,16 @@ export class BrowserSpeechOutput implements SpeechOutput {
     const synth = window.speechSynthesis;
     synth.cancel();
     const mine = ++this.token;
+    const busId = beginSpeech(() => this.cancel());
+    try {
+      await this.speakSentences(text, langTag, mine);
+    } finally {
+      endSpeech(busId);
+    }
+  }
+
+  private async speakSentences(text: string, langTag: string, mine: number): Promise<void> {
+    const synth = window.speechSynthesis;
     const voices = await loadVoices();
     const voice = pickVoice(voices, langTag);
     for (const sentence of splitSentences(text)) {

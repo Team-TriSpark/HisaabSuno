@@ -3,6 +3,7 @@
  * never reach the browser. Each call is timed out, and every attempt the server reports is written to the health record.
  */
 import { encodeWav, WAV_RATE } from './wav';
+import { beginSpeech, endSpeech } from './speech-bus';
 import { recordVoiceCall } from './health';
 import { VoiceError, type ListenOptions, type SpeechInput, type SpeechOutput } from './types';
 
@@ -185,12 +186,25 @@ function watchSilence(stream: MediaStream, onSilence: () => void): () => void {
 export class ServerSpeechOutput implements SpeechOutput {
   readonly name = 'sarvam';
   private audio: HTMLAudioElement | null = null;
+  /** bumped by cancel(): a reply that arrives after a cancel is not played */
+  private token = 0;
 
   isSupported(): boolean {
     return typeof window !== 'undefined' && typeof Audio !== 'undefined';
   }
 
   async speak(text: string, langTag: string): Promise<void> {
+    this.cancel();
+    const mine = ++this.token;
+    const busId = beginSpeech(() => this.cancel());
+    try {
+      await this.fetchAndPlay(text, langTag, mine);
+    } finally {
+      endSpeech(busId);
+    }
+  }
+
+  private async fetchAndPlay(text: string, langTag: string, mine: number): Promise<void> {
     const t0 = Date.now();
     let res: Response;
     try {
@@ -210,16 +224,19 @@ export class ServerSpeechOutput implements SpeechOutput {
     }
     const j = (await res.json()) as { audio: string; mime?: string };
     recordVoiceCall({ kind: 'tts', engine: 'sarvam', ms: Date.now() - t0, ok: true });
+    if (mine !== this.token) return; // cancelled while the audio was downloading: stay quiet
     const audio = new Audio(`data:${j.mime ?? 'audio/mpeg'};base64,${j.audio}`);
     this.audio = audio;
     await new Promise<void>((resolve, reject) => {
       audio.onended = () => resolve();
+      audio.onpause = () => resolve(); // cancel() pauses: the speak() call ends instead of hanging
       audio.onerror = () => reject(new VoiceError('service', 'audio playback failed'));
       audio.play().catch(() => reject(new VoiceError('service', 'audio play blocked')));
     });
   }
 
   cancel(): void {
+    this.token++;
     this.audio?.pause();
     this.audio = null;
   }
