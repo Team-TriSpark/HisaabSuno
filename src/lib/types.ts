@@ -1,7 +1,7 @@
 /** Shared plain types. No runtime code here. */
 
 /** Read-back language. 'en' is used when the screen is switched to English. */
-export type Lang = 'hi' | 'mr' | 'bn' | 'en';
+export type Lang = 'hi' | 'mr' | 'bn' | 'kn' | 'en';
 
 /** The money fields of one member's entry for one meeting. Rupees, whole numbers. */
 export interface EntryFields {

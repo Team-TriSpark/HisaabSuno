@@ -55,14 +55,15 @@ describe('full meeting', () => {
   let meetingId = 0;
   let ids: number[] = [];
 
-  it('home: group, 8 members, totals, no open meeting', async () => {
+  it('home: group, 9 members, 12 past meetings, totals, no open meeting', async () => {
     const { status, body } = await read(await routes.group.GET());
     expect(status).toBe(200);
     expect(body.group).toMatchObject({ name: 'Jai Maa Durga SHG', weeklySaving: 100 });
-    expect(body.members).toHaveLength(8);
-    expect(body.totalSavings).toBe(14000);
-    expect(body.loansOutstanding).toBe(15500);
+    expect(body.members).toHaveLength(9);
+    expect(body.totalSavings).toBe(15600);
+    expect(body.loansOutstanding).toBe(18500);
     expect(body.openMeeting).toBeNull();
+    expect(body.pastMeetings).toHaveLength(12);
     ids = body.members.map((m: Json) => m.id);
   });
 
@@ -160,13 +161,13 @@ describe('full meeting', () => {
     expect(p.readback).toBeNull();
   });
 
-  it('summary with Geeta still pending warns and refuses to close', async () => {
+  it('summary with Geeta and Lakshmi still pending warns and refuses to close', async () => {
     const s = (await read(await routes.summary.GET(new Request('http://test'), ctx(meetingId)))).body;
-    expect(s.pending.map((m: Json) => m.id)).toEqual([ids[7]]);
+    expect(s.pending.map((m: Json) => m.id)).toEqual([ids[7], ids[8]]);
     expect(s.absent.map((m: Json) => m.id)).toEqual([ids[2]]);
     const c = await read(await routes.close.POST(post({}), ctx(meetingId)));
     expect(c.status).toBe(409);
-    expect(c.body.pending).toHaveLength(1);
+    expect(c.body.pending).toHaveLength(2);
   });
 
   it('8 Geeta: Bengali read-back, saved', async () => {
@@ -176,26 +177,32 @@ describe('full meeting', () => {
     await save(ids[7], p.fields);
   });
 
+  it('9 Lakshmi (Kannada speaker): saved with the keypad fields', async () => {
+    const r = await save(ids[8], { savings: 100, instalment: 500 });
+    expect(r.status).toBe(201);
+  });
+
   let expected = 0;
   it('summary totals and expected cash', async () => {
     const s = (await read(await routes.summary.GET(new Request('http://test'), ctx(meetingId)))).body;
-    expect(s.totals).toEqual({ savings: 700, instalment: 1500, interest: 0, fine: 50, loanRequest: 5000, present: 7, absent: 1 });
-    expect(s.expected).toBe(2250);
+    expect(s.totals).toEqual({ savings: 800, instalment: 2000, interest: 0, fine: 50, loanRequest: 5000, present: 8, absent: 1, disbursed: 0 });
+    expect(s.expected).toBe(2850);
+    expect(s.loanRequests).toHaveLength(1); // Shabnam's 5000 waits for the vote
     expect(s.pending).toEqual([]);
     expect(s.cash).toBeNull();
     expected = s.expected;
   });
 
   it('cash short by 50, then extra by 50 after a recount, then short again', async () => {
-    const a = await read(await routes.cash.POST(post({ text: 'do hazaar do sau' }), ctx(meetingId)));
-    expect(a.body.amount).toBe(2200);
-    expect(a.body.check).toMatchObject({ expected, counted: 2200, difference: -50, status: 'short' });
+    const a = await read(await routes.cash.POST(post({ text: 'do hazaar aath sau' }), ctx(meetingId)));
+    expect(a.body.amount).toBe(2800);
+    expect(a.body.check).toMatchObject({ expected, counted: 2800, difference: -50, status: 'short' });
     expect(a.body.textHi).toBe('₹50 कम है');
-    const b = await read(await routes.cash.POST(post({ text: '2,300' }), ctx(meetingId)));
+    const b = await read(await routes.cash.POST(post({ text: '2,900' }), ctx(meetingId)));
     expect(b.body.textHi).toBe('₹50 ज़्यादा है');
     const bad = await read(await routes.cash.POST(post({ text: 'pata nahi' }), ctx(meetingId)));
     expect(bad.status).toBe(422);
-    const c = await read(await routes.cash.POST(post({ amount: 2200 }), ctx(meetingId)));
+    const c = await read(await routes.cash.POST(post({ amount: 2800 }), ctx(meetingId)));
     expect(c.body.check.status).toBe('short');
   });
 
@@ -216,12 +223,13 @@ describe('full meeting', () => {
       'Rani Kumari': [1000, 0],
       'Shabnam Bano': [1800, 3500],
       'Geeta Mahato': [1300, 0],
+      'Lakshmi Gowda': [1700, 2500],
     });
-    expect(g.totalSavings).toBe(14000 + 700);
-    expect(g.loansOutstanding).toBe(15500 - 1500);
+    expect(g.totalSavings).toBe(15600 + 800);
+    expect(g.loansOutstanding).toBe(18500 - 2000);
     expect(g.openMeeting).toBeNull();
-    expect(g.pastMeetings).toHaveLength(1);
-    expect(g.pastMeetings[0]).toMatchObject({ id: meetingId, expected: 2250 });
+    expect(g.pastMeetings).toHaveLength(13);
+    expect(g.pastMeetings[0]).toMatchObject({ id: meetingId, expected: 2850 });
   });
 
   it('a closed meeting is locked', async () => {
@@ -235,11 +243,13 @@ describe('full meeting', () => {
     const { register } = await import('@/lib/service');
     const { getDb } = await import('@/lib/db');
     const r = register(getDb(), meetingId);
-    expect(r.rows).toHaveLength(8);
+    expect(r.rows).toHaveLength(9);
     expect(r.rows[0]).toMatchObject({ sNo: 1, status: 'present', savings: 100, totalSavings: 2400, instalment: 500, loanLeft: 3000 });
     expect(r.rows[2]).toMatchObject({ status: 'absent', savings: 0, totalSavings: 2000, loanLeft: 6000 });
-    expect(r.totals).toMatchObject({ savings: 700, instalment: 1500, fine: 50, totalSavings: 14700, loanLeft: 14000 });
-    expect(r.cashCounted).toBe(2200);
+    expect(r.totals).toMatchObject({ savings: 800, instalment: 2000, fine: 50, totalSavings: 16400, loanLeft: 16500 });
+    expect(r.cashCounted).toBe(2800);
+    expect(r.seal.ok).toBe(true);
+    expect(r.seal.hash).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('passbook shows the closed meeting', async () => {
@@ -247,7 +257,7 @@ describe('full meeting', () => {
     const { getDb } = await import('@/lib/db');
     const p = passbook(getDb(), ids[0]);
     expect(p.member.savings).toBe(2400);
-    expect(p.history).toHaveLength(1);
+    expect(p.history).toHaveLength(13);
     expect(p.history[0]).toMatchObject({ savings: 100, instalment: 500, savingsAfter: 2400, loanAfter: 3000 });
   });
 
@@ -260,8 +270,8 @@ describe('full meeting', () => {
     const r = await read(await routes.reset.POST());
     expect(r.status).toBe(200);
     const g = (await read(await routes.group.GET())).body;
-    expect(g.totalSavings).toBe(14000);
-    expect(g.pastMeetings).toEqual([]);
-    expect(g.members).toHaveLength(8);
+    expect(g.totalSavings).toBe(15600);
+    expect(g.pastMeetings).toHaveLength(12);
+    expect(g.members).toHaveLength(9);
   });
 });

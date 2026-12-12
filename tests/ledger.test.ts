@@ -107,7 +107,7 @@ describe('meeting totals and cash', () => {
     entry(7, { savings: 100, instalment: 500, loanRequest: 5000 }),
   ];
   it('sums per field and counts present and absent', () => {
-    expect(meetingTotals(entries)).toEqual({ savings: 400, instalment: 1000, interest: 35, fine: 50, loanRequest: 5000, present: 4, absent: 1 });
+    expect(meetingTotals(entries)).toEqual({ savings: 400, instalment: 1000, interest: 35, fine: 50, loanRequest: 5000, present: 4, absent: 1, disbursed: 0 });
   });
   it('expected cash = savings + instalments + interest + fines (loan requests excluded)', () => {
     expect(expectedCash(meetingTotals(entries))).toBe(400 + 1000 + 35 + 50);
@@ -118,7 +118,7 @@ describe('meeting totals and cash', () => {
     expect(cashCheck(1485, 1485)).toMatchObject({ difference: 0, status: 'match' });
   });
   it('pending members are those with no entry', () => {
-    expect(pendingMembers(R, entries).map((m) => m.id)).toEqual([4, 6, 8]);
+    expect(pendingMembers(R, entries).map((m) => m.id)).toEqual([4, 6, 8, 9]);
   });
 });
 
@@ -151,7 +151,7 @@ describe('navigation', () => {
     const done = [{ memberId: 1 }, { memberId: 2 }, { memberId: 4 }];
     expect(nextPendingIndex(R, done, 0)).toBe(2);
     expect(nextPendingIndex(R, done, 2)).toBe(4);
-    expect(nextPendingIndex(R, [{ memberId: 1 }, { memberId: 2 }], 7)).toBe(2);
+    expect(nextPendingIndex(R, [{ memberId: 1 }, { memberId: 2 }], 8)).toBe(2);
   });
   it('nextPendingIndex is null when everybody is done', () => {
     expect(nextPendingIndex(R, R.map((m) => ({ memberId: m.id })), 3)).toBeNull();

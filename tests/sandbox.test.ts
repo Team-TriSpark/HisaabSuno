@@ -39,8 +39,8 @@ describe('sandbox groups', () => {
     const gb = groupForToken(db, B);
     expect(ga).not.toBe(gb);
     expect(groupForToken(db, A)).toBe(ga);
-    expect(listMembers(db, ga)).toHaveLength(8);
-    expect(listMembers(db, gb)).toHaveLength(8);
+    expect(listMembers(db, ga)).toHaveLength(9);
+    expect(listMembers(db, gb)).toHaveLength(9);
     expect(ga).not.toBe(defaultGroupId(db));
   });
 

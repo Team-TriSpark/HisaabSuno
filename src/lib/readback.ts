@@ -19,7 +19,7 @@ export function formatIndian(n: number): string {
   return neg ? `-${out}` : out;
 }
 
-export const SPEECH_LANG: Record<Lang, string> = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', en: 'en-IN' };
+export const SPEECH_LANG: Record<Lang, string> = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', kn: 'kn-IN', en: 'en-IN' };
 
 interface Templates {
   rupee: string; // word after the number
@@ -164,7 +164,7 @@ const EN: Templates = {
   },
 };
 
-const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, en: EN };
+const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, kn: HI, en: EN }; // kn falls back to Hindi text until the voice work adds Kannada
 
 function join(parts: string[], and: string): string {
   if (parts.length <= 1) return parts.join('');
