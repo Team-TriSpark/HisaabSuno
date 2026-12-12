@@ -520,6 +520,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       voice.current.input.stop();
       return;
     }
+    if (phaseRef.current === "working") return; // her words are already on the way; a tap would drop them
     const run = ++runRef.current;
     stopSpeech();
     const text = await listenOnce(12000);
@@ -834,7 +835,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
             {/* mic */}
             <section className="mtg-mic" data-tour="m-mic">
-              <MicButton listening={phase === "listening"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
+              <MicButton listening={phase === "listening"} working={phase === "working"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
             </section>
           </div>
 

@@ -16,6 +16,7 @@ export function MicButton({
   onClick,
   size = "lg",
   idleLabel,
+  working = false,
 }: {
   listening: boolean;
   busy: boolean;
@@ -23,6 +24,8 @@ export function MicButton({
   onClick: () => void;
   size?: "lg" | "md";
   idleLabel?: { hi: string; en: string };
+  /** The recording is done and the speech service is turning it into text (server engines take 1–3 s). */
+  working?: boolean;
 }) {
   const ringRef = useRef<HTMLSpanElement>(null);
   const mode = useMicLevel(ringRef, listening);
@@ -37,7 +40,7 @@ export function MicButton({
           disabled={disabled}
           aria-pressed={listening}
           aria-label={listening ? "रोकने के लिए दबाएँ / Tap to stop" : `${idle.hi} / ${idle.en}`}
-          className={`mic mic--${size} ${listening ? "is-listening" : busy ? "is-busy" : ""}`}
+          className={`mic mic--${size} ${listening ? "is-listening" : busy || working ? "is-busy" : ""}`}
         >
           {listening ? (
             <span className="flex h-10 items-center" aria-hidden>
@@ -54,8 +57,8 @@ export function MicButton({
       <span className="mic-caption">
         <Bi
           className="text-center"
-          hi={listening ? "सुन रही हूँ… (रोकने के लिए दबाएँ)" : busy ? "बोल रही हूँ…" : idle.hi}
-          en={listening ? "Listening… tap to stop" : busy ? "Speaking…" : idle.en}
+          hi={listening ? "सुन रही हूँ… (रोकने के लिए दबाएँ)" : working ? "समझ रही हूँ…" : busy ? "बोल रही हूँ…" : idle.hi}
+          en={listening ? "Listening… tap to stop" : working ? "Working out what you said…" : busy ? "Speaking…" : idle.en}
         />
       </span>
     </div>
