@@ -1,6 +1,6 @@
-import { getDb, type DB } from './db';
-import { currentGroupId } from './sandbox';
-import { SANDBOX_COOKIE } from './sandbox-token';
+import { getDb, getRealDb, type DB } from './db';
+import { currentScope, type Scope } from './sandbox';
+import { REAL_COOKIE } from './sandbox-token';
 import { assertMeetingInGroup, ServiceError } from './service';
 
 export interface FileOut {
@@ -14,10 +14,10 @@ export function json(data: unknown, status = 200): Response {
 }
 
 /** Run a use case against the process database for this browser's group; map ServiceError to an HTTP status. */
-export async function handle(fn: (db: DB, groupId: number) => unknown | Promise<unknown>, okStatus = 200): Promise<Response> {
+export async function handle(fn: (db: DB, groupId: number, scope: Scope) => unknown | Promise<unknown>, okStatus = 200): Promise<Response> {
   try {
-    const db = getDb();
-    return json(await fn(db, await currentGroupId(db)), okStatus);
+    const scope = await currentScope();
+    return json(await fn(scope.db, scope.groupId, scope), okStatus);
   } catch (e) {
     if (e instanceof ServiceError) return json({ error: e.message, ...(e.extra ?? {}) }, e.status);
     console.error(e);
@@ -25,18 +25,19 @@ export async function handle(fn: (db: DB, groupId: number) => unknown | Promise<
   }
 }
 
-/** Like handle(), for routes that switch this browser to another group: fn returns { body, token } (no demo copy is made). */
+/**
+ * Like handle(), for routes that switch this browser to a real group (create, join): fn runs on the real store and
+ * returns { body, token }; the token goes in the hs_rg cookie. The demo copy (hs_sb) is kept for when the browser leaves.
+ */
 export async function handleWithCookie(
   req: Request,
   fn: (db: DB) => { body: unknown; token: string },
   okStatus = 200,
 ): Promise<Response> {
   try {
-    const db = getDb();
-    const { body, token } = fn(db);
+    const { body, token } = fn(getRealDb());
     const res = json(body, okStatus);
-    const https = req.headers.get('x-forwarded-proto') === 'https' || new URL(req.url).protocol === 'https:';
-    res.headers.append('Set-Cookie', `${SANDBOX_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${90 * 24 * 60 * 60}${https ? '; Secure' : ''}`);
+    res.headers.append('Set-Cookie', realCookie(req, token, 90 * 24 * 60 * 60));
     return res;
   } catch (e) {
     if (e instanceof ServiceError) return json({ error: e.message, ...(e.extra ?? {}) }, e.status);
@@ -45,11 +46,17 @@ export async function handleWithCookie(
   }
 }
 
+/** The Set-Cookie value for the real-group cookie (maxAge 0 clears it). */
+export function realCookie(req: Request, token: string, maxAge: number): string {
+  const https = req.headers.get('x-forwarded-proto') === 'https' || new URL(req.url).protocol === 'https:';
+  return `${REAL_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${https ? '; Secure' : ''}`;
+}
+
 /** A file download (CSV or JSON export) for this browser's group; errors map like handle(). */
 export async function handleFile(fn: (db: DB, groupId: number) => Promise<FileOut> | FileOut): Promise<Response> {
   try {
-    const db = getDb();
-    const out = await fn(db, await currentGroupId(db));
+    const { db, groupId } = await currentScope();
+    const out = await fn(db, groupId);
     return new Response(out.body, {
       headers: {
         'Content-Type': out.contentType,
@@ -64,7 +71,7 @@ export async function handleFile(fn: (db: DB, groupId: number) => Promise<FileOu
   }
 }
 
-/** A route that is not tied to a browser's group (public share link, health). Errors map like handle(). */
+/** A route that is not tied to a browser's group (public share link). fn gets the local store. Errors map like handle(). */
 export async function handlePublic(fn: (db: DB) => unknown | Promise<unknown>): Promise<Response> {
   try {
     return json(await fn(getDb()));

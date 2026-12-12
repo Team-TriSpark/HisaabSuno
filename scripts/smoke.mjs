@@ -18,21 +18,31 @@ const ok = (name, cond, extra = '') => {
   return cond;
 };
 
-/** One browser: keeps its own cookie. */
+/** One browser: keeps its own cookies by name (hs_sb names its demo copy, hs_rg the real group it opened). */
 function browser() {
-  let cookie = '';
+  const jar = new Map();
   return async function call(path, { method = 'GET', body, raw = false } = {}) {
+    const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
     const res = await fetch(base + path, {
       method,
       headers: { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
       redirect: 'manual',
     });
-    const set = res.headers.get('set-cookie');
-    if (set) cookie = set.split(';')[0];
+    const sets = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [res.headers.get('set-cookie')].filter(Boolean);
+    let got = '';
+    for (const set of sets) {
+      const [pair, ...attrs] = set.split(';');
+      const i = pair.indexOf('=');
+      const name = pair.slice(0, i).trim();
+      const value = pair.slice(i + 1).trim();
+      if (!value || attrs.some((a) => /^\s*max-age=0\s*$/i.test(a))) jar.delete(name);
+      else jar.set(name, value);
+      got = pair;
+    }
     const type = res.headers.get('content-type') || '';
     const data = raw ? await res.text() : type.includes('json') ? await res.json() : await res.text();
-    return { status: res.status, data, cookie, headers: res.headers };
+    return { status: res.status, data, cookie: got, headers: res.headers };
   };
 }
 

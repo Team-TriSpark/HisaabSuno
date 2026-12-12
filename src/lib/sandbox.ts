@@ -6,9 +6,10 @@
  * This is a demo isolation feature, not authentication: real groups need logins (Round 3 backlog).
  */
 import { cookies } from 'next/headers';
-import { dropGroups, seedDemo, type DB } from './db';
+import { backfillChain } from './chain';
+import { dropGroups, getDb, getRealDb, seedDemo, type DB } from './db';
 import { DEMO_PLAN } from './demo';
-import { SANDBOX_COOKIE, isSandboxToken } from './sandbox-token';
+import { REAL_COOKIE, SANDBOX_COOKIE, isSandboxToken } from './sandbox-token';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TOUCH_EVERY = 60 * 60 * 1000; // update last_seen at most hourly
@@ -18,7 +19,7 @@ const MAX_SANDBOXES = 5000; // hard cap: the oldest copies go first
 /** Past meetings every demo copy starts with: a copy with only these (and none open) was never used. */
 const SEEDED_MEETINGS = DEMO_PLAN.weeks;
 
-const state = globalThis as unknown as { __hisaabSweep?: number };
+const state = globalThis as unknown as { __hisaabSweep?: number; __hisaabSealed?: WeakMap<DB, Set<number>> };
 
 export function defaultGroupId(db: DB): number {
   const row = db.prepare("SELECT id FROM groups WHERE sandbox_token IS NULL AND kind = 'demo' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
@@ -64,13 +65,53 @@ export function sweep(db: DB, now = Date.now(), force = false): number {
   return ids.length;
 }
 
-/** The current request's group (route handlers and server components). */
-export async function currentGroupId(db: DB): Promise<number> {
-  let token: string | undefined;
+export interface Scope {
+  db: DB;
+  groupId: number;
+  /** true for a real group (code and PIN), which lives in the real store (Turso when configured) */
+  real: boolean;
+}
+
+/** The real group a token names, if it is one. */
+export function realGroupForToken(db: DB, token: string | undefined | null): number | null {
+  if (!isSandboxToken(token)) return null;
+  const row = db.prepare("SELECT id FROM groups WHERE sandbox_token = ? AND kind = 'real'").get(token) as { id: number } | undefined;
+  return row ? row.id : null;
+}
+
+/**
+ * The current request's store and group. A browser that opened a real group (hs_rg cookie) gets it from the real
+ * store; every other browser gets its own demo copy from the local store (hs_sb cookie). The real store is opened only
+ * for browsers that carry hs_rg, so a demo visitor never waits on the network.
+ */
+export async function currentScope(): Promise<Scope> {
+  let sb: string | undefined;
+  let rg: string | undefined;
   try {
-    token = (await cookies()).get(SANDBOX_COOKIE)?.value;
+    const jar = await cookies();
+    sb = jar.get(SANDBOX_COOKIE)?.value;
+    rg = jar.get(REAL_COOKIE)?.value;
   } catch {
     // outside a request (the API tests call route handlers directly): the default group
   }
-  return groupForToken(db, token);
+  if (isSandboxToken(rg)) {
+    const real = getRealDb();
+    const id = realGroupForToken(real, rg);
+    if (id !== null) {
+      sealOnce(real, id);
+      return { db: real, groupId: id, real: true };
+    }
+  }
+  const db = getDb();
+  return { db, groupId: groupForToken(db, sb), real: false };
+}
+
+/** Real groups saved before the book was sealed (Round 2) get their chain the first time they are opened. */
+function sealOnce(db: DB, groupId: number): void {
+  const map = (state.__hisaabSealed ??= new WeakMap());
+  let done = map.get(db);
+  if (!done) map.set(db, (done = new Set()));
+  if (done.has(groupId)) return;
+  backfillChain(db, groupId);
+  done.add(groupId);
 }

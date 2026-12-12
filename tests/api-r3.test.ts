@@ -9,7 +9,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 const jar = vi.hoisted(() => ({ value: undefined as string | undefined, base: undefined as string | undefined }));
 vi.mock('next/headers', () => ({
-  cookies: async () => ({ get: (name: string) => (name === 'hs_sb' && jar.value ? { value: jar.value } : undefined) }),
+  // one jar for both cookies: the code reads hs_rg first (real group), then hs_sb (demo copy)
+  cookies: async () => ({ get: (name: string) => ((name === 'hs_sb' || name === 'hs_rg') && jar.value ? { value: jar.value } : undefined) }),
 }));
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hisaab-r3-'));
@@ -64,7 +65,7 @@ async function j(res: Response): Promise<{ status: number; body: Json; res: Resp
   const type = res.headers.get('content-type') ?? '';
   return { status: res.status, body: type.includes('json') ? await res.json() : await res.text(), res };
 }
-const cookieOf = (res: Response) => /hs_sb=([a-f0-9]{32})/.exec(res.headers.get('set-cookie') ?? '')?.[1];
+const cookieOf = (res: Response) => /hs_rg=([a-f0-9]{32})/.exec(res.headers.get('set-cookie') ?? '')?.[1];
 
 describe('A3 GET /api/group/score', () => {
   it('returns the contract shape for the demo group', async () => {

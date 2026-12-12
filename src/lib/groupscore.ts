@@ -114,8 +114,13 @@ export function clusterRow(db: DB, groupId: number, own: boolean, today: string 
 }
 
 /** The visitor's own group and the shared cluster groups, most in need of a visit first. Read-only. */
-export function clusterView(db: DB, ownGroupId: number, today?: string): ClusterRow[] {
-  const ids = (db.prepare("SELECT id FROM groups WHERE kind = 'cluster' ORDER BY id").all() as Array<{ id: number }>).map((r) => r.id);
-  const rows = [clusterRow(db, ownGroupId, true, today), ...ids.filter((id) => id !== ownGroupId).map((id) => clusterRow(db, id, false, today))];
+/** `clusterDb` holds the shared cluster groups (the local store); the own group may live in another store (a real group). */
+export function clusterView(db: DB, ownGroupId: number, today?: string, clusterDb: DB = db): ClusterRow[] {
+  const ids = (clusterDb.prepare("SELECT id FROM groups WHERE kind = 'cluster' ORDER BY id").all() as Array<{ id: number }>).map((r) => r.id);
+  const sameStore = clusterDb === db;
+  const rows = [
+    clusterRow(db, ownGroupId, true, today),
+    ...ids.filter((id) => !sameStore || id !== ownGroupId).map((id) => clusterRow(clusterDb, id, false, today)),
+  ];
   return rows.sort((a, b) => b.needsVisit - a.needsVisit || a.id - b.id);
 }

@@ -150,7 +150,7 @@ All optional. Copy `.env.example` to `.env` to use them. Never commit a real key
 | `TTS_ORDER` | read-back voices to try, comma separated. Default `browser,sarvam` (free voices first) |
 | `SHARE_SECRET` | signs passbook share links (8+ characters). If empty, a random secret is made at each start and old links stop working |
 | `DATABASE_PATH` | SQLite file. Docker sets `/data/hisaabsuno.db` (a named volume) |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | live link only: keep data in hosted SQLite so it survives restarts. If Turso is unreachable the app falls back to its local file |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | live link only: real groups (created with a code and PIN) are kept in hosted SQLite so they survive restarts; demo copies stay in the local file. Turso opens on first use, never at start-up or on `/api/health`. If Turso is unreachable the app falls back to its local file |
 
 `docker compose` passes every variable above from your `.env` into the container. `/api/health` shows only true or
 false for each key, never the key.

@@ -115,7 +115,7 @@ describe('share tokens', () => {
   it('round-trip: the member id and a 30-day expiry', () => {
     const { token, expiresAt } = makeShareToken(42, NOW);
     expect(expiresAt).toBe(Math.floor((NOW + SHARE_TTL_MS) / 1000) * 1000);
-    expect(readShareToken(token, NOW + 1000)).toEqual({ memberId: 42, expiresAt });
+    expect(readShareToken(token, NOW + 1000)).toEqual({ memberId: 42, expiresAt, real: false });
   });
   it('valid until 30 days, then 410', () => {
     const { token } = makeShareToken(5, NOW);

@@ -145,6 +145,7 @@ export const api = {
   verify: () => call<Verify>('/api/group/verify'),
   createGroup: (body: { name: string; weeklySaving: number; pin: string; members: NewMember[] }) => call<{ groupId: number; code: string }>('/api/groups', post(body)),
   joinGroup: (code: string, pin: string) => call<{ groupId: number }>('/api/groups/join', post({ code, pin })),
+  leaveGroup: () => call<{ ok: true }>('/api/groups/join', { method: 'DELETE' }),
   addMember: (m: NewMember) => call<{ member: { id: number; nameHi: string; nameEn: string } }>('/api/members', post(m)),
   cluster: () => call<{ groups: ClusterGroup[] }>('/api/cluster'),
   share: (memberId: number) => call<{ url: string }>(`/api/members/${memberId}/share`),

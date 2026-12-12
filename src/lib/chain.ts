@@ -216,12 +216,14 @@ export function verifyChain(db: DB, groupId: number): VerifyResult {
 
 /**
  * Databases from before the book was sealed have entries and closed meetings but no chain. Seal them once, in
- * meeting order, so verify() starts clean. Only groups with no chain at all are touched.
+ * meeting order, so verify() starts clean. Only groups with no chain at all are touched. With `onlyGroupId`, just
+ * that group (the real store seals each real group the first time it is opened, not all at start-up).
  */
-export function backfillChain(db: DB): number {
-  const groups = db
-    .prepare('SELECT id FROM groups g WHERE NOT EXISTS (SELECT 1 FROM chain c WHERE c.group_id = g.id) AND (EXISTS (SELECT 1 FROM meetings m WHERE m.group_id = g.id) OR EXISTS (SELECT 1 FROM loans l WHERE l.group_id = g.id))')
-    .all() as Array<{ id: number }>;
+export function backfillChain(db: DB, onlyGroupId?: number): number {
+  const sql =
+    'SELECT id FROM groups g WHERE NOT EXISTS (SELECT 1 FROM chain c WHERE c.group_id = g.id) AND (EXISTS (SELECT 1 FROM meetings m WHERE m.group_id = g.id) OR EXISTS (SELECT 1 FROM loans l WHERE l.group_id = g.id))';
+  const groups = (onlyGroupId === undefined ? db.prepare(sql).all() : db.prepare(`${sql} AND g.id = ?`).all(onlyGroupId)) as Array<{ id: number }>;
+  if (groups.length === 0) return 0;
   let n = 0;
   const tx = db.transaction(() => {
     for (const g of groups) {

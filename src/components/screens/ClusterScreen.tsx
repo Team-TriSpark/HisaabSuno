@@ -77,7 +77,7 @@ export function ClusterScreen() {
         {sorted.map((g, i) => {
           const reasons = visitReasons(g);
           return (
-            <li key={g.id} className="cl-row" data-need={reasons.length > 0} data-own={g.own}>
+            <li key={`${g.own ? "own" : "c"}-${g.id}`} className="cl-row" data-need={reasons.length > 0} data-own={g.own}>
               <span className="cl-rank" aria-hidden>
                 {i + 1}
               </span>

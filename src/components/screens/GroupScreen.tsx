@@ -162,6 +162,22 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
             )}
           </span>
         </section>
+        {!demo && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await api.leaveGroup();
+              setBusy(false);
+              router.push("/");
+              router.refresh();
+            }}
+          >
+            <Bi hi="इस फ़ोन से समूह बंद करें (डेमो पर लौटें)" en="Close this group on this phone (back to the demo)" />
+          </button>
+        )}
         <VoiceAddMember onConfirm={async (m) => void (await add({ nameHi: m.nameHi, savings: m.savings, loanLeft: m.loanLeft }))} busy={busy} />
         <form
           className="mtg-type"

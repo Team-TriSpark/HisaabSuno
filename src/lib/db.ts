@@ -159,9 +159,19 @@ function migrate(db: DB): void {
   add('meetings', 'pending_at_close', 'INTEGER NOT NULL DEFAULT 0');
 }
 
-function init(db: DB): DB {
+/**
+ * Schema and column upgrades only: a handful of statements. The hosted Turso store opens with just this, because every
+ * statement there is a network round trip and the client is synchronous (it blocks the whole server while it runs).
+ */
+function initSchema(db: DB): DB {
   db.exec(SCHEMA);
   migrate(db);
+  return db;
+}
+
+/** Local store: schema, then the demo group, the shared CRP demo groups and the sealed book (fast on a local file). */
+function init(db: DB): DB {
+  initSchema(db);
   const n = db.prepare('SELECT COUNT(*) AS n FROM groups').get() as { n: number };
   if (n.n === 0) seedDemo(db);
   ensureCluster(db);
@@ -175,6 +185,14 @@ export function openDb(file: string): DB {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   return init(db);
+}
+
+/** A local file with the schema only (no demo data): how the real store starts. Tests use it to stand in for Turso. */
+export function openSchemaOnly(file: string): DB {
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
+  const db = new Database(file);
+  db.pragma('foreign_keys = ON');
+  return initSchema(db);
 }
 
 type Replica = DB & { sync(): unknown };
@@ -191,7 +209,8 @@ function openTurso(file: string, url: string, authToken: string): DB {
   } catch {
     /* a replica may refuse pragmas; every write path checks group ownership itself */
   }
-  return init(db);
+  // schema only: no demo seed, no CRP groups, no chain backfill here (thousands of round trips; see getRealDb)
+  return initSchema(db);
 }
 
 /**
@@ -310,33 +329,54 @@ export function dbPath(): string {
 }
 
 type Conn = { file: string; db: DB; kind: 'turso' | 'local' };
-const g = globalThis as unknown as { __hisaabDb?: Conn };
+const g = globalThis as unknown as { __hisaabDb?: Conn; __hisaabReal?: Conn };
 
-/** Which store this process uses, for /api/health (never the URL or the token). */
-export function storeKind(): 'turso' | 'local' {
-  return g.__hisaabDb?.kind ?? 'local';
+/**
+ * Two stores (Round 3, after the hosted deploy froze on start-up):
+ * - getDb(): the local SQLite file. Demo copies (one per browser), the default demo group and the shared CRP demo
+ *   groups live here. Seeding a demo copy is about 550 statements: milliseconds on a local file.
+ * - getRealDb(): real groups (created with a code and PIN). With TURSO_* set it is an embedded replica of a Turso
+ *   database, opened lazily with the schema only, so data people enter survives restarts. Without TURSO_* it is the
+ *   same local file. On a host with a wiped disk (Render free) the demo store resets on restart, which the demo allows.
+ */
+export function tursoConfigured(): boolean {
+  return !!(process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN);
 }
 
-/** Process-wide connection. Re-opens if DATABASE_PATH changed (tests). */
+/** Which store keeps real groups, for /api/health (never the URL or the token). Does not open Turso. */
+export function storeKind(): 'turso' | 'local' {
+  if (g.__hisaabReal) return g.__hisaabReal.kind;
+  return tursoConfigured() ? 'turso' : 'local';
+}
+
+/** The local store (demo copies, CRP demo groups). Re-opens if DATABASE_PATH changed (tests). */
 export function getDb(): DB {
   const file = dbPath();
   if (!g.__hisaabDb || g.__hisaabDb.file !== file) {
     g.__hisaabDb?.db.close();
-    g.__hisaabDb = open(file);
+    if (g.__hisaabReal && g.__hisaabReal.kind === 'local') g.__hisaabReal = undefined;
+    g.__hisaabDb = { file, db: openDb(file), kind: 'local' };
   }
   return g.__hisaabDb.db;
 }
 
-function open(file: string): Conn {
-  const url = process.env.TURSO_DATABASE_URL;
-  const token = process.env.TURSO_AUTH_TOKEN;
-  if (url && token) {
-    try {
-      return { file, db: openTurso(file + '.replica', url, token), kind: 'turso' };
-    } catch (e) {
-      // never block the meeting: fall back to the local file, and say so in the logs and on /api/health
-      console.error('Turso unavailable, using the local file (data will not survive a restart):', (e as Error).message);
-    }
+/** The store for real groups: Turso when configured (opened on first use), else the local store. */
+export function getRealDb(): DB {
+  if (!tursoConfigured()) return getDb();
+  const file = dbPath();
+  if (!g.__hisaabReal || g.__hisaabReal.file !== file) {
+    if (g.__hisaabReal?.kind === 'turso') g.__hisaabReal.db.close();
+    g.__hisaabReal = openReal(file);
   }
-  return { file, db: openDb(file), kind: 'local' };
+  return g.__hisaabReal.db;
+}
+
+function openReal(file: string): Conn {
+  try {
+    return { file, db: openTurso(file + '.replica', process.env.TURSO_DATABASE_URL!, process.env.TURSO_AUTH_TOKEN!), kind: 'turso' };
+  } catch (e) {
+    // never block the meeting: fall back to the local file, and say so in the logs and on /api/health
+    console.error('Turso unavailable, real groups use the local file (data will not survive a restart):', (e as Error).message);
+    return { file, db: getDb(), kind: 'local' };
+  }
 }

@@ -1,4 +1,4 @@
-import { handleWithCookie, readBody } from '@/lib/api';
+import { handleWithCookie, json, readBody, realCookie } from '@/lib/api';
 import { joinGroup } from '@/lib/groups';
 
 export const dynamic = 'force-dynamic';
@@ -13,4 +13,11 @@ export async function POST(req: Request) {
     const { groupId, token, name } = joinGroup(db, body.code, body.pin);
     return { body: { groupId, name }, token };
   });
+}
+
+/** Leave the real group on this browser (back to its demo copy). The group itself is untouched. */
+export async function DELETE(req: Request) {
+  const res = json({ ok: true });
+  res.headers.append('Set-Cookie', realCookie(req, '', 0));
+  return res;
 }
