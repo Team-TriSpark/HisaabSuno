@@ -166,10 +166,16 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 <Bi hi="लोन की माँग" en="Loan requests (not cash)" className="font-semibold" />
                 <Rupees n={s.totals.loanRequest} className="amt" />
               </li>
+              {(s.totals.disbursed ?? 0) > 0 && (
+                <li className="slip-line">
+                  <Bi hi="लोन दिया (कैश बाहर गया)" en="Loans paid out (cash out)" className="font-semibold" />
+                  <span className="amt">&minus;<Rupees n={s.totals.disbursed ?? 0} /></span>
+                </li>
+              )}
             </ul>
             <div className="slip-line slip-line--total sum-expected">
               <span>
-                <Bi hi="कैश कितना होना चाहिए" en="Expected cash = savings + instalments + interest + fines" />
+                <Bi hi="कैश कितना होना चाहिए" en={(s.totals.disbursed ?? 0) > 0 ? "Expected cash = collections minus loans paid out" : "Expected cash = savings + instalments + interest + fines"} />
               </span>
               <Rupees n={s.expected} className="amt" />
             </div>
