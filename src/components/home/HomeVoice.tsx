@@ -6,6 +6,9 @@ import { Bi } from "@/components/Bi";
 import { useSay } from "@/components/hooks";
 import { startOrResume } from "@/components/HomeActions";
 import { MicButton } from "@/components/meeting/MicButton";
+import { answerForMember, answerQuestion, type Answer, type AnswerData } from "@/lib/answers";
+import type { AskWhat } from "@/lib/commands";
+import { SPEECH_LANG } from "@/lib/readback";
 import { matchHomeCommand, type HomeCommand } from "@/lib/client/voice-intents";
 import type { RosterMember } from "@/lib/types";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
@@ -13,7 +16,7 @@ import { VoiceError } from "@/lib/voice/types";
 
 type Line = { hi: string; en: string; tone: "info" | "ok" | "warn" };
 
-const OPENING: Record<Exclude<HomeCommand["kind"], "unknown" | "passbook" | "start">, Line & { href: string }> = {
+const OPENING: Record<Exclude<HomeCommand["kind"], "unknown" | "passbook" | "start" | "ask">, Line & { href: string }> = {
   score: { hi: "स्कोर खोल रहे हैं", en: "Opening the score", tone: "ok", href: "/score" },
   register: { hi: "रजिस्टर खोल रहे हैं", en: "Opening the register", tone: "ok", href: "/meetings" },
   loans: { hi: "लोन खोल रहे हैं", en: "Opening loans", tone: "ok", href: "/loans" },
@@ -33,9 +36,49 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
   const [line, setLine] = useState<Line | null>(null);
   const [choices, setChoices] = useState<RosterMember[]>([]);
   const busy = useRef(false);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const asked = useRef<{ what: AskWhat; data: AnswerData } | null>(null);
+
+  /** Speak an answer in its own language (a member's question is answered in hers). */
+  async function speakAnswer(a: Answer) {
+    setAnswer(a);
+    setLine(null);
+    try {
+      await voice.current.output.speak(a.speech, SPEECH_LANG[a.lang]);
+    } catch {
+      /* on screen already */
+    }
+  }
+
+  async function ask(cmd: Extract<HomeCommand, { kind: "ask" }>) {
+    let data: AnswerData;
+    try {
+      const r = await fetch("/api/group", { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      data = (await r.json()) as AnswerData;
+    } catch {
+      setLine({ hi: "हिसाब नहीं मिल पाया, फिर कोशिश कीजिए।", en: "Could not read the book. Try again.", tone: "warn" });
+      return;
+    }
+    const ui = getUiLang();
+    const a = answerQuestion(cmd.intent, data, ui);
+    asked.current = { what: cmd.intent.type === "ask_balance" ? cmd.intent.what : "both", data };
+    if (a.candidates) setChoices(data.members.filter((m) => a.candidates!.includes(m.id)));
+    await speakAnswer(a);
+  }
+
+  async function pickCandidate(m: RosterMember) {
+    const ctx = asked.current;
+    if (!ctx) return router.push(`/members/${m.id}`);
+    setChoices([]);
+    await speakAnswer(answerForMember(m.id, ctx.what, ctx.data));
+  }
 
   async function go(cmd: HomeCommand) {
     setChoices([]);
+    setAnswer(null);
+    asked.current = null;
+    if (cmd.kind === "ask") return ask(cmd);
     if (cmd.kind === "start") {
       setLine({ hi: "मीटिंग खोल रहे हैं", en: "Opening the meeting", tone: "ok" });
       await say("मीटिंग खोल रहे हैं", "Opening the meeting");
@@ -115,7 +158,7 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
       <MicButton size="md" listening={listening} busy={false} onClick={onMic} idleLabel={{ hi: "बोलकर खोलें", en: "Ask by voice" }} />
       <div className="home-voice-text">
         <p className="home-voice-eg">
-          <Bi hi={<>बोलिए: &ldquo;सुनीता की पासबुक&rdquo;, &ldquo;स्कोर बताओ&rdquo;, &ldquo;लोन&rdquo;</>} en={<>Say: &ldquo;Sunita passbook&rdquo;, &ldquo;score&rdquo;, &ldquo;loans&rdquo;</>} />
+          <Bi hi={<>बोलिए: &ldquo;सुनीता की पासबुक&rdquo;, &ldquo;स्कोर बताओ&rdquo;, &ldquo;लोन&rdquo;, &ldquo;सुनीता की बचत कितनी है&rdquo;</>} en={<>Say: &ldquo;Sunita passbook&rdquo;, &ldquo;score&rdquo;, &ldquo;loans&rdquo;, &ldquo;how much did we collect today&rdquo;</>} />
         </p>
         <p className="home-voice-heard" aria-live="polite">
           {heard ? `“${heard}”` : " "}
@@ -123,10 +166,15 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
         <p role="status" aria-live="polite" className="mtg-status" data-tone={line?.tone ?? "info"}>
           {line ? <Bi hi={line.hi} en={line.en} /> : " "}
         </p>
+        {answer && (
+          <p className="mtg-status" data-tone="ok" aria-live="polite">
+            <Bi hi={answer.textHi} en={answer.textEn} />
+          </p>
+        )}
         {choices.length > 0 && (
           <div className="choose-grid">
             {choices.map((m) => (
-              <button key={m.id} type="button" className="btn btn-accent" onClick={() => router.push(`/members/${m.id}`)}>
+              <button key={m.id} type="button" className="btn btn-accent" onClick={() => (asked.current ? pickCandidate(m) : router.push(`/members/${m.id}`))}>
                 <Bi hi={m.nameHi} en={m.nameEn} />
               </button>
             ))}

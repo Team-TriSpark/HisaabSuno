@@ -12,9 +12,16 @@ import { findEntryNumbers, isNumberToken, type NumberSpan } from './parse/number
 import { romanizeName } from './parse/translit';
 import type { Lang, RosterMember } from './types';
 
+/** What a spoken question is about: her savings, her loan, or both. */
+export type AskWhat = 'savings' | 'loan' | 'both';
+
 export type HomeIntent =
   | { type: 'start_meeting' }
   | { type: 'open_passbook'; memberId: number | null; candidates?: number[]; heard?: string }
+  | { type: 'ask_balance'; memberId: number | null; candidates?: number[]; heard?: string; what: AskWhat }
+  | { type: 'ask_today' }
+  | { type: 'ask_group_totals'; what: AskWhat }
+  | { type: 'ask_pending' }
   | { type: 'tell_score' }
   | { type: 'show_register' }
   | { type: 'show_loans' }
@@ -61,6 +68,26 @@ const FILLER = words(
     'meri mera mere ka ki ke का की के of the a an',
 );
 
+// ---- questions ("सुनीता की बचत कितनी है", "आज कितना जमा हुआ", "किसकी एंट्री बाकी है") ----------------------------------
+/** how much / how many, as spoken or as STT spells it */
+const HOWMUCH = words(
+  'कितना कितनी कितने कितनि kitna kitni kitne kitana kitani kitnaa how much many किती কত ಎಷ್ಟು ಎಷ್ಟಿದೆ ಎಷ್ಟಿವೆ ಎಷ್ಟಾಗಿದೆ',
+);
+const TODAY = words('आज aaj today todays আজ আজকে ಇಂದು ಇವತ್ತು ಈವತ್ತು');
+const TOTAL = words('कुल kul total totals overall एकूण মোট ಒಟ್ಟು ಒಟ್ಟಾರೆ');
+const COLLECT = words(
+  'जमा jama collection collected collect आया आई आये आए aaya aayi aaye came come received मिला मिली mila milli झाले झाली आले आली জমা হয়েছে এসেছে ಜಮಾ ಬಂತು ಬಂದಿದೆ ಆಯಿತು',
+);
+const GROUP = words('समूह samuh group ग्रुप गट দল সমিতি ಗುಂಪು ಸಂಘ');
+const BALANCE = words('हिसाब hisab hisaab hisaabh balance बैलेंस बॅलन्स शेष शिल्लक হিসাব ব্যালেন্স ಲೆಕ್ಕ ಬ್ಯಾಲೆನ್ಸ್');
+const BAKI = words('बाकी baki baaki baakee bakaya बकाया outstanding बाकि বাকি বকেয়া ಬಾಕಿ ಉಳಿದ ಉಳಿದಿದೆ उरलेले remaining pending left');
+const WHO = words(
+  'किसकी किसका किसके किसने kiski kiska kiske kisne kaun kon who whom whose कोणाची कोणाचे कोणाचा कोणी कोण কার কাদের কে কারা ಯಾರ ಯಾರದು ಯಾರು ಯಾರಿಗೆ',
+);
+const ENTRY = words('एंट्री एन्ट्री entry entries entri एंट्रि नोंद नोंदणी এন্ট্রি ಎಂಟ್ರಿ ನಮೂದು ದಾಖಲು');
+
+const SKIP_FOR_NAME = [HOWMUCH, TODAY, TOTAL, COLLECT, GROUP, BALANCE, BAKI, WHO, ENTRY, SCORE, REGISTER, LOANS, MEETING, START];
+
 /** Join "pass book" / "पास बुक" the way STT often splits it. */
 function fixSplitWords(text: string): string {
   return text.replace(/pass\s+book/gi, 'passbook').replace(/पास\s+बुक/g, 'पासबुक').replace(/ಪಾಸ್\s*ಬುಕ್/g, 'ಪಾಸ್ಬುಕ್');
@@ -81,6 +108,10 @@ export function parseHomeCommand(text: string, roster: RosterMember[] = []): Hom
 
   // ---- add a member -----------------------------------------------------------------------------------------
   if (has(MEMBER) && (has(NEW_WORD) || has(ADD_WORD))) return parseAddMember(fixed);
+
+  // ---- spoken questions: answered from the ledger, never opened as a screen ------------------------------------------
+  const ask = parseAsk(tokens, roster);
+  if (ask) return ask;
 
   // ---- passbook -----------------------------------------------------------------------------------------------
   if (has(PASSBOOK)) {
@@ -103,13 +134,55 @@ export function parseHomeCommand(text: string, roster: RosterMember[] = []): Hom
   return { type: 'unknown' };
 }
 
+/** "how much?" style questions. null when the phrase is not one (so passbook, loans and the rest keep working). */
+function parseAsk(tokens: string[], roster: RosterMember[]): HomeIntent | null {
+  const has = (set: Set<string>) => tokens.some((t) => set.has(t));
+  const q = has(HOWMUCH);
+  const sav = tokens.some((t) => CATEGORY.get(t) === 'savings');
+  const loan = has(LOANS);
+  const baki = has(BAKI);
+  const what: AskWhat = sav && !loan ? 'savings' : loan && !sav ? 'loan' : sav && loan ? 'both' : baki && q ? 'loan' : 'both';
+  const hasNumber = tokens.some(isNumberToken);
+
+  // who has no entry yet: "किसकी एंट्री बाकी है", "who is left"
+  if (!q && !sav && !loan && !hasNumber && baki && (has(WHO) || has(ENTRY))) return { type: 'ask_pending' };
+
+  const found = roster.length ? findMember(tokens, roster) : { memberId: null };
+  const memberNamed = found.memberId !== null || !!found.candidates?.length;
+
+  // what came in today: "आज कितना जमा हुआ", "aaj ka total", "today's collection"
+  if (!memberNamed && !hasNumber && (has(TODAY) || has(MEETING)) && (q || has(TOTAL) || has(COLLECT)) && !has(START)) {
+    return { type: 'ask_today' };
+  }
+
+  // the group's totals: "समूह की कुल बचत कितनी है", "total savings", "कुल लोन कितना बाकी"
+  if (!memberNamed && !hasNumber && (sav || loan) && (has(GROUP) || has(TOTAL) || q) && !has(REQUEST_WORDS)) {
+    return { type: 'ask_group_totals', what: sav && loan ? 'both' : sav ? 'savings' : 'loan' };
+  }
+
+  // one member's balance: "सुनीता की बचत कितनी है", "Meena's savings", "Sunita ka hisaab batao"
+  const wantsBalance = q || sav || has(BALANCE) || (loan && baki);
+  if (memberNamed && wantsBalance && !has(START) && !has(REQUEST_WORDS) && !hasNumber) {
+    return {
+      type: 'ask_balance',
+      memberId: found.memberId,
+      ...(found.candidates ? { candidates: found.candidates } : {}),
+      ...(found.heard ? { heard: found.heard } : {}),
+      what,
+    };
+  }
+  // no name said: "hisaab batao" -> the screen asks whose
+  if (!memberNamed && !hasNumber && has(BALANCE) && !has(PASSBOOK)) return { type: 'ask_balance', memberId: null, what };
+  return null;
+}
+
 /** Which member does "सुनीता की पासबुक" mean? */
 function findMember(tokens: string[], roster: RosterMember[]): { memberId: number | null; candidates?: number[]; heard?: string } {
   const hits: number[] = [];
   let ambiguous: number[] | undefined;
   let heard: string | undefined;
   for (const t of tokens) {
-    if (PASSBOOK.has(t) || FILLER.has(t) || NAME_END.has(t) || isNumberToken(t)) continue;
+    if (t === 's' || SKIP_FOR_NAME.some((set) => set.has(t)) || PASSBOOK.has(t) || FILLER.has(t) || NAME_END.has(t) || isNumberToken(t)) continue;
     const v = judgeName(t, roster);
     if (v.status === 'matched' && !hits.includes(v.memberId)) hits.push(v.memberId);
     else if (v.status === 'ambiguous') {
