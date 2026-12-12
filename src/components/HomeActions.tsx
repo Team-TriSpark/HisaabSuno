@@ -5,38 +5,63 @@ import { useState } from "react";
 import { Bi } from "./Bi";
 import { MicIcon } from "./Icons";
 
+/** Open the meeting: resume the open one, or start today's. Returns the meeting id. Throws "offline" with no network. */
+export async function startOrResume(resume?: number): Promise<number> {
+  if (resume) return resume;
+  let r: Response;
+  try {
+    r = await fetch("/api/meetings", { method: "POST" });
+  } catch {
+    throw new Error("offline");
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error ?? "error");
+  return j.meeting.id as number;
+}
+
+/** The home screen's one big action: a large round mic with the words under it. */
 export function StartMeetingButton({ resume }: { resume?: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState<"" | "offline" | "error">("");
 
   async function start() {
     setBusy(true);
     setErr("");
     try {
-      if (resume) {
-        router.push(`/meeting/${resume}`);
-        return;
-      }
-      const r = await fetch("/api/meetings", { method: "POST" });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? "error");
-      router.push(`/meeting/${j.meeting.id}`);
+      router.push(`/meeting/${await startOrResume(resume)}`);
     } catch (e) {
-      setErr(String(e instanceof Error ? e.message : e));
+      setErr(e instanceof Error && e.message === "offline" ? "offline" : "error");
       setBusy(false);
     }
   }
 
   return (
-    <div>
-      <button type="button" onClick={start} disabled={busy} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
-        <MicIcon size={28} />
-        {resume ? <Bi hi="मीटिंग जारी रखें" en="Resume meeting" /> : <Bi hi="मीटिंग शुरू करें" en="Start meeting" />}
+    <div className="start">
+      <button type="button" onClick={start} disabled={busy} className="start-btn" aria-describedby="start-hint">
+        <span className="start-disc" aria-hidden>
+          <MicIcon size={56} />
+        </span>
+        <span className="start-label">
+          {resume ? <Bi hi="मीटिंग जारी रखें" en="Resume meeting" /> : <Bi hi="मीटिंग शुरू करें" en="Start meeting" />}
+        </span>
       </button>
+      <p id="start-hint" className="start-hint">
+        {busy ? (
+          <Bi hi="मीटिंग खुल रही है…" en="Opening the meeting…" />
+        ) : (
+          <Bi hi={<>फिर बोलिए: &ldquo;सौ बचत, पाँच सौ किस्त&rdquo;</>} en={<>Then say: &ldquo;100 savings, 500 instalment&rdquo;</>} />
+        )}
+      </p>
       {err && (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          {err}
+        <p role="alert" className="well well--warn mt-2 text-sm">
+          <span>
+            {err === "offline" ? (
+              <Bi hi="इंटरनेट नहीं है, नई मीटिंग नहीं खुल सकती। इंटरनेट आने पर फिर दबाइए।" en="No internet: a new meeting cannot be opened. Tap again once you are online." />
+            ) : (
+              <Bi hi="मीटिंग नहीं खुल पाई, फिर दबाइए।" en="Could not open the meeting. Tap again." />
+            )}
+          </span>
         </p>
       )}
     </div>

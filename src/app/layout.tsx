@@ -4,11 +4,15 @@ import "@fontsource/noto-sans-devanagari/600.css";
 import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/mukta/700.css";
 import "./globals.css";
+import { NetworkStatus } from "@/components/NetworkStatus";
 import { uiLang } from "@/lib/ui-lang-server";
 
 export const metadata: Metadata = {
   title: { default: "हिसाब सुनो · HisaabSuno", template: "%s · हिसाब सुनो" },
   description: "Voice-first meeting book for self-help groups. Speak the entry, hear it read back, confirm.",
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/icons/icon-192.png" },
+  appleWebApp: { capable: true, title: "हिसाब सुनो", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -22,7 +26,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ui = await uiLang();
   return (
     <html lang={ui} data-ui={ui}>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        <NetworkStatus />
+        {children}
+      </body>
     </html>
   );
 }

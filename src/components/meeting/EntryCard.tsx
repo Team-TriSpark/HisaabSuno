@@ -11,7 +11,7 @@ const FIELD_LABELS = [
 ] as const;
 
 /** The parsed entry: fields, projected balances, warnings, and the exact sentence that is read back. */
-export function EntryCard({ preview }: { preview: PreviewResult }) {
+export function EntryCard({ preview, readbackSlot }: { preview: PreviewResult; readbackSlot?: React.ReactNode }) {
   const f = preview.fields;
   if (!f) return null;
   const parts = FIELD_LABELS.filter((l) => f[l.key] > 0);
@@ -66,7 +66,9 @@ export function EntryCard({ preview }: { preview: PreviewResult }) {
         </ul>
       )}
 
-      {preview.readback && (
+      {preview.readback && readbackSlot ? (
+        <div className="mt-4">{readbackSlot}</div>
+      ) : preview.readback && (
         <p className="slip-readback mt-4">
           <SpeakerIcon />
           <span lang={preview.readback.lang}>{preview.readback.text}</span>
