@@ -178,13 +178,29 @@ export function homeOverview(db: DB, groupId?: number) {
     const totals = meetingTotals(listEntries(db, m.id), disbursedIn(db, m.id));
     return { ...m, totals, expected: expectedCash(totals) };
   });
+  const openMeeting = list.find((m) => m.status === 'open') ?? null;
   return {
     group,
     members,
     totalSavings: members.reduce((s, m) => s + m.savings, 0),
     loansOutstanding: members.reduce((s, m) => s + m.loanLeft, 0),
-    openMeeting: list.find((m) => m.status === 'open') ?? null,
+    openMeeting,
     pastMeetings: list.filter((m) => m.status === 'closed'),
+    afterToday: openMeeting ? afterOpenMeeting(members, listEntries(db, openMeeting.id)) : null,
+  };
+}
+
+/**
+ * Balances as they will stand when the open meeting closes. Members' stored balances post only at close (like ruling
+ * off the paper register), so without this the home page and passbook list look frozen while she speaks entries.
+ * Uses closeBalances, the same function close uses, so the preview always equals what close will write.
+ */
+function afterOpenMeeting(members: RosterMember[], entries: StoredEntry[]) {
+  const after = closeBalances(members, entries);
+  return {
+    totalSavings: after.reduce((s, b) => s + b.savings, 0),
+    loansOutstanding: after.reduce((s, b) => s + b.loanLeft, 0),
+    members: Object.fromEntries(after.map((b) => [b.memberId, { savings: b.savings, loanLeft: b.loanLeft }])) as Record<number, { savings: number; loanLeft: number }>,
   };
 }
 

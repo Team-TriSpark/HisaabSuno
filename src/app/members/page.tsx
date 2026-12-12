@@ -21,7 +21,12 @@ export default async function MembersPage() {
           </p>
         ) : (
           <ol>
-            {h.members.map((m) => (
+            {h.members.map((stored) => {
+              // while a meeting is open, show the balance after today's entry (posted for good at close)
+              const after = h.afterToday?.members[stored.id];
+              const m = after ? { ...stored, ...after } : stored;
+              const added = m.savings - stored.savings;
+              return (
               <li key={m.id}>
                 <Link href={`/members/${m.id}`} className="roll-row roll-row--big">
                   <span className="no">{m.rollNo}</span>
@@ -32,6 +37,11 @@ export default async function MembersPage() {
                   </span>
                   <span className="text-right">
                     <Rupees n={m.savings} className="st block !text-green-dark" />
+                    {added > 0 && (
+                      <span className="block text-xs text-green-dark">
+                        <Bi hi={<>आज +<Rupees n={added} /></>} en={<>Today +<span className="en-only"><Rupees n={added} /></span></>} />
+                      </span>
+                    )}
                     {m.loanLeft > 0 && (
                       <span className="block text-xs text-warn">
                         <Bi hi={<>लोन <Rupees n={m.loanLeft} /></>} en={<>Loan <span className="en-only"><Rupees n={m.loanLeft} /></span></>} />
@@ -40,7 +50,8 @@ export default async function MembersPage() {
                   </span>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ol>
         )}
       </section>

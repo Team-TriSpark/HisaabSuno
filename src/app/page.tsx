@@ -51,7 +51,7 @@ export default async function Home() {
                   <Bi hi="कुल बचत" en="Total savings" />
                 </dt>
                 <dd className="text-green-deep">
-                  <Rupees n={h.totalSavings} />
+                  <Rupees n={h.afterToday?.totalSavings ?? h.totalSavings} />
                 </dd>
               </div>
               <div>
@@ -59,10 +59,18 @@ export default async function Home() {
                   <Bi hi="बाकी लोन" en="Loans out" />
                 </dt>
                 <dd className="text-warn">
-                  <Rupees n={h.loansOutstanding} />
+                  <Rupees n={h.afterToday?.loansOutstanding ?? h.loansOutstanding} />
                 </dd>
               </div>
             </dl>
+            {h.afterToday && (h.afterToday.totalSavings !== h.totalSavings || h.afterToday.loansOutstanding !== h.loansOutstanding) && (
+              <p className="book-note">
+                <Bi
+                  hi={<>आज की खुली मीटिंग की एंट्री जोड़कर। मीटिंग बंद होने पर पक्की होंगी।</>}
+                  en={<>Includes today&apos;s open meeting. The entries become final when the meeting is closed.</>}
+                />
+              </p>
+            )}
             <p className="book-note demo-note">
               <Bi
                 hi={`डेमो समूह: ${h.members.length} नमूना सदस्य। यह कॉपी सिर्फ़ आपकी है, कभी भी रीसेट करें।`}
