@@ -108,7 +108,7 @@ export function FirstVisitIntro({ memberCount }: { memberCount: number }) {
                 void say(steps[n].hi, steps[n].en);
               }}
             >
-              <Bi hi="आगे" en="Next" /> <span aria-hidden>→</span>
+              <Bi hi="आगे सुनिए" en="Next step" />
             </button>
           )}
         </div>
