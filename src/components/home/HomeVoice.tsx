@@ -12,6 +12,7 @@ import { SPEECH_LANG } from "@/lib/readback";
 import { matchHomeCommand, type HomeCommand } from "@/lib/client/voice-intents";
 import type { RosterMember } from "@/lib/types";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
+import { sttHints } from "@/lib/voice/hints";
 import { VoiceError } from "@/lib/voice/types";
 
 type Line = { hi: string; en: string; tone: "info" | "ok" | "warn" };
@@ -128,7 +129,7 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
     setListening(true);
     let text = "";
     try {
-      text = await voice.current.input.listen({ lang: listenLang(getUiLang()), maxMs: 7000, onInterim: setHeard });
+      text = await voice.current.input.listen({ lang: listenLang(getUiLang()), maxMs: 7000, onInterim: setHeard, hints: sttHints(members) });
     } catch (e) {
       const code = e instanceof VoiceError ? e.code : "unknown";
       setListening(false);

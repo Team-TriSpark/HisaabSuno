@@ -1,28 +1,40 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Bi } from "@/components/Bi";
+
+const EVENT = "hs-lokos-ticks";
+
+function read(key: string): number[] {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "[]") as number[];
+  } catch {
+    return []; // storage blocked: ticks are just not remembered
+  }
+}
+
+function subscribe(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(EVENT, cb);
+  };
+}
 
 /** "Entered in LokOS" tick for one screen, remembered on this device so the e-bookkeeper can stop and resume. */
 export function StepDone({ meetingId, step }: { meetingId: number; step: number }) {
   const key = `hs_lokos_${meetingId}`;
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    try {
-      setDone((JSON.parse(localStorage.getItem(key) ?? "[]") as number[]).includes(step));
-    } catch {
-      /* storage blocked: the tick just is not remembered */
-    }
-  }, [key, step]);
+  const done = useSyncExternalStore(subscribe, () => read(key).includes(step), () => false);
   function toggle(v: boolean) {
-    setDone(v);
+    const all = new Set(read(key));
+    if (v) all.add(step);
+    else all.delete(step);
     try {
-      const all = new Set(JSON.parse(localStorage.getItem(key) ?? "[]") as number[]);
-      if (v) all.add(step);
-      else all.delete(step);
       localStorage.setItem(key, JSON.stringify([...all]));
     } catch {
       /* ignore */
     }
+    window.dispatchEvent(new Event(EVENT));
   }
   return (
     <label className="lokos-done no-print">
