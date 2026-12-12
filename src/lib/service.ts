@@ -2,6 +2,7 @@
  * Use cases on top of the database. Route handlers and pages call these; they call the pure modules
  * (parser, ledger, read-back) for every number. Money never passes through anything else.
  */
+import { buildMinutes, minutesSpeech, type MinutesInput, type MinutesLang } from './minutes';
 import type { DB } from './db';
 import { resetDemo as dbResetDemo, resetGroup } from './db';
 import { ServiceError } from './errors';
@@ -544,4 +545,35 @@ export function passbook(db: DB, memberId: number) {
 export function resetDemoData(db: DB, groupId?: number) {
   if (groupId === undefined) dbResetDemo(db);
   else resetGroup(db, groupId);
+}
+
+// ---- minutes ------------------------------------------------------------------------------------------------
+
+/** The meeting's minutes (कार्यवाही), built by the deterministic template in minutes.ts. No model writes them. */
+export function meetingMinutes(db: DB, meetingId: number, lang: MinutesLang) {
+  const s = summary(db, meetingId);
+  const name = (m: { nameHi: string; nameEn: string }) => (lang === 'en' ? m.nameEn : m.nameHi);
+  const input: MinutesInput = {
+    groupName: s.group.name,
+    date: s.meeting.date,
+    members: s.members.map((m) => {
+      const e = s.entries.find((x) => x.memberId === m.id);
+      return {
+        name: name(m),
+        present: !!e && !e.absent,
+        savings: e?.savings ?? 0,
+        instalment: e?.instalment ?? 0,
+        interest: e?.interest ?? 0,
+        fine: e?.fine ?? 0,
+      };
+    }),
+    totals: { savings: s.totals.savings, instalment: s.totals.instalment, interest: s.totals.interest, fine: s.totals.fine, disbursed: s.totals.disbursed },
+    loans: s.loanRequests.map((l) => ({
+      memberName: lang === 'en' ? l.memberNameEn : l.memberName,
+      amount: l.amount,
+      decision: l.status === 'rejected' ? 'rejected' : l.status === 'requested' ? 'pending' : 'approved',
+    })),
+    cash: { expected: s.expected, counted: s.meeting.cashCounted },
+  };
+  return { ...buildMinutes(input, lang), speech: minutesSpeech(input, lang) };
 }
