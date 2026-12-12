@@ -1,0 +1,138 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { Bi } from "@/components/Bi";
+import { useSay } from "@/components/hooks";
+import { startOrResume } from "@/components/HomeActions";
+import { MicButton } from "@/components/meeting/MicButton";
+import { matchHomeCommand, type HomeCommand } from "@/lib/client/voice-intents";
+import type { RosterMember } from "@/lib/types";
+import { getUiLang, listenLang } from "@/lib/ui-lang";
+import { VoiceError } from "@/lib/voice/types";
+
+type Line = { hi: string; en: string; tone: "info" | "ok" | "warn" };
+
+const OPENING: Record<Exclude<HomeCommand["kind"], "unknown" | "passbook" | "start">, Line & { href: string }> = {
+  score: { hi: "स्कोर खोल रहे हैं", en: "Opening the score", tone: "ok", href: "/score" },
+  register: { hi: "रजिस्टर खोल रहे हैं", en: "Opening the register", tone: "ok", href: "/meetings" },
+  loans: { hi: "लोन खोल रहे हैं", en: "Opening loans", tone: "ok", href: "/loans" },
+  group: { hi: "समूह खोल रहे हैं", en: "Opening the group", tone: "ok", href: "/group" },
+  cluster: { hi: "सीआरपी व्यू खोल रहे हैं", en: "Opening the CRP view", tone: "ok", href: "/cluster" },
+};
+
+/**
+ * "बोलकर खोलें": one mic for the whole app. "मीटिंग शुरू करो", "सुनीता की पासबुक", "स्कोर बताओ",
+ * "रजिस्टर दिखाओ", "लोन". Each command is said back before the screen changes, so she knows she was heard.
+ */
+export function HomeVoice({ members, openMeetingId }: { members: RosterMember[]; openMeetingId?: number }) {
+  const router = useRouter();
+  const { say, voice } = useSay();
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [line, setLine] = useState<Line | null>(null);
+  const [choices, setChoices] = useState<RosterMember[]>([]);
+  const busy = useRef(false);
+
+  async function go(cmd: HomeCommand) {
+    setChoices([]);
+    if (cmd.kind === "start") {
+      setLine({ hi: "मीटिंग खोल रहे हैं", en: "Opening the meeting", tone: "ok" });
+      await say("मीटिंग खोल रहे हैं", "Opening the meeting");
+      try {
+        router.push(`/meeting/${await startOrResume(openMeetingId)}`);
+      } catch {
+        setLine({ hi: "मीटिंग नहीं खुल पाई। ऊपर का बड़ा बटन दबाइए।", en: "Could not open the meeting. Tap the big button above.", tone: "warn" });
+      }
+      return;
+    }
+    if (cmd.kind === "passbook") {
+      const m = cmd.memberId ? members.find((x) => x.id === cmd.memberId) : undefined;
+      if (m) {
+        setLine({ hi: `${m.nameHi} की पासबुक`, en: `${m.nameEn}: passbook`, tone: "ok" });
+        await say(`${m.nameHi} की पासबुक`, `${m.nameEn}'s passbook`);
+        router.push(`/members/${m.id}`);
+        return;
+      }
+      const cands = (cmd.candidates ?? []).map((id) => members.find((x) => x.id === id)).filter(Boolean) as RosterMember[];
+      setChoices(cands.length ? cands : []);
+      setLine({ hi: "किसकी पासबुक? नाम दबाइए या बोलिए", en: "Whose passbook? Tap or say a name", tone: "warn" });
+      await say("किसकी पासबुक?", "Whose passbook?");
+      if (!cands.length) router.push("/members");
+      return;
+    }
+    if (cmd.kind === "unknown") {
+      setLine({ hi: "समझ नहीं आया। ऐसे बोलिए: “स्कोर बताओ” या “सुनीता की पासबुक”", en: "Did not catch that. Try “score” or “Sunita passbook”", tone: "warn" });
+      await say("समझ नहीं आया। ऐसे बोलिए: स्कोर बताओ", "Sorry, I did not catch that. Try: score");
+      return;
+    }
+    const o = OPENING[cmd.kind];
+    setLine(o);
+    await say(o.hi, o.en);
+    router.push(o.href);
+  }
+
+  async function onMic() {
+    if (listening) {
+      voice.current.input.stop();
+      return;
+    }
+    if (busy.current) return;
+    busy.current = true;
+    voice.current.output.cancel();
+    setLine(null);
+    setHeard("");
+    setListening(true);
+    let text = "";
+    try {
+      text = await voice.current.input.listen({ lang: listenLang(getUiLang()), maxMs: 7000, onInterim: setHeard });
+    } catch (e) {
+      const code = e instanceof VoiceError ? e.code : "unknown";
+      setListening(false);
+      busy.current = false;
+      setLine(
+        code === "not-allowed"
+          ? { hi: "माइक की अनुमति नहीं मिली। नीचे के बटन दबाइए।", en: "Microphone permission denied. Use the buttons instead.", tone: "warn" }
+          : code === "unsupported"
+            ? { hi: "इस ब्राउज़र में आवाज़ नहीं चलती (Chrome में खोलिए)। बटन दबाइए।", en: "Voice does not work in this browser (use Chrome). Use the buttons.", tone: "warn" }
+            : { hi: "आवाज़ सेवा तक नहीं पहुँच पाए (इंटरनेट?)। बटन दबाइए।", en: "Could not reach the voice service (internet?). Use the buttons.", tone: "warn" },
+      );
+      return;
+    }
+    setListening(false);
+    setHeard(text);
+    if (!text.trim()) {
+      setLine({ hi: "कुछ सुनाई नहीं दिया, फिर से दबाकर बोलिए", en: "Heard nothing. Tap and speak again", tone: "warn" });
+      busy.current = false;
+      return;
+    }
+    await go(matchHomeCommand(text, members));
+    busy.current = false;
+  }
+
+  return (
+    <section className="home-voice" aria-label="Voice commands">
+      <MicButton size="md" listening={listening} busy={false} onClick={onMic} idleLabel={{ hi: "बोलकर खोलें", en: "Ask by voice" }} />
+      <div className="home-voice-text">
+        <p className="home-voice-eg">
+          <Bi hi={<>बोलिए: &ldquo;सुनीता की पासबुक&rdquo;, &ldquo;स्कोर बताओ&rdquo;, &ldquo;लोन&rdquo;</>} en={<>Say: &ldquo;Sunita passbook&rdquo;, &ldquo;score&rdquo;, &ldquo;loans&rdquo;</>} />
+        </p>
+        <p className="home-voice-heard" aria-live="polite">
+          {heard ? `“${heard}”` : " "}
+        </p>
+        <p role="status" aria-live="polite" className="mtg-status" data-tone={line?.tone ?? "info"}>
+          {line ? <Bi hi={line.hi} en={line.en} /> : " "}
+        </p>
+        {choices.length > 0 && (
+          <div className="choose-grid">
+            {choices.map((m) => (
+              <button key={m.id} type="button" className="btn btn-accent" onClick={() => router.push(`/members/${m.id}`)}>
+                <Bi hi={m.nameHi} en={m.nameEn} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
