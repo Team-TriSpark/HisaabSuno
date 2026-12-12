@@ -31,6 +31,8 @@ import { flushNow, newClientId, queueSave, queuedFor } from "@/lib/offline/sync"
 import { OfflineIcon } from "@/components/Icons";
 import { Keypad } from "./Keypad";
 import { MicButton } from "./MicButton";
+import { LangChip } from "@/components/LangChip";
+import { Tour } from "@/components/Tour";
 
 type StoredEntry = EntryFields & { memberId: number };
 type Phase = "idle" | "listening" | "parsed" | "readback" | "awaiting" | "choose" | "saving";
@@ -581,7 +583,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             </span>
           </div>
         </div>
-        <Link href={`/meeting/${meetingId}/summary`} className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
+        <Link href={`/meeting/${meetingId}/summary`} data-tour="m-summary" className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
           <Bi hi="कुल हिसाब" en="Summary" />
         </Link>
         <LangSwitch />
@@ -616,7 +618,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       <div className="mtg-body">
         <div className="mtg-work">
           {/* current member: her line in the book */}
-          <section className="mtg-member" aria-label="Current member">
+          <section className="mtg-member" aria-label="Current member" data-tour="m-member">
             <span className="mtg-roll" aria-label={`क्र. ${current.rollNo}`}>
               {current.rollNo}
             </span>
@@ -752,7 +754,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             )}
 
             {/* one live region, never remounted: CSS moves it under the mic when no draft shows */}
-            <div className="mtg-heard">{voiceLines}</div>
+            <div className="mtg-heard" data-tour="m-readback">{voiceLines}</div>
 
             {canConfirm && (
               <div className="confirm">
@@ -772,13 +774,13 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             )}
 
             {/* mic */}
-            <section className="mtg-mic">
+            <section className="mtg-mic" data-tour="m-mic">
               <MicButton listening={phase === "listening"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
             </section>
           </div>
 
           {/* typed phrase */}
-          <form onSubmit={onTypedSubmit} className="mtg-type">
+          <form onSubmit={onTypedSubmit} className="mtg-type" data-tour="m-type">
             <label htmlFor="typed">
               <Bi hi="बोलने की जगह टाइप करें" en="Or type the phrase (same as speaking), e.g. Sunita 100 savings 500 instalment" />
             </label>
@@ -802,7 +804,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         </div>
 
         {/* all members: the register page */}
-        <section className="roll" aria-label="Members">
+        <section className="roll" aria-label="Members" data-tour="m-roll">
           <h2>
             <Bi hi="सभी सदस्य" en="All members" />
           </h2>
@@ -820,6 +822,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                       <span className="who block truncate hi">{m.nameHi}</span>
                       <span className="who block truncate en-only" lang="en">{m.nameEn}</span>
                       <span className="en hi-only" lang="en">{m.nameEn}</span>
+                      <LangChip lang={m.lang} />
                     </span>
                     <span className="st" data-state={state}>
                       {state === "done" ? <Bi hi="दर्ज ✓" en="Done ✓" /> : state === "absent" ? <Bi hi="अनुपस्थित" en="Absent" /> : <Bi hi="बाकी" en="Pending" />}
@@ -843,6 +846,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           onSubmit={onKeypad}
         />
       )}
+      <Tour name="meeting" auto />
     </div>
   );
 }

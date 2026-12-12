@@ -32,6 +32,23 @@ export function SpeakerIcon({ size = 22, className }: P) {
   );
 }
 
+export function SpeakerOffIcon({ size = 22, className }: P) {
+  return (
+    <svg aria-hidden="true" {...base(size, className)}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </svg>
+  );
+}
+
+export function StopIcon({ size = 22, className }: P) {
+  return (
+    <svg aria-hidden="true" {...base(size, className)}>
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function WarnIcon({ size = 18, className }: P) {
   return (
     <svg aria-hidden="true" {...base(size, className)} strokeWidth={2.2}>

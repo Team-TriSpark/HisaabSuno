@@ -836,6 +836,98 @@ dialog.intro[open] { animation: rise var(--dur-long) var(--ease-out); }
 .intro-icon { display: inline-flex; align-items: center; justify-content: center; width: 5rem; height: 5rem; border-radius: var(--radius-pill); background: var(--color-green-soft); color: var(--color-green-dark); }
 .intro-text { font-size: var(--text-lg); line-height: 1.5; }
 .intro-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.intro-prefs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+.intro-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 48px;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.intro-sound:hover { background: var(--color-paper-2); }
+.intro-sound .bi { text-align: left; }
+.intro-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); }
+.intro-foot > :only-child { margin-inline-start: auto; }
+/* the intro's language switch: full names, touch-sized */
+.lang-switch--full button { min-height: 48px; min-width: 5.5rem; font-size: var(--text-md); }
+
+/* ---- coach-mark tour: the page dims, one element is ringed, a small card explains it ---- */
+.tour { position: fixed; inset: 0; z-index: var(--z-modal); }
+.tour-block { position: absolute; inset: 0; }
+.tour-dim { position: absolute; inset: 0; background: var(--color-scrim); pointer-events: none; }
+.tour-spot {
+  position: fixed;
+  border: 3px solid var(--color-turmeric);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 200vmax var(--color-scrim);
+  pointer-events: none;
+}
+.tour-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(22rem, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  opacity: 0;
+}
+.tour-card[data-ready="true"] { opacity: 1; }
+.tour-card:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.tour-count { font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; color: var(--color-muted); }
+.tour-skip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding-inline: var(--space-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tour-skip:hover { color: var(--color-green-dark); }
+.tour-step { display: grid; gap: var(--space-2xs); animation: fade-in var(--dur-short) var(--ease-out); }
+.tour-title { font-size: var(--text-lg); color: var(--color-green-dark); }
+.tour-text { font-size: var(--text-md); line-height: 1.5; }
+.tour-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.tour-actions .btn { min-height: 48px; padding-inline: var(--space-xs); gap: var(--space-2xs); }
+@media (prefers-reduced-motion: reduce) {
+  .tour-step { animation: none; }
+  .intro-sound { transition: none; }
+}
+@media print { .tour { display: none; } }
+
+/* a member's read-back language, in its own script (only when it is not Hindi) */
+.lang-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-3xs);
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-ink-2);
+}
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
