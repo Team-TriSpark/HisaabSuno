@@ -395,7 +395,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const payload = { memberId, fields: p.fields, history: historyRef.current };
     /** No network (or the server is down): keep the confirmed entry on the phone, send it later. */
     const saveOnPhone = async () => {
-      await queueSave({ meetingId, ...payload }, clientId);
+      await queueSave({ meetingId, ...payload, label: members.find((m) => m.id === memberId)?.nameHi }, clientId);
       const saved = mergeQueued(entriesRef.current, [{ ...payload, meetingId, clientId, createdAt: Date.now(), status: "waiting", attempts: 0 }], meetingId) as StoredEntry[];
       afterSave(p, saved, true);
     };

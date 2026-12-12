@@ -77,7 +77,7 @@ export function newClientId(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export async function queueSave(input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history'>, clientId: string): Promise<void> {
+export async function queueSave(input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label'>, clientId: string): Promise<void> {
   await enqueue(getStore(), newSave(input, clientId, Date.now()));
   await notify();
 }

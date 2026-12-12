@@ -907,3 +907,38 @@ dialog.intro[open] { animation: rise var(--dur-long) var(--ease-out); }
   .saved-coin { animation: none; opacity: 0; }
   .rb-bar[data-on="true"] > span { animation: none; transform: scaleX(1); opacity: 0.4; }
 }
+
+/* ---- network: offline, waiting to sync, refused (one strip at the top, only when it matters) ---- */
+.net { position: sticky; top: 0; z-index: var(--z-sticky-nav); }
+.net-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  animation: drop-in var(--dur-short) var(--ease-out);
+}
+.net-strip svg { flex-shrink: 0; }
+.net-strip--offline { background: var(--color-ink); color: var(--color-accent-ink); }
+.net-strip--offline .en { color: color-mix(in oklab, var(--color-accent-ink) 82%, transparent); }
+.net-strip--wait { background: var(--color-turmeric-soft); color: var(--color-ink); }
+.net-strip--fail { background: var(--color-warn-soft); color: var(--color-warn); }
+.net-strip--fail .en { color: var(--color-warn); }
+.net-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--space-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drop-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .net-strip, .spin { animation: none; } }

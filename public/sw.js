@@ -1,0 +1,78 @@
+/* HisaabSuno service worker: keeps the app shell on the phone so a meeting survives a dropped network.
+ *  - static build assets (/_next/static, fonts, icons): cache first (their names change with every build)
+ *  - pages: network first, falling back to the last copy seen, then to the cached home page
+ *  - API GET: network first, cached copy only when offline
+ *  - API POST (and every other non-GET): never cached, never touched; the page's offline queue handles saves
+ */
+const VERSION = 'hs-r3-1';
+const STATIC = `${VERSION}-static`;
+const PAGES = `${VERSION}-pages`;
+const API = `${VERSION}-api`;
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(PAGES)
+      .then((c) => c.addAll(SHELL))
+      .catch(() => {})
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+const isStatic = (url) =>
+  url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || /\.(woff2?|ttf|svg|png|ico|css)$/.test(url.pathname);
+
+async function cacheFirst(req) {
+  const cache = await caches.open(STATIC);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) cache.put(req, res.clone());
+  return res;
+}
+
+async function networkFirst(req, cacheName, fallbackUrl) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    if (fallbackUrl) {
+      const shell = await cache.match(fallbackUrl);
+      if (shell) return shell;
+    }
+    throw e;
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return; // POSTs go straight to the network, never cached
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/sw.js' || url.pathname.startsWith('/api/health') || url.pathname.startsWith('/api/bench')) return;
+  if (url.pathname.startsWith('/api/')) {
+    event.respondWith(networkFirst(req, API));
+    return;
+  }
+  if (isStatic(url)) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+  // pages and React Server Component payloads
+  const isNav = req.mode === 'navigate';
+  event.respondWith(networkFirst(req, PAGES, isNav ? '/' : undefined));
+});

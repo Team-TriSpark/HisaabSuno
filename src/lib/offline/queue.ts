@@ -18,6 +18,8 @@ export interface QueuedSave {
   createdAt: number;
   status: 'waiting' | 'failed';
   attempts: number;
+  /** the member's name, for the chip ("सुनीता: not saved") */
+  label?: string;
   /** set when the server refused it (4xx): the bookkeeper must re-enter that member */
   error?: string;
 }
@@ -45,7 +47,7 @@ export interface FlushReport {
 }
 
 export function newSave(
-  input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history'>,
+  input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label'>,
   clientId: string,
   now: number,
 ): QueuedSave {
