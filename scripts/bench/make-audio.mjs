@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// Make test audio for the bench: speak every phrase in phrases.json with Sarvam Bulbul and save 16 kHz WAV files to
+// bench/audio/<id>.wav (git-ignored). Needs SARVAM_API_KEY.
+//
+//   node scripts/bench/make-audio.mjs [--lang hi,mr] [--limit 10] [--force] [--out bench/audio]
+//
+// Caveat: this is synthetic speech. Engines usually read it better than a real voice in a noisy room, so treat the
+// numbers as a ceiling and add real recordings (see README.md) before quoting them.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { LANG_TAG } from './score.mjs';
+import { ROOT, loadApp, loadEnv, parseArgs } from './load.mjs';
+
+loadEnv();
+const args = parseArgs(process.argv.slice(2));
+const key = (process.env.SARVAM_API_KEY ?? '').trim();
+if (!key) {
+  console.error('SARVAM_API_KEY is not set (environment or .env). Nothing to generate.');
+  process.exit(2);
+}
+
+const outDir = path.resolve(ROOT, typeof args.out === 'string' ? args.out : 'bench/audio');
+mkdirSync(outDir, { recursive: true });
+const langs = typeof args.lang === 'string' ? args.lang.split(',') : null;
+let phrases = JSON.parse(readFileSync(path.join(ROOT, 'scripts/bench/phrases.json'), 'utf8')).phrases;
+if (langs) phrases = phrases.filter((p) => langs.includes(p.lang));
+if (args.limit) phrases = phrases.slice(0, Number(args.limit));
+
+const app = await loadApp();
+let made = 0;
+let skipped = 0;
+let failed = 0;
+try {
+  for (const p of phrases) {
+    const file = path.join(outDir, `${p.id}.wav`);
+    if (existsSync(file) && !args.force) {
+      skipped++;
+      continue;
+    }
+    const tag = LANG_TAG[p.lang];
+    let done = false;
+    // same plan the app uses (v4 Flash, then v3), but asking for 16 kHz WAV so Wispr and Sarvam both accept it
+    for (const choice of app.sarvam.ttsPlan(tag, process.env)) {
+      const { url, init } = app.sarvam.buildTtsRequest(p.text, tag, key, choice);
+      const body = { ...JSON.parse(init.body), output_audio_codec: 'wav', speech_sample_rate: 16000 };
+      const res = await fetch(url, { ...init, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }).catch(() => null);
+      if (!res) break;
+      if (!res.ok) {
+        if ([400, 404, 422].includes(res.status)) continue;
+        console.error(`${p.id}: TTS ${res.status}`);
+        break;
+      }
+      const j = await res.json();
+      const b64 = j.audios?.[0];
+      if (!b64) break;
+      const wav = app.wav.normalizeWav16k(new Uint8Array(Buffer.from(b64, 'base64')));
+      if (!wav) {
+        console.error(`${p.id}: TTS returned audio that is not a readable WAV`);
+        break;
+      }
+      writeFileSync(file, wav);
+      made++;
+      done = true;
+      console.log(`${p.id}: ${choice.model} ok`);
+      break;
+    }
+    if (!done) failed++;
+  }
+} finally {
+  await app.close();
+}
+console.log(`audio: ${made} made, ${skipped} already there, ${failed} failed -> ${path.relative(ROOT, outDir)}`);
+process.exit(failed ? 1 : 0);

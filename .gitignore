@@ -43,3 +43,7 @@ next-env.d.ts
 # local data
 /data
 !.env.example
+
+# voice bench audio (made by scripts/bench/make-audio.mjs, or recorded)
+/bench/audio
+/bench/audio-*
