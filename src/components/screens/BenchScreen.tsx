@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type BenchEngineResult } from "@/lib/client/api";
 import { DEMO_MEMBERS } from "@/lib/demo";
 import { parseUtterance } from "@/lib/parse/entry";
@@ -68,11 +68,25 @@ export function BenchScreen() {
   const sr = useRef<BrowserSpeechInput | null>(null);
   const browserText = useRef<Promise<string> | null>(null);
   const t0 = useRef(0);
+  const capTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const discard = useRef(false);
+
+  // leaving the page: stop the recorder and release the microphone, and drop the clip
+  useEffect(
+    () => () => {
+      discard.current = true;
+      if (capTimer.current) clearTimeout(capTimer.current);
+      sr.current?.abort();
+      if (mr.current && mr.current.state !== "inactive") mr.current.stop();
+    },
+    [],
+  );
   const p = PHRASES[i];
 
   async function start() {
     setNote("");
     setLive("");
+    discard.current = false;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -85,6 +99,7 @@ export function BenchScreen() {
     m.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     m.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
+      if (discard.current) return;
       const blob = new Blob(chunks, { type: m.mimeType || "audio/webm" });
       setBusy(true);
       const bText = (await browserText.current?.catch(() => "")) ?? "";
@@ -107,12 +122,14 @@ export function BenchScreen() {
     const s = new BrowserSpeechInput();
     sr.current = s;
     browserText.current = s.isSupported() ? s.listen({ lang: p.lang, onInterim: setLive, maxMs: 15000 }) : Promise.resolve("");
+    capTimer.current = setTimeout(stop, 15000); // a recording left running is cut at 15 s
     setRec(true);
   }
 
   function stop() {
+    if (capTimer.current) clearTimeout(capTimer.current);
     sr.current?.stop();
-    mr.current?.stop();
+    if (mr.current && mr.current.state !== "inactive") mr.current.stop();
     setRec(false);
   }
 

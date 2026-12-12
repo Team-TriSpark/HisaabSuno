@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { useSay } from "@/components/hooks";
 import { CheckIcon, CrossIcon, LoanIcon } from "@/components/Icons";
@@ -9,6 +9,7 @@ import { api, type Loan, type ScheduleRow } from "@/lib/client/api";
 import { matchVote } from "@/lib/client/voice-intents";
 import { formatIndian } from "@/lib/readback";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
+import { onSpeechStopped } from "@/lib/voice/speech-bus";
 
 type Line = { hi: string; en: string; tone: "info" | "ok" | "warn" };
 
@@ -32,6 +33,19 @@ export function LoanVote({
   const [line, setLine] = useState<Line | null>(null);
   const [heard, setHeard] = useState("");
   const running = useRef(false);
+  // bumped when she stops the speech, taps a button, or leaves: the voice flow then gives up instead of opening the mic
+  const token = useRef(0);
+  useEffect(() => {
+    const stop = () => {
+      token.current++;
+      voice.current.input.abort();
+    };
+    const off = onSpeechStopped(stop);
+    return () => {
+      off();
+      stop();
+    };
+  }, [voice]);
   const loan = requests[0];
   if (!loan) return null;
 
@@ -45,6 +59,9 @@ export function LoanVote({
   };
 
   async function decide(decision: "approve" | "reject") {
+    if (busy) return;
+    token.current++; // a tap while the voice flow runs wins: that flow must not decide too
+    voice.current.input.abort();
     setBusy(true);
     const r = await api.decideLoan(loan.id, decision, meetingId);
     setBusy(false);
@@ -75,9 +92,12 @@ export function LoanVote({
     }
     if (running.current) return;
     running.current = true;
+    const tok = ++token.current;
+    const loanId = loan.id;
     try {
       setLine({ hi: q.hi, en: q.en, tone: "info" });
       await say(qSpeech.hi, qSpeech.en);
+      if (tok !== token.current) return;
       setHeard("");
       setListening(true);
       let text = "";
@@ -89,6 +109,7 @@ export function LoanVote({
       } finally {
         setListening(false);
       }
+      if (tok !== token.current) return;
       setHeard(text);
       const v = matchVote(text);
       if (!v) {
@@ -96,6 +117,7 @@ export function LoanVote({
         await say("साफ़ नहीं सुना। मंज़ूर या नामंज़ूर बोलिए।", "Not clear. Say approve or reject.");
         return;
       }
+      if (loanId !== requests[0]?.id) return; // the list moved on while she was speaking
       await decide(v);
     } finally {
       running.current = false;

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bi } from "./Bi";
 import { MicIcon } from "./Icons";
+import { clearQueue } from "@/lib/offline/sync";
 
 /** Open the meeting: resume the open one, or start today's. Returns the meeting id. Throws "offline" with no network. */
 export async function startOrResume(resume?: number): Promise<number> {
@@ -72,13 +73,23 @@ export function ResetDemoButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function reset() {
     setBusy(true);
-    await fetch("/api/reset", { method: "POST" });
-    setBusy(false);
-    setConfirming(false);
-    router.refresh();
+    setFailed(false);
+    try {
+      const r = await fetch("/api/reset", { method: "POST" });
+      if (!r.ok) throw new Error(`reset ${r.status}`);
+      // saves still waiting on this phone belong to the old demo: they must not sync into the new one
+      await clearQueue().catch(() => {});
+      setConfirming(false);
+      router.refresh();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!confirming) {
@@ -93,6 +104,11 @@ export function ResetDemoButton() {
       <p className="mb-3 text-sm">
         <Bi hi="सारा डेटा मिटाकर डेमो वापस लाएँ?" en="Erase everything and restore the demo group?" />
       </p>
+      {failed && (
+        <p role="alert" className="mb-3 text-sm font-semibold text-warn">
+          <Bi hi="रीसेट नहीं हो पाया, फिर दबाइए।" en="Could not reset. Tap again." />
+        </p>
+      )}
       <div className="flex gap-2">
         <button type="button" onClick={reset} disabled={busy} className="btn btn-primary on-dark flex-1">
           <Bi hi="हाँ, रीसेट" en="Yes, reset" />

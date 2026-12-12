@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { isSpeaking, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { Bi } from "@/components/Bi";
 import { useSay } from "@/components/hooks";
 import { startOrResume } from "@/components/HomeActions";
@@ -121,7 +122,11 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
       voice.current.input.stop();
       return;
     }
-    if (busy.current) return;
+    if (busy.current) {
+      // still speaking an answer: the tap stops it (a second tap then listens)
+      if (isSpeaking()) stopAllSpeech();
+      return;
+    }
     busy.current = true;
     voice.current.output.cancel();
     setLine(null);

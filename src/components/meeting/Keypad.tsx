@@ -18,11 +18,15 @@ export function Keypad({
   memberName,
   onSubmit,
   onCancel,
+  busy = false,
+  error = false,
 }: {
   initial?: Partial<EntryFields>;
   memberName: string;
   onSubmit: (f: Partial<EntryFields>) => void;
   onCancel: () => void;
+  busy?: boolean;
+  error?: boolean;
 }) {
   const [vals, setVals] = useState<Record<string, string>>(() =>
     Object.fromEntries(FIELDS.map((f) => [f.key, initial && initial[f.key] ? String(initial[f.key]) : ""])),
@@ -31,6 +35,7 @@ export function Keypad({
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (absent) return onSubmit({ absent: true });
     const out: Partial<EntryFields> = {};
     for (const f of FIELDS) out[f.key] = Math.max(0, parseInt(vals[f.key].replace(/\D/g, "") || "0", 10));
@@ -95,8 +100,13 @@ export function Keypad({
             </label>
           ))}
         </div>
-        <button type="submit" className="btn btn-primary on-dark mt-4 w-full !min-h-16 text-lg">
-          <Bi hi="आगे, पढ़कर सुनाओ" en="Continue: read it back" />
+        {error && (
+          <p role="alert" className="mt-3 text-sm font-semibold text-warn">
+            <Bi hi="कुछ गड़बड़ हुई, दोबारा दबाइए" en="Something went wrong, try again" />
+          </p>
+        )}
+        <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary on-dark mt-4 w-full !min-h-16 text-lg">
+          {busy ? <Bi hi="समझ रहे हैं…" en="Working…" /> : <Bi hi="आगे, पढ़कर सुनाओ" en="Continue: read it back" />}
         </button>
       </form>
     </dialog>

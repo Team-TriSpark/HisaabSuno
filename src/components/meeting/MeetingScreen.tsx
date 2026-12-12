@@ -11,6 +11,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { onSpeechStopped } from "@/lib/voice/speech-bus";
 import { Bi, Rupees } from "@/components/Bi";
 import { nextPendingIndex, stepIndex } from "@/lib/ledger";
 import { formatIndian, SPEECH_LANG } from "@/lib/readback";
@@ -36,7 +37,7 @@ import { LangChip } from "@/components/LangChip";
 import { Tour } from "@/components/Tour";
 
 type StoredEntry = EntryFields & { memberId: number };
-type Phase = "idle" | "listening" | "parsed" | "readback" | "awaiting" | "choose" | "saving";
+type Phase = "idle" | "working" | "listening" | "parsed" | "readback" | "awaiting" | "choose" | "saving";
 type VoiceProblem = null | "unsupported" | "denied" | "nomic" | "network";
 type Choice =
   | { kind: "name"; candidates: number[] }
@@ -65,7 +66,7 @@ interface Props {
 
 export function MeetingScreen({ meetingId, group, members, initialEntries }: Props) {
   const router = useRouter();
-  const { voice, label, fellBack } = useVoice();
+  const { voice, label, fellBack, fallbackNote } = useVoice();
 
   const [entries, setEntries] = useState<StoredEntry[]>(initialEntries);
   const [idx, setIdx] = useState(() => {
@@ -83,6 +84,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     tone: "info",
   });
   const [keypad, setKeypad] = useState(false);
+  const [keypadBusy, setKeypadBusy] = useState(false);
+  const [keypadError, setKeypadError] = useState(false);
   const [voiceProblem, setVoiceProblem] = useState<VoiceProblem>(null);
   const [allDone, setAllDone] = useState(initialEntries.length >= members.length);
   // after a save: a short window to go back to that member (UI only; a new entry replaces hers)
@@ -142,6 +145,43 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     cancelTracked();
   };
 
+  // The Stop bar (or Esc, language switch, leaving the page) stopped the speech: a flow that was waiting on the
+  // read-back must not go on to open the microphone.
+  useEffect(
+    () =>
+      onSpeechStopped(() => {
+        runRef.current++;
+        voice.current.input.abort();
+        if (phaseRef.current === "listening" || phaseRef.current === "working" || phaseRef.current === "readback") {
+          setPhaseBoth(previewRef.current ? "awaiting" : "idle");
+        }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  // A language switch: rebuild the draft read-back text in the new language (no speech).
+  useEffect(() => {
+    let last = getUiLang();
+    const mo = new MutationObserver(() => {
+      const now = getUiLang();
+      if (now === last) return;
+      last = now;
+      const p = previewRef.current;
+      if (!p?.fields || p.memberId === null || !p.readback) return;
+      const draftId = p.memberId;
+      void callParse({ memberId: draftId, fields: p.fields })
+        .then((res) => {
+          const cur = previewRef.current;
+          if (cur && cur.memberId === draftId && res.readback) setPreviewBoth({ ...cur, readback: res.readback });
+        })
+        .catch(() => {});
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-ui"] });
+    return () => mo.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** Speak the read-back; highlight words where the engine reports them. */
   async function sayReadback(rb: { speech: string; lang: keyof typeof SPEECH_LANG }) {
     setRbWord(null);
@@ -197,8 +237,14 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setPhaseBoth("listening");
       setTranscript("");
       // hints: the roster names and money words, so the engine hears "सुनैना" and "किश्त", not look-alikes
-      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), onInterim: setTranscript, maxMs, hints: sttHints(members) });
-      if (text) usedVoiceRef.current = true;
+      const text = await voice.current.input.listen({
+        lang: listenLang(getUiLang()),
+        onInterim: setTranscript,
+        maxMs,
+        hints: sttHints(members),
+        onRecorded: () => setPhaseBoth("working"),
+      });
+      setVoiceProblem(null);
       return text;
     } catch (e) {
       const code = e instanceof VoiceError ? e.code : "unknown";
@@ -320,6 +366,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   async function handleUtterance(raw: string, source: "voice" | "typed") {
     const text = raw.trim();
     const run = runRef.current;
+    usedVoiceRef.current = source === "voice";
     if (!text) return registerFailure();
     setTranscript(text);
     const cur = members[idxRef.current];
@@ -399,7 +446,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const payload = { memberId, fields: p.fields, history: historyRef.current };
     /** No network (or the server is down): keep the confirmed entry on the phone, send it later. */
     const saveOnPhone = async () => {
-      await queueSave({ meetingId, ...payload, label: members.find((m) => m.id === memberId)?.nameHi }, clientId);
+      await queueSave({ meetingId, ...payload, label: members.find((m) => m.id === memberId)?.nameHi, labelEn: members.find((m) => m.id === memberId)?.nameEn }, clientId);
       const saved = mergeQueued(entriesRef.current, [{ ...payload, meetingId, clientId, createdAt: Date.now(), status: "waiting", attempts: 0 }], meetingId) as StoredEntry[];
       afterSave(p, saved, true);
     };
@@ -517,15 +564,24 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   }
 
   async function onKeypad(fields: Partial<EntryFields>) {
+    if (keypadBusy) return;
     const run = ++runRef.current;
+    usedVoiceRef.current = false;
     stopSpeech();
+    setKeypadBusy(true);
+    setKeypadError(false);
+    let res: PreviewResult;
     try {
-      const res = await callParse({ memberId: members[idxRef.current].id, fields });
-      setKeypad(false);
-      await presentDraft(res, { transcript: "[keypad]", fields, kind: "keypad" }, run);
+      res = await callParse({ memberId: members[idxRef.current].id, fields });
     } catch {
+      setKeypadError(true);
       announce("कुछ गड़बड़ हुई", "Something went wrong", "warn");
+      setKeypadBusy(false);
+      return;
     }
+    setKeypadBusy(false);
+    setKeypad(false);
+    await presentDraft(res, { transcript: "[keypad]", fields, kind: "keypad" }, run);
   }
 
   function selectMember(i: number) {
@@ -540,6 +596,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     announce(members[i].nameHi, members[i].nameEn, "info");
   }
 
+  const engineName = label === "sarvam" ? "Sarvam" : label === "wispr" ? "Wispr Flow" : "Browser (free)";
   const done = entries.length;
   const byId = new Map(entries.map((e) => [e.memberId, e]));
   const awaiting = phase === "awaiting" || phase === "readback" || phase === "parsed";
@@ -613,7 +670,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       )}
       {fellBack && (
         <div role="status" className="mtg-notice mtg-notice--quiet">
-          <Bi hi="Sarvam उपलब्ध नहीं, ब्राउज़र की आवाज़ इस्तेमाल हो रही है" en="Sarvam unavailable, using browser voice" />
+          <Bi hi={fallbackNote ? `${fallbackNote}` : "आवाज़ सेवा उपलब्ध नहीं, दूसरी आवाज़ इस्तेमाल हो रही है"} en={fallbackNote ?? "Voice service unavailable, using another voice"} />
         </div>
       )}
 
@@ -835,7 +892,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             })}
           </ol>
           <p className="mtg-engine">
-            <Bi hi={<>आवाज़ इंजन: {label === "sarvam" ? "Sarvam" : "Browser (free)"}</>} en={<>Voice engine: {label === "sarvam" ? "Sarvam" : "Browser (free)"}</>} />
+            <Bi hi={<>आवाज़ इंजन: {engineName}</>} en={<>Voice engine: {engineName}</>} />
           </p>
         </section>
       </div>
@@ -846,6 +903,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           memberName={uiEn ? current.nameEn : current.nameHi}
           onCancel={() => setKeypad(false)}
           onSubmit={onKeypad}
+          busy={keypadBusy}
+          error={keypadError}
         />
       )}
       <Tour name="meeting" auto />

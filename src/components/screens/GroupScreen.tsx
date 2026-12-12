@@ -31,7 +31,7 @@ const failLine = (r: { missing: boolean; offline: boolean; error: string }): Lin
       : { hi: `नहीं हो पाया: ${r.error}`, en: `Did not work: ${r.error}`, tone: "warn" };
 
 /** "नया सदस्य पूजा शर्मा, बचत दो हज़ार" -> read back -> confirm. Returns the confirmed member to the caller. */
-function VoiceAddMember({ onConfirm, busy }: { onConfirm: (m: NewMemberIntent) => void | Promise<void>; busy?: boolean }) {
+function VoiceAddMember({ onConfirm, busy }: { onConfirm: (m: NewMemberIntent) => void | boolean | Promise<void | boolean>; busy?: boolean }) {
   const { say, voice } = useSay();
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
@@ -106,7 +106,8 @@ function VoiceAddMember({ onConfirm, busy }: { onConfirm: (m: NewMemberIntent) =
               className="btn btn-primary on-dark"
               disabled={busy}
               onClick={async () => {
-                await onConfirm(draft);
+                const ok = await onConfirm(draft);
+                if (ok === false) return; // keep the draft (and the failure line) so she can try again
                 setDraft(null);
                 setHeard("");
                 setLine(null);
@@ -178,7 +179,7 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
             <Bi hi="इस फ़ोन से समूह बंद करें (डेमो पर लौटें)" en="Close this group on this phone (back to the demo)" />
           </button>
         )}
-        <VoiceAddMember onConfirm={async (m) => void (await add({ nameHi: m.nameHi, savings: m.savings, loanLeft: m.loanLeft }))} busy={busy} />
+        <VoiceAddMember onConfirm={(m) => add({ nameHi: m.nameHi, savings: m.savings, loanLeft: m.loanLeft })} busy={busy} />
         <form
           className="mtg-type"
           onSubmit={async (e) => {

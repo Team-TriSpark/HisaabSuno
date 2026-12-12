@@ -20,6 +20,8 @@ export interface QueuedSave {
   attempts: number;
   /** the member's name, for the chip ("सुनीता: not saved") */
   label?: string;
+  /** the same name in English, for the English screen */
+  labelEn?: string;
   /** set when the server refused it (4xx): the bookkeeper must re-enter that member */
   error?: string;
 }
@@ -47,7 +49,7 @@ export interface FlushReport {
 }
 
 export function newSave(
-  input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label'>,
+  input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label' | 'labelEn'>,
   clientId: string,
   now: number,
 ): QueuedSave {

@@ -41,6 +41,8 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
   const [confirmClose, setConfirmClose] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  // she typed in the amount box after the mic started: the heard text must not overwrite it
+  const editedDuringMic = useRef(false);
   const open = s.meeting.status === "open";
   const id = s.meeting.id;
 
@@ -67,6 +69,8 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
       await refresh();
       const en = getUiLang() === "en";
       await voice.current.output.speak(en ? cashSpeechEn(j.check) : j.speech, en ? "en-IN" : "hi-IN").catch(() => {});
+    } catch {
+      setNote({ hi: "इंटरनेट नहीं है या सेव नहीं हुआ, दोबारा कोशिश कीजिए", en: "No internet, or it was not saved. Try again." });
     } finally {
       busyRef.current = false;
     }
@@ -79,8 +83,16 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
     }
     voice.current.output.cancel();
     setListening(true);
+    editedDuringMic.current = false;
     try {
-      const text = await voice.current.input.listen({ lang: listenLang(getUiLang()), maxMs: 10000, onInterim: setTyped });
+      const text = await voice.current.input.listen({
+        lang: listenLang(getUiLang()),
+        maxMs: 10000,
+        onInterim: (t) => {
+          if (!editedDuringMic.current) setTyped(t);
+        },
+      });
+      if (editedDuringMic.current) return; // she typed meanwhile: her typing wins
       if (text) await submitCash({ text });
       else setNote({ hi: "आवाज़ साफ़ नहीं आई, दोबारा बोलिए", en: "Could not hear clearly, please say it again" });
     } catch {
@@ -276,7 +288,10 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 >
                   <input
                     value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
+                    onChange={(e) => {
+                      editedDuringMic.current = true;
+                      setTyped(e.target.value);
+                    }}
                     inputMode="text"
                     placeholder="2250"
                     aria-label="Cash in hand"

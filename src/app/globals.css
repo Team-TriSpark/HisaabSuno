@@ -376,7 +376,7 @@ input:focus-visible {
 }
 .mtg-undo {
   margin-top: var(--space-xs);
-  min-height: 44px;
+  min-height: 48px;
   padding-inline: var(--space-xs);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -655,8 +655,8 @@ table.register tfoot td { font-weight: 700; border-top: 3px double var(--color-i
   background: var(--color-paper);
 }
 .lang-switch button {
-  min-height: 40px;
-  min-width: 44px;
+  min-height: 48px;
+  min-width: 48px;
   padding-inline: var(--space-sm);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
@@ -1020,8 +1020,8 @@ dialog.intro[open] { animation: rise var(--dur-long) var(--ease-out); }
 .net-strip--fail .en { color: var(--color-warn); }
 .net-btn {
   flex-shrink: 0;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 48px;
+  min-width: 48px;
   padding-inline: var(--space-sm);
   border: 1px solid currentColor;
   border-radius: var(--radius-input);

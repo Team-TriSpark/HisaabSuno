@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bi } from "@/components/Bi";
 import { useSay, useUiEn } from "@/components/hooks";
 import { PrintIcon, RegisterIcon, SpeakerIcon } from "@/components/Icons";
 import { failKind, StateNote, type NoteKind } from "@/components/StateNote";
 import { api, type Minutes } from "@/lib/client/api";
+import { onSpeechStopped } from "@/lib/voice/speech-bus";
 
 /**
  * Meeting minutes (कार्यवाही), generated from the meeting's data by the server (no AI): read on screen, printed
@@ -20,6 +21,19 @@ export function MinutesScreen({ meetingId, groupName, date }: { meetingId: numbe
   const [line, setLine] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const { say, stop } = useSay();
+  // one read-aloud loop at a time: bumped by a new Listen, by Stop (speech bus), and on leaving the page
+  const loopRef = useRef(0);
+  useEffect(() => {
+    const off = onSpeechStopped(() => {
+      loopRef.current++;
+      setLine(null);
+    });
+    return () => {
+      off();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      loopRef.current++;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -52,12 +66,14 @@ export function MinutesScreen({ meetingId, groupName, date }: { meetingId: numbe
   const lines = current.lines.length ? current.lines : current.text.split(/\n+/).filter(Boolean);
 
   async function listen() {
+    const mine = ++loopRef.current; // a second tap replaces the first loop
     stop();
     for (let i = 0; i < lines.length; i++) {
+      if (mine !== loopRef.current) return;
       setLine(i);
       await say(lines[i], lines[i]);
     }
-    setLine(null);
+    if (mine === loopRef.current) setLine(null);
   }
 
   return (

@@ -77,7 +77,7 @@ export function newClientId(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export async function queueSave(input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label'>, clientId: string): Promise<void> {
+export async function queueSave(input: Pick<QueuedSave, 'meetingId' | 'memberId' | 'fields' | 'history' | 'label' | 'labelEn'>, clientId: string): Promise<void> {
   await enqueue(getStore(), newSave(input, clientId, Date.now()));
   await notify();
 }
@@ -114,4 +114,11 @@ export function flushNow(): Promise<FlushReport> {
     window.dispatchEvent(new CustomEvent('hs:synced'));
   });
   return flushing;
+}
+
+/** Demo reset: drop every save still waiting on this phone, so it cannot sync into the reseeded demo. */
+export async function clearQueue(): Promise<void> {
+  const store = getStore();
+  for (const q of await store.all()) await store.remove(q.clientId);
+  await notify();
 }

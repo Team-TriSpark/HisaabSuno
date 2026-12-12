@@ -86,7 +86,7 @@ export function NetworkStatus() {
           <span className="min-w-0 flex-1">
             <Bi
               hi={`${q.label ?? "एक सदस्य"} की एंट्री सेव नहीं हुई। मीटिंग में दोबारा बोलिए।`}
-              en={`${q.label ?? "One member"}: entry not saved (${q.error ?? "refused"}). Enter it again in the meeting.`}
+              en={`${q.labelEn ?? q.label ?? "One member"}: entry not saved (${q.error ?? "refused"}). Enter it again in the meeting.`}
             />
           </span>
           <button type="button" className="net-btn" aria-label="ठीक है / Dismiss" onClick={() => void dismiss(q.clientId)}>
