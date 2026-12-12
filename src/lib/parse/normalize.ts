@@ -7,19 +7,58 @@
  */
 
 const DEVANAGARI_DIGITS = '०१२३४५६७८९';
+const BENGALI_DIGITS = '০১২৩৪৫৬৭৮৯';
+const KANNADA_DIGITS = '೦೧೨೩೪೫೬೭೮೯';
 
-/** Replace Devanagari digits with ASCII digits. */
+/** Replace Devanagari, Bengali and Kannada digits with ASCII digits. */
 export function asciiDigits(s: string): string {
   let out = '';
   for (const ch of s) {
-    const i = DEVANAGARI_DIGITS.indexOf(ch);
+    let i = DEVANAGARI_DIGITS.indexOf(ch);
+    if (i < 0) i = BENGALI_DIGITS.indexOf(ch);
+    if (i < 0) i = KANNADA_DIGITS.indexOf(ch);
     out += i >= 0 ? String(i) : ch;
   }
   return out;
 }
 
 export function hasDevanagari(s: string): boolean {
-  return /[ऀ-ॿ]/.test(s);
+  return /[\u0900-\u097F]/.test(s);
+}
+export function hasBengali(s: string): boolean {
+  return /[\u0980-\u09FF]/.test(s);
+}
+export function hasKannada(s: string): boolean {
+  return /[\u0C80-\u0CFF]/.test(s);
+}
+
+/** Bengali canonical form: drop nukta (য় == য, ড় == ড) and chandrabindu (পাঁচ == পাচ), which STT spells both ways. */
+export function normBengali(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u09BC\u0981]/g, '')
+    .normalize('NFC');
+}
+
+/** Kannada canonical form: NFC, plus the common anusvara spelling of a final nasal is left alone. */
+export function normKannada(s: string): string {
+  return s.normalize('NFC');
+}
+
+/**
+ * The Indic scripts share one code-point layout (ISCII): Devanagari U+0900.., Bengali U+0980.., Kannada U+0C80..
+ * Shifting a Bengali or Kannada token into the Devanagari block lets the name matcher compare it with the
+ * Devanagari roster names without a transliteration table.
+ */
+export function toDevanagari(s: string): string {
+  let out = '';
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!;
+    if (c >= 0x0980 && c <= 0x09ff) out += String.fromCodePoint(c - 0x80);
+    else if (c >= 0x0c80 && c <= 0x0cff) out += String.fromCodePoint(c - 0x380);
+    else out += ch;
+  }
+  return out;
 }
 
 /**
@@ -57,8 +96,10 @@ export function canonRoman(s: string): string {
 
 /** Canonical form of a single token (Devanagari or roman). */
 export function canon(token: string): string {
-  const t = asciiDigits(token).trim();
+  const t = asciiDigits(token).replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').trim();
   if (hasDevanagari(t)) return normDevanagari(t);
+  if (hasBengali(t)) return normBengali(t);
+  if (hasKannada(t)) return normKannada(t);
   if (/^\d+(\.\d+)?$/.test(t)) return t;
   return canonRoman(t);
 }
@@ -75,7 +116,7 @@ export function tokenize(raw: string): string[] {
   // "5k" / "5 k" -> "5 hazaar"
   s = s.replace(/(\d)\s*k\b/gi, '$1 hazaar ');
   // currency marks and sentence punctuation
-  s = s.replace(/[₹]/g, ' rupaye ').replace(/[,;:!?"“”'‘’()\[\]{}।|/\\]+/g, ' ');
+  s = s.replace(/[₹]/g, ' rupaye ').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[,;:!?"“”'‘’()\[\]{}।|/\\]+/g, ' ');
   // a dot that is not a decimal point
   s = s.replace(/\.(?!\d)/g, ' ').replace(/(?<!\d)\./g, ' ');
   // split digit <-> letter boundaries

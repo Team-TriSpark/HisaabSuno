@@ -134,7 +134,14 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
 
   // ---- leading reject ("nahi, kisht 400") ------------------------------------------------------
   const firstMeaningful = tokens.findIndex((t) => !STOPWORDS.has(t) || REJECT_WORDS.has(t));
-  const startsWithReject = !absent && firstMeaningful >= 0 && REJECT_WORDS.has(tokens[firstMeaningful]);
+  // "sahi nahi" / "सही नहीं": a bare yes-word followed by a no-word is a no, never a yes
+  const bareNo =
+    !hasNumbers &&
+    !absent &&
+    tokens.some((t) => REJECT_WORDS.has(t)) &&
+    tokens.every((t) => STOPWORDS.has(t) || REJECT_WORDS.has(t) || CONFIRM_WORDS.has(t));
+  const startsWithReject =
+    !absent && ((firstMeaningful >= 0 && REJECT_WORDS.has(tokens[firstMeaningful])) || bareNo);
 
   // ---- confirm ("haan", "sahi hai", "ji") ------------------------------------------------------
   if (!hasNumbers && !absent && !startsWithReject) {

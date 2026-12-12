@@ -6,6 +6,22 @@
  * spelling variant in `canon()` lands on the same key.
  */
 import { canon, tokenize } from './normalize';
+import {
+  BENGALI_FRACTIONS,
+  BENGALI_HUNDREDS,
+  BENGALI_MODIFIERS,
+  BENGALI_MULTIPLIERS,
+  BENGALI_TABLE,
+  KANNADA_FRACTIONS,
+  KANNADA_HUNDREDS,
+  KANNADA_MULTIPLIERS,
+  KANNADA_TABLE,
+  MARATHI_FRACTIONS,
+  MARATHI_HUNDREDS,
+  MARATHI_MODIFIERS,
+  MARATHI_MULTIPLIERS,
+  MARATHI_TABLE,
+} from './numbers-indic';
 
 /**
  * Hindi 0..99. Each row: value, then Devanagari spellings, then roman spellings (space separated).
@@ -151,6 +167,8 @@ interface Word {
   /** english tens (twenty..ninety) may take a following english unit: "twenty five". */
   engTens?: boolean;
   engUnit?: boolean;
+  /** "n hundred" written as one word (Marathi दोनशे, Bengali পাঁচশো, Kannada ಐನೂರು): value already includes the hundreds. */
+  hundreds?: boolean;
 }
 
 const WORDS = new Map<string, Word>();
@@ -168,6 +186,21 @@ for (const [k, v] of Object.entries(ENGLISH_TENS)) add(k, { kind: 'atom', value:
 for (const [v, dev, rom] of MULTIPLIERS) add(`${dev} ${rom}`, { kind: 'multiplier', value: v });
 for (const [v, dev, rom] of ATOM_FRACTIONS) add(`${dev} ${rom}`, { kind: 'atom', value: v });
 for (const [m, dev, rom] of MODIFIERS) add(`${dev} ${rom}`, { kind: 'modifier', value: 0, mod: m });
+
+// Marathi, Bengali and Kannada (native script). Hindi spellings were added first and win on a clash.
+for (const [v, w] of MARATHI_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of BENGALI_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of KANNADA_TABLE) add(w, { kind: 'atom', value: v });
+for (const [v, w] of [...MARATHI_MULTIPLIERS, ...BENGALI_MULTIPLIERS, ...KANNADA_MULTIPLIERS]) add(w, { kind: 'multiplier', value: v });
+for (const [v, w] of [...MARATHI_HUNDREDS, ...BENGALI_HUNDREDS, ...KANNADA_HUNDREDS]) {
+  add(w, { kind: 'atom', value: v, hundreds: true });
+}
+for (const [v, w] of [...MARATHI_FRACTIONS, ...BENGALI_FRACTIONS, ...KANNADA_FRACTIONS]) add(w, { kind: 'atom', value: v });
+for (const m of [MARATHI_MODIFIERS, BENGALI_MODIFIERS]) {
+  add(m.plusHalf, { kind: 'modifier', value: 0, mod: 'plusHalf' });
+  add(m.minusQuarter, { kind: 'modifier', value: 0, mod: 'minusQuarter' });
+  add(m.plusQuarter, { kind: 'modifier', value: 0, mod: 'plusQuarter' });
+}
 
 // Hindi roman spellings that collide after canon() are resolved by the first writer. Make sure that the
 // ambiguous ones are right: "sat"(7) vs "sath"(60) differ; "tin"(3) vs "tis"(30) differ; "no"(9) is kept
@@ -251,6 +284,23 @@ function readNumber(tokens: string[], from: number): NumberSpan | null {
         continue;
       }
       pendingMod = w.mod;
+      continue;
+    }
+
+    if (w.kind === 'atom' && w.hundreds) {
+      // "paanchso" / ಐನೂರು: a whole hundreds group. It may follow thousands, never another plain atom.
+      if (lastAtom || current >= 100) break;
+      let v = w.value;
+      if (pendingMod) {
+        v += (pendingMod === 'plusHalf' ? 50 : pendingMod === 'plusQuarter' ? 25 : -25);
+        pendingMod = null;
+      }
+      current += v;
+      lastAtom = false;
+      lastAtomWasEngTens = false;
+      sawAny = true;
+      end = i + 1;
+      snap = { total, current, end, minMult };
       continue;
     }
 
