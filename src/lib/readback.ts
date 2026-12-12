@@ -207,6 +207,11 @@ function join(parts: string[], and: string): string {
   return `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`;
 }
 
+/** How the app calls a member in her language: "सुनीता जी", "মীনা দি", "ಲಕ್ಷ್ಮಿ ಅವರೇ", "Rekha ji". */
+export function callName(member: RosterMember, lang?: Lang): string {
+  return T[lang ?? member.lang].name(member);
+}
+
 export interface ReadbackInput {
   member: RosterMember;
   entry: EntryFields;
