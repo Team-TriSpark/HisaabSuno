@@ -86,14 +86,16 @@ export interface MeetingTotals {
   loanRequest: number;
   present: number;
   absent: number;
+  /** cash paid out as loans in this meeting (counts against expected cash) */
+  disbursed: number;
 }
 
 export interface StoredEntry extends EntryFields {
   memberId: number;
 }
 
-export function meetingTotals(entries: StoredEntry[]): MeetingTotals {
-  const t: MeetingTotals = { savings: 0, instalment: 0, interest: 0, fine: 0, loanRequest: 0, present: 0, absent: 0 };
+export function meetingTotals(entries: StoredEntry[], disbursed = 0): MeetingTotals {
+  const t: MeetingTotals = { savings: 0, instalment: 0, interest: 0, fine: 0, loanRequest: 0, present: 0, absent: 0, disbursed };
   for (const e of entries) {
     if (e.absent) {
       t.absent++;
@@ -109,9 +111,13 @@ export function meetingTotals(entries: StoredEntry[]): MeetingTotals {
   return t;
 }
 
-/** Cash that should be in hand: savings + instalments + interest + fines. Loan requests are not cash. */
-export function expectedCash(t: Pick<MeetingTotals, 'savings' | 'instalment' | 'interest' | 'fine'>): number {
-  return t.savings + t.instalment + t.interest + t.fine;
+/**
+ * Cash that should be in hand after the meeting: savings + instalments + interest + fines, minus loans paid out
+ * in it. A loan request is not cash; only an approved, paid-out loan is. It can be negative when a loan was paid
+ * from cash carried over from earlier meetings.
+ */
+export function expectedCash(t: Pick<MeetingTotals, 'savings' | 'instalment' | 'interest' | 'fine'> & { disbursed?: number }): number {
+  return t.savings + t.instalment + t.interest + t.fine - (t.disbursed ?? 0);
 }
 
 export interface CashCheck {

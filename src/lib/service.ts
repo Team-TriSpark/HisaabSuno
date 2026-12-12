@@ -4,6 +4,10 @@
  */
 import type { DB } from './db';
 import { resetDemo as dbResetDemo, resetGroup } from './db';
+import { ServiceError } from './errors';
+import { appendChain, entryPayload, sealMeeting, verifyChain } from './chain';
+import { applyInstalments, disbursedIn, loansRequestedIn, syncLoanRequest } from './loans';
+import { localIso } from './dates';
 import {
   cashCheck,
   closeBalances,
@@ -29,15 +33,7 @@ import {
 } from './readback';
 import type { EntryFields, GroupInfo, Lang, ProjectedBalances, RosterMember, Warning } from './types';
 
-export class ServiceError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-    public extra?: Record<string, unknown>,
-  ) {
-    super(message);
-  }
-}
+export { ServiceError };
 
 interface MemberRow {
   id: number;
@@ -67,7 +63,7 @@ const toMember = (r: MemberRow): RosterMember => ({
 export function getGroup(db: DB, groupId?: number): GroupInfo {
   const g = (
     groupId === undefined
-      ? db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups ORDER BY id LIMIT 1').get()
+      ? db.prepare("SELECT id, name, weekly_saving AS weeklySaving FROM groups WHERE kind <> 'cluster' ORDER BY id LIMIT 1").get()
       : db.prepare('SELECT id, name, weekly_saving AS weeklySaving FROM groups WHERE id = ?').get(groupId)
   ) as GroupInfo | undefined;
   if (!g) throw new ServiceError(404, 'no group');
@@ -90,6 +86,12 @@ export function listMembers(db: DB, groupId: number): RosterMember[] {
   return rows.map(toMember);
 }
 
+export function getMember(db: DB, memberId: number): RosterMember {
+  const row = db.prepare('SELECT * FROM members WHERE id = ?').get(memberId) as MemberRow | undefined;
+  if (!row) throw new ServiceError(404, 'member not found');
+  return toMember(row);
+}
+
 interface MeetingRow {
   id: number;
   group_id: number;
@@ -98,6 +100,8 @@ interface MeetingRow {
   cash_counted: number | null;
   created_at: string;
   closed_at: string | null;
+  hash: string | null;
+  pending_at_close: number;
 }
 
 export interface MeetingInfo {
@@ -107,6 +111,8 @@ export interface MeetingInfo {
   status: 'open' | 'closed';
   cashCounted: number | null;
   closedAt: string | null;
+  /** seal of a closed meeting (the book's hash at close); null while open */
+  hash: string | null;
 }
 
 const toMeeting = (r: MeetingRow): MeetingInfo => ({
@@ -116,6 +122,7 @@ const toMeeting = (r: MeetingRow): MeetingInfo => ({
   status: r.status,
   cashCounted: r.cash_counted,
   closedAt: r.closed_at,
+  hash: r.hash ?? null,
 });
 
 function getMeetingRow(db: DB, id: number): MeetingRow {
@@ -153,11 +160,7 @@ export function listEntries(db: DB, meetingId: number) {
   return rows.map(toEntry);
 }
 
-const today = () => {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
+const today = () => localIso(new Date());
 
 // ---- home -------------------------------------------------------------------------------------------
 
@@ -171,7 +174,7 @@ export function homeOverview(db: DB, groupId?: number) {
   const members = listMembers(db, group.id);
   const meetings = (db.prepare('SELECT * FROM meetings WHERE group_id = ? ORDER BY id DESC').all(group.id) as MeetingRow[]).map(toMeeting);
   const list: MeetingListItem[] = meetings.map((m) => {
-    const totals = meetingTotals(listEntries(db, m.id));
+    const totals = meetingTotals(listEntries(db, m.id), disbursedIn(db, m.id));
     return { ...m, totals, expected: expectedCash(totals) };
   });
   return {
@@ -327,10 +330,26 @@ export interface SaveInput {
   memberId: number;
   fields: Partial<EntryFields>;
   history?: HistoryItem[];
+  /** a uuid from the client's offline queue: a repeat with the same id changes nothing and returns the first result */
+  clientId?: string;
 }
+
+const CLIENT_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
   const meeting = getMeetingRow(db, meetingId);
+  if (input.clientId !== undefined) {
+    if (typeof input.clientId !== 'string' || !CLIENT_ID.test(input.clientId)) throw new ServiceError(400, 'clientId must be 8-64 letters, digits, - or _');
+    const seen = db.prepare('SELECT group_id, meeting_id, member_id, entry_json FROM client_saves WHERE client_id = ?').get(input.clientId) as
+      | { group_id: number; meeting_id: number; member_id: number; entry_json: string }
+      | undefined;
+    if (seen) {
+      if (seen.group_id !== meeting.group_id || seen.meeting_id !== meetingId || seen.member_id !== input.memberId) {
+        throw new ServiceError(409, 'this clientId was already used for a different entry');
+      }
+      return { entry: JSON.parse(seen.entry_json), entries: listEntries(db, meetingId), duplicate: true };
+    }
+  }
   if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
   const member = db.prepare('SELECT id, loan_left FROM members WHERE id = ? AND group_id = ?').get(input.memberId, meeting.group_id) as
     | { id: number; loan_left: number }
@@ -364,6 +383,14 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
       ins.run(meetingId, input.memberId, ++seq, h.kind ?? 'spoken', h.transcript ?? null, JSON.stringify(h.fields ?? {}), now);
     }
     ins.run(meetingId, input.memberId, ++seq, 'saved', null, JSON.stringify(f), now);
+    // the book: this save is chained, and a loan request becomes a loan waiting for the group's vote
+    appendChain(db, meeting.group_id, 'entry', meetingId, input.memberId, entryPayload(meetingId, input.memberId, f));
+    syncLoanRequest(db, meeting.group_id, meetingId, input.memberId, f.absent ? 0 : f.loanRequest);
+    if (input.clientId !== undefined) {
+      db.prepare('INSERT INTO client_saves (client_id, group_id, meeting_id, member_id, entry_json, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+        input.clientId, meeting.group_id, meetingId, input.memberId, JSON.stringify({ memberId: input.memberId, ...f }), now,
+      );
+    }
   });
   tx();
   return { entry: { memberId: input.memberId, ...f }, entries: listEntries(db, meetingId) };
@@ -380,7 +407,7 @@ export function entryHistory(db: DB, meetingId: number, memberId: number) {
 
 export function summary(db: DB, meetingId: number) {
   const { meeting, group, members, entries } = meetingState(db, meetingId);
-  const totals = meetingTotals(entries);
+  const totals = meetingTotals(entries, disbursedIn(db, meetingId));
   const expected = expectedCash(totals);
   const pending = pendingMembers(members, entries);
   const absent = members.filter((m) => entries.some((e) => e.memberId === m.id && e.absent));
@@ -395,6 +422,7 @@ export function summary(db: DB, meetingId: number) {
     pending,
     absent,
     cash,
+    loanRequests: loansRequestedIn(db, meetingId),
     cashTextHi: cash ? cashDifferenceText(cash) : null,
     cashTextEn: cash ? cashDifferenceTextEn(cash) : null,
     speech: summarySpeech(totals, expected),
@@ -435,13 +463,15 @@ export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean 
       throw new ServiceError(409, 'members pending', { pending: pending.map((m) => ({ id: m.id, nameHi: m.nameHi, nameEn: m.nameEn })) });
     }
     const balances = closeBalances(members, entries);
+    applyInstalments(db, meeting.group_id, meetingId, entries);
     const upMember = db.prepare('UPDATE members SET savings = ?, loan_left = ? WHERE id = ?');
     const upEntry = db.prepare('UPDATE entries SET savings_after = ?, loan_after = ? WHERE meeting_id = ? AND member_id = ?');
     for (const b of balances) {
       upMember.run(b.savings, b.loanLeft, b.memberId);
       upEntry.run(b.savings, b.loanLeft, meetingId, b.memberId);
     }
-    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ? WHERE id = ?").run(new Date().toISOString(), meetingId);
+    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ?, pending_at_close = ? WHERE id = ?").run(new Date().toISOString(), pending.length, meetingId);
+    sealMeeting(db, meeting.group_id, meetingId);
   });
   tx();
   return summary(db, meetingId);
@@ -469,11 +499,14 @@ export function register(db: DB, meetingId: number) {
       loanLeft: after.loanLeft,
     };
   });
-  const totals = meetingTotals(entries);
+  const totals = meetingTotals(entries, disbursedIn(db, meetingId));
+  const book = verifyChain(db, meeting.groupId);
   return {
     meeting,
     group,
     rows,
+    /** "the book is sealed": the whole group book re-checked now; `meeting` carries this meeting's own seal hash */
+    seal: { ok: book.ok, hash: meeting.hash, firstBreak: book.firstBreak ?? null },
     totals: {
       ...totals,
       totalSavings: rows.reduce((s, r) => s + r.totalSavings, 0),
