@@ -158,6 +158,17 @@ export class BrowserSpeechOutput implements SpeechOutput {
     return typeof window !== 'undefined' && 'speechSynthesis' in window;
   }
 
+  /**
+   * A voice for this language exists on the device. Hindi and English are assumed (Chrome picks a voice from the
+   * utterance's lang itself); Marathi, Bengali and Kannada need a real voice, otherwise the next engine speaks.
+   */
+  async canSpeak(langTag: string): Promise<boolean> {
+    if (!this.isSupported()) return false;
+    const base = langTag.split(/[-_]/)[0].toLowerCase();
+    if (base === 'hi' || base === 'en') return true;
+    return pickVoice(await loadVoices(), langTag) !== null;
+  }
+
   async speak(text: string, langTag: string): Promise<void> {
     if (!this.isSupported()) return;
     const synth = window.speechSynthesis;

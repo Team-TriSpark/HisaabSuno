@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickVoice, splitSentences } from '@/lib/voice/browser';
-import { FallbackInput, FallbackOutput } from '@/lib/voice/engine';
+import { ChainInput, ChainOutput } from '@/lib/voice/engine';
 import { VoiceError, type ListenOptions, type SpeechInput, type SpeechOutput } from '@/lib/voice/types';
 import { buildSttRequest, buildTtsRequest, sarvamSpeak, sarvamTranscribe } from '@/lib/sarvam';
 
@@ -53,7 +53,7 @@ describe('Sarvam falls back to the browser engine', () => {
     const onFallback = vi.fn();
     const sarvam = new FakeInput(() => Promise.reject(new VoiceError('service', 'stt 503')));
     const browser = new FakeInput(() => Promise.resolve('सौ बचत'));
-    const input = new FallbackInput(sarvam, browser, onFallback);
+    const input = new ChainInput([sarvam, browser], { onFallback });
     expect(await input.listen({ lang: 'hi-IN' })).toBe('सौ बचत');
     expect(await input.listen({ lang: 'hi-IN' })).toBe('सौ बचत');
     expect(onFallback).toHaveBeenCalledTimes(1);
@@ -62,11 +62,11 @@ describe('Sarvam falls back to the browser engine', () => {
   });
   it('mic permission denied is NOT a Sarvam failure and is rethrown', async () => {
     const sarvam = new FakeInput(() => Promise.reject(new VoiceError('not-allowed')));
-    const input = new FallbackInput(sarvam, new FakeInput(() => Promise.resolve('x')), vi.fn());
+    const input = new ChainInput([sarvam, new FakeInput(() => Promise.resolve('x'))], { onFallback: vi.fn() });
     await expect(input.listen({ lang: 'hi-IN' })).rejects.toMatchObject({ code: 'not-allowed' });
   });
   it('an unsupported primary goes straight to the fallback', async () => {
-    const input = new FallbackInput(new FakeInput(() => Promise.resolve('p'), false), new FakeInput(() => Promise.resolve('b')), vi.fn());
+    const input = new ChainInput([new FakeInput(() => Promise.resolve('p'), false), new FakeInput(() => Promise.resolve('b'))], { onFallback: vi.fn() });
     expect(await input.listen({ lang: 'hi-IN' })).toBe('b');
   });
   it('output falls back on any error', async () => {
@@ -74,7 +74,7 @@ describe('Sarvam falls back to the browser engine', () => {
     const bad: SpeechOutput = { name: 'sarvam', isSupported: () => true, speak: () => Promise.reject(new Error('503')), cancel() {} };
     const good: SpeechOutput = { name: 'browser', isSupported: () => true, speak: async (t) => void spoken.push(t), cancel() {} };
     const onFallback = vi.fn();
-    const out = new FallbackOutput(bad, good, onFallback);
+    const out = new ChainOutput([bad, good], { onFallback });
     await out.speak('नमस्ते', 'hi-IN');
     await out.speak('दोबारा', 'hi-IN');
     expect(spoken).toEqual(['नमस्ते', 'दोबारा']);
@@ -97,7 +97,7 @@ describe('Sarvam request shapes (from docs/SARVAM_FACTS.md; mocked fetch, no rea
     const { url, init } = buildTtsRequest('नमस्ते', 'mr-IN', 'KEY');
     expect(url).toBe('https://api.sarvam.ai/text-to-speech');
     const body = JSON.parse(init.body as string);
-    expect(body).toMatchObject({ text: 'नमस्ते', language_code: 'mr-IN', model: 'bulbul:v3' });
+    expect(body).toMatchObject({ text: 'नमस्ते', language_code: 'mr-IN', model: 'bulbul:v4-flash', speaker: 'ishita_mr_conversational', enable_preprocessing: true });
     expect((init.headers as Record<string, string>)['api-subscription-key']).toBe('KEY');
   });
   it('reads transcript and audios[0]', async () => {
@@ -138,11 +138,11 @@ describe('/api/stt, /api/tts and /api/voice with no key', () => {
   it('voice route reports the engine without leaking the key', async () => {
     const voice = await import('@/app/api/voice/route');
     delete process.env.SARVAM_API_KEY;
-    expect(await (await voice.GET()).json()).toEqual({ engine: 'browser', sarvamKeySet: false });
+    expect(await (await voice.GET()).json()).toMatchObject({ engine: 'browser', sarvamKeySet: false, wisprKeySet: false, sttOrder: ['browser'], ttsOrder: ['browser'] });
     process.env.SARVAM_API_KEY = 'secret-123';
     const res = await voice.GET();
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ engine: 'sarvam', sarvamKeySet: true });
+    expect(JSON.parse(text)).toMatchObject({ engine: 'sarvam', sarvamKeySet: true, sttOrder: ['sarvam', 'browser'], ttsOrder: ['browser', 'sarvam'] });
     expect(text).not.toContain('secret-123');
   });
   it('with a key but a failing upstream the route answers an error, not a crash', async () => {

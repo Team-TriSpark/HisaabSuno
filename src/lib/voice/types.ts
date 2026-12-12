@@ -1,6 +1,7 @@
 /**
  * Voice layer interfaces. The meeting screen only knows these two, so engines can be swapped:
- * browser Web Speech (default, no keys), or Sarvam through our own /api/stt and /api/tts (optional).
+ * browser Web Speech (default, no keys), or Wispr Flow / Sarvam through our own /api/stt and /api/tts (optional,
+ * keys stay on the server). engine.ts chains them with automatic fallback.
  */
 
 export type VoiceErrorCode =
@@ -28,6 +29,8 @@ export interface ListenOptions {
   onInterim?: (text: string) => void;
   /** hard stop after this many ms; resolves with what was heard so far */
   maxMs?: number;
+  /** names and terms to bias the server engines toward (roster first names, "बचत", "किस्त"...). Ignored by the browser. */
+  hints?: string[];
 }
 
 export interface SpeechInput {
@@ -47,11 +50,13 @@ export interface SpeechOutput {
   /** Resolves when the speech has ended (or failed: speaking must never block the meeting). */
   speak(text: string, langTag: string): Promise<void>;
   cancel(): void;
+  /** Optional: can this output really speak this language (a voice for it exists)? Chains skip it when not. */
+  canSpeak?(langTag: string): Promise<boolean>;
 }
 
 export interface VoiceEngine {
   input: SpeechInput;
   output: SpeechOutput;
-  /** "browser" | "sarvam" */
-  label: 'browser' | 'sarvam';
+  /** the first engine tried for listening: "browser" | "sarvam" | "wispr" */
+  label: 'browser' | 'sarvam' | 'wispr';
 }
