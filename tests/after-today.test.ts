@@ -26,6 +26,7 @@ describe('homeOverview.afterToday', () => {
     expect(open.afterToday!.totalSavings).toBe(before.totalSavings + 100);
     expect(open.afterToday!.loansOutstanding).toBe(before.loansOutstanding - 500);
     expect(open.afterToday!.members[sunita.id]).toEqual({ savings: sunita.savings + 100, loanLeft: sunita.loanLeft - 500 });
+    expect(open.afterToday!.pendingIds).toEqual(before.members.filter((m) => m.id !== sunita.id).map((m) => m.id));
 
     closeMeeting(db, meeting.id, { force: true });
     const closed = homeOverview(db, before.group.id);

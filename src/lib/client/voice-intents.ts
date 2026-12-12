@@ -10,6 +10,7 @@ import { tokenize } from '../parse/normalize';
 import { findNumbers } from '../parse/numbers';
 import type { Lang, RosterMember } from '../types';
 import { parseHomeCommand } from '../commands';
+import type { AskIntent } from '../answers';
 import { parseVote } from '../parse/vote';
 
 export type HomeCommand =
@@ -20,6 +21,7 @@ export type HomeCommand =
   | { kind: 'loans' }
   | { kind: 'group' }
   | { kind: 'cluster' }
+  | { kind: 'ask'; intent: AskIntent }
   | { kind: 'unknown' };
 
 const words = (s: string) => new Set(tokenize(s));
@@ -46,6 +48,10 @@ export function matchHomeCommand(text: string, roster: RosterMember[]): HomeComm
     case 'show_register': return { kind: 'register' };
     case 'show_loans': return { kind: 'loans' };
     case 'add_member': return { kind: 'group' };
+    case 'ask_balance':
+    case 'ask_today':
+    case 'ask_group_totals':
+    case 'ask_pending': return { kind: 'ask', intent: real };
     default: return localHomeCommand(text, roster);
   }
 }

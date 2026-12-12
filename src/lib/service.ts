@@ -190,6 +190,12 @@ export function homeOverview(db: DB, groupId?: number) {
   };
 }
 
+/** Members who have no entry in the meeting yet. Pure; answers "किसकी एंट्री बाकी है". */
+export function pendingMemberIds(members: Pick<RosterMember, 'id'>[], entries: Pick<StoredEntry, 'memberId'>[]): number[] {
+  const done = new Set(entries.map((e) => e.memberId));
+  return members.filter((m) => !done.has(m.id)).map((m) => m.id);
+}
+
 /**
  * Balances as they will stand when the open meeting closes. Members' stored balances post only at close (like ruling
  * off the paper register), so without this the home page and passbook list look frozen while she speaks entries.
@@ -201,6 +207,8 @@ function afterOpenMeeting(members: RosterMember[], entries: StoredEntry[]) {
     totalSavings: after.reduce((s, b) => s + b.savings, 0),
     loansOutstanding: after.reduce((s, b) => s + b.loanLeft, 0),
     members: Object.fromEntries(after.map((b) => [b.memberId, { savings: b.savings, loanLeft: b.loanLeft }])) as Record<number, { savings: number; loanLeft: number }>,
+    /** members with no entry (not even "absent") in the open meeting yet, in roll order */
+    pendingIds: pendingMemberIds(members, entries),
   };
 }
 
