@@ -7,6 +7,7 @@
  * Pure apart from the injected fetch and clock, so the fallback logic is unit-tested with fakes.
  */
 import { SarvamError, sarvamTranscribe } from '../sarvam';
+import { clipSeconds, reserve } from './budget';
 import { parseSttOrder } from './order';
 import { WisprError, wisprTranscribe } from './wispr';
 
@@ -21,7 +22,8 @@ export interface SttAttempt {
   ms: number;
   /** HTTP status of the failure, when there was one */
   status?: number;
-  error?: 'timeout' | 'http' | 'unsupported' | 'network' | 'empty';
+  /** budget: the day's Sarvam allowance is used up (SARVAM_STT_SECONDS_PER_DAY), so it was not called */
+  error?: 'timeout' | 'http' | 'unsupported' | 'network' | 'empty' | 'budget';
 }
 
 export interface SttOutcome {
@@ -44,6 +46,7 @@ export interface SttEnv {
   WISPR_API_KEY?: string;
   SARVAM_API_KEY?: string;
   STT_ORDER?: string;
+  SARVAM_STT_SECONDS_PER_DAY?: string;
 }
 
 /** Server engines that have a key, in STT_ORDER order. `want` (from the client) narrows the list, never widens it. */
@@ -91,8 +94,18 @@ export async function runStt(input: RunSttInput): Promise<SttOutcome> {
 
   const tried: SttAttempt[] = [];
   let silent: { engine: ServerSttEngine; ms: number } | null = null;
+  let seconds: number | null = null;
   for (const engine of engines) {
     const t0 = now();
+    let refund: (() => void) | null = null;
+    if (engine === 'sarvam') {
+      seconds ??= await clipSeconds(input.file);
+      refund = reserve('stt', seconds, input.env as Record<string, string | undefined>, now());
+      if (!refund) {
+        tried.push({ engine, ok: false, ms: 0, status: 429, error: 'budget' });
+        continue;
+      }
+    }
     const signal = AbortSignal.timeout(timeout);
     try {
       const text =
@@ -107,6 +120,7 @@ export async function runStt(input: RunSttInput): Promise<SttOutcome> {
       tried.push({ engine, ok: true, ms, error: 'empty' });
       silent ??= { engine, ms };
     } catch (e) {
+      refund?.();
       tried.push({ engine, ok: false, ms: now() - t0, ...classify(e) });
     }
   }
