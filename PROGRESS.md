@@ -1,51 +1,49 @@
 # Progress
 
-## State
-- 2026-11-30: `design/hallmark-pilot` merged to `main` (fast-forward) and pushed. Live-link work on `main` (`3e56466`):
-  per-browser demo copies, optional Turso store, `/api/health`, `scripts/smoke.mjs`, `render.yaml`. Verified: 265
-  tests, tsc, lint, build; smoke test 22/22 on `next start` and on `docker compose up --build`; libsql loads in the
-  image. Not verified yet: the Turso path (needs the team's database) and the Render deploy.
-- 2026-11-28: M1 to M5 built and committed on `main` (not pushed). M6 (design pass in a browser), M7 (adversarial
-  review by a fresh agent) and M8 (video, deck, live link) are not done.
+## State (2026-12-12, Round 3 finale, branch `dev`)
+Round 3 is built on `dev` and merged from the three owner branches (backend, voice, UI). `main` still holds the Round 2
+submission (tag `r2-submission`) and was not touched.
 
-## Verified (by command, 2026-11-28)
-- `npm test`: 251 tests in 6 files pass (parser numbers 50, entry parser 115, ledger and warnings 24, read-back 24,
-  voice fallback and Sarvam request shapes 18, full-meeting end-to-end 20).
-- `npm run lint` and `npx tsc --noEmit`: clean. `npm run build`: passes.
-- `docker compose up --build -d` on a tree with no `.env`: container healthy, `GET /` returns the real Home HTML (group
-  name, Start meeting), `GET /api/group` returns the 8 demo members, `/api/stt` and `/api/tts` return 503
-  `{"error":"key not set"}`. `docker compose down` afterwards.
-- Built standalone server answers 200 for `/`, `/meeting/1`, `/meeting/1/summary`, `/meetings/1/register`, `/members/1`
-  and 404 for unknown ids.
-- End-to-end test: full meeting through the real route handlers on a temp SQLite file (8 members, absentee, a correction
-  with history, name choice, kisht-or-bachat choice, summary, cash mismatch, close, final balances, lock, register,
-  passbook, reset).
+## Done
+- **Backend (Pratyush):** 12 seeded past meetings, loans with schedules and payout as cash out, Panchsutra score,
+  hash-chained book with verify, real groups with code and PIN, CRP cluster (5 shared groups), idempotent saves
+  (`clientId`), signed passbook share links, CSV and JSON exports, richer `/api/health`.
+- **Voice (Dhruv):** Kannada, off-script parser (340 phrases plus a fuzz test), engine chain Wispr, Sarvam, browser,
+  typed with `STT_ORDER`, home voice commands, loan vote in five languages, minutes, `scripts/bench` (70 phrases).
+- **UI (Anushika):** home with one big action and spoken first-visit intro, motion feedback, Loans, Score, Group,
+  CRP, Minutes, Share and Bench screens, PWA, offline queue and in-browser parser.
+- Browser check fixes: Kannada font bundled, net cash out shown on the summary, name tags, Hindi score details.
+- Docs: README, DECISIONS, WISPR_FACTS, R3_SPEC.
 
-## NOT verified
-- **No browser was opened** (instruction). The meeting screen, mic button animation, speech recognition, speech
-  synthesis, keypad sheet, print layout and the phone-width layout have never been seen. They compile, lint and build, and
-  the server side they call is tested, but the interactive state machine in
-  `src/components/meeting/MeetingScreen.tsx` needs a manual run in Chrome (M3 "manual voice check").
-- Web Speech `hi-IN` accuracy on real Indian accents, and whether the machine has a hi-IN voice installed.
-- The Sarvam keyed path (**not verified with a real call**, no key). Request shapes are from the official docs, see
-  `docs/SARVAM_FACTS.md`. Note the docs list `saaras:v4` for speech-to-text and `bulbul:v3` for text-to-speech, not the
-  "Saarika" named in SPEC §4.
-- Marathi and Bengali read-back voices (the text is tested; voice depends on the browser).
-- Clean-clone `docker compose up` by someone else, and linux/arm64 (Apple Silicon) images. The Dockerfile copies the whole
-  `better-sqlite3` package into the runtime stage so the arm64 prebuilt binary is present, but only linux/amd64 was built.
+## Verified (by command, 2026-12-12)
+- `npm test`: 1401 tests in 27 files pass.
+- `npm run lint`: clean.
+- Not re-run in this docs pass: `npx tsc --noEmit`, `npm run build`, `node scripts/smoke.mjs`, `node scripts/offscript.mjs`.
+
+## Not verified yet
+- **Wispr Flow with a real key.** No key existed; the path is tested with fake responses only. Wispr's docs do not
+  name hi, mr, bn or kn, so its accuracy for them is unknown.
+- **Sarvam with a real call** (speech-to-text, text-to-speech, v4 Flash model name).
+- **Bench numbers.** `scripts/bench` has never run against a real engine; no accuracy or latency figure exists.
+- **Kannada, Marathi and Bengali wording** by a native speaker.
+- Real-voice accuracy of Chrome `hi-IN` and `kn-IN` on real accents and in a noisy room.
+- `docker compose up` from a clean clone by someone else, and linux/arm64 images.
+- The Turso path and the Render deploy of the Round 3 build; smoke and off-script against the live link after deploy.
+- Phone-width layout on a real low-end Android phone.
 
 ## Next
-1. Run the app in Chrome with a microphone, walk the README steps, fix what the first real run shows (M3 manual check).
-2. Design pass at phone and desktop widths with the user's OK to open a browser (M6).
-3. Adversarial review by a fresh agent (M7); log findings.
-4. Video script, deck, optional live link (M8).
+1. Deploy `dev` to the live link; run `node scripts/smoke.mjs` and `node scripts/offscript.mjs` against it
+   (`SMOKE_SKIP_CREATE=1` on the live link).
+2. If Wispr or Sarvam keys arrive: run `scripts/bench`, set `STT_ORDER` from the result, update the "Honest limits".
+3. `docker-compose.yml` passes only `SARVAM_API_KEY`; add `WISPR_API_KEY`, `STT_ORDER`, `SHARE_SECRET` to it if the
+   keys are used with compose. `.env.example` lists `WISPR_API_KEY` and `STT_ORDER` twice; tidy it.
+4. Native-speaker review of the Kannada read-back.
+5. Clean-clone `docker compose up` by a teammate; record the final demo video.
 
 ## Checklist (hackathon kickoff)
-- [ ] video scripted by 29 Nov
-- [ ] keep-warm running for the judging window (only if live link)
 - [x] no keys committed; .env.example only
-- [ ] first deploy with first milestone (optional live link)
-- [ ] adversarial review by a fresh agent, findings fixed with tests
-- [ ] every count in the docs recounted after the last change
+- [x] every count in the docs recounted after the last change (1401 tests, 27 files)
 - [ ] clean clone + `docker compose up` by someone else before submit
-- [ ] repo public before submit; tag r2-submission
+- [ ] keep-warm monitor running for the judging window
+- [ ] live link redeployed from the Round 3 build and smoke-tested
+- [ ] adversarial review by a fresh agent, findings fixed with tests

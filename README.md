@@ -1,180 +1,218 @@
 # HisaabSuno · हिसाब सुनो
 
-> **Hear your money, then say yes.** Voice-first meeting book for women's self-help groups.
-> Scaler × Wispr Flow *India Runs on Voice*, Round 2 · Theme: Livelihoods and small business · Team TriSpark (Karnataka)
+> **Hear your money, then say yes.** Voice-first meeting book for women's self-help groups (SHGs).
+> Scaler × Wispr Flow *India Runs on Voice*, Round 3 (finale) · Theme: Livelihoods and small business · Team TriSpark (Karnataka)
 
 | | |
 |---|---|
 | **Live demo** | <https://hisaabsuno.onrender.com> (Chrome, allow the microphone; each visitor gets their own demo group) |
-| **Demo video** | <https://www.youtube.com/watch?v=Lnw9YlxP8F8> (2:55) |
-| **Run locally** | `docker compose up` → <http://localhost:3000>, no `.env` and no keys |
-| **Pitch deck** | submitted as a PDF with the entry |
+| **Round 2 video** | <https://www.youtube.com/watch?v=Lnw9YlxP8F8> (2:55) |
+| **Run locally** | `docker compose up` then <http://localhost:3000>. No `.env`, no keys |
+| **Tests** | `npm test`: 1401 tests in 27 files |
 
-**A voice-first meeting book for India's women's self-help groups.** At the weekly meeting the bookkeeper speaks each
-member's entry in Hindi or Hinglish ("सौ बचत पाँच सौ किस्त"). A rule-based parser, with no AI near the money, pulls out
-the amounts. The app reads the entry back aloud with the member's new balances, so a woman who cannot read can still check
-her own money before it is saved. She confirms by voice ("haan") or corrects it ("nahi, kisht 400"). At the end there is a
-spoken cash check, a printable register in the layout of the paper book, and a passbook that reads each member's balance aloud.
+**The pitch.** At the weekly meeting the SHG bookkeeper speaks each member's entry ("सौ बचत पाँच सौ किस्त"). The app
+reads it back, and each member hears her own entry in her own language (Hindi, Marathi, Bengali, Kannada or English)
+with her new balance, so a woman who cannot read can still check her money before it is saved. She says "haan" to
+confirm or corrects it. **No AI touches the money**: amounts come from a rule-based parser we wrote, all maths is plain
+TypeScript, and the read-back is built from the stored numbers. The book is sealed with a hash chain, so an edited
+record is caught. On top of that sit loans with a vote, a bank-ready Panchsutra score, a view for the CRP who visits many
+groups, minutes, a passbook she can share on WhatsApp, and a CSV export for LokOS.
 
-## Run it
+## 90-second judge walkthrough (live link)
 
-```bash
-docker compose up --build
-# open http://localhost:3000 in Chrome
-```
+Open <https://hisaabsuno.onrender.com> in Chrome. First load can take about a minute if the free host was asleep.
+Allow the microphone. No microphone? Every step also works from the typed box under the mic (same parser, same read-back).
 
-No `.env` file and no keys are needed. The demo group ("Jai Maa Durga SHG", 8 members) loads on first start into a
-named Docker volume. **Each browser gets its own copy of the demo group** (a cookie), so two people testing at once
-never see each other's entries; "Reset demo" on the Home screen resets only your copy.
+1. **Meeting by voice.** Tap the big **मीटिंग शुरू करें / Start meeting** button. Sunita Devi is highlighted. Tap the mic and
+   say **"सौ बचत पाँच सौ किस्त"** (or type `Sunita 100 bachat 500 kisht`). She hears the read-back with her new balances.
+   Say **"हाँ"**, or tap the tick. It saves and moves on.
+2. **Off-script phrase.** Try something we did not plan: "haan ji to likho, savings hundred, kisht five hundred",
+   "रेखा आज नहीं आई", "Kamla ne 50 fine diya", "ढाई हज़ार बचत". It either parses right or asks you ("सुनीता या सुनैना?").
+   It never saves a guessed amount.
+3. **Kannada.** Pick Lakshmi Gowda and say or type **"ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು"**. The read-back comes in Kannada.
+4. **Loan request and vote.** Say **"Shabnam ko 5000 loan chahiye"**. Then tap **कुल हिसाब / Summary**. The app reads
+   "शबनम जी ने पाँच हज़ार का लोन माँगा है। मंज़ूर?". Say **"मंज़ूर"** or tap approve. The loan is paid out, cash out is counted in
+   the expected cash, and a 25-week schedule is made. Say the cash in hand to finish the cash check, then close the meeting.
+5. **Bank-ready score.** Home, **स्कोर / Score**: five Panchsutra bars (0 to 20 each), grade A, B or C, and the one thing to fix.
+6. **CRP view.** Home, **सीआरपी व्यू / CRP view**: six groups sorted by "needs a visit". Yours is marked.
+7. **Minutes.** Open the closed meeting, then **Minutes**. Hindi or English, built from the meeting data, printable.
+8. **Share passbook.** Home, **पासबुक / Passbook**, pick a member, **WhatsApp पर भेजें**. The link opens a read-only page that
+   speaks her passbook in her language.
+9. **हिं / EN switch** (top right). English shows English labels, listens for English and reads back in English.
+10. **Home voice commands.** On Home tap the voice mic: "सुनीता की पासबुक", "स्कोर बताओ", "रजिस्टर दिखाओ", "लोन दिखाओ",
+    "नया सदस्य पूजा शर्मा, बचत दो हज़ार".
 
-**हिं / EN switch** (top right of every screen): Hindi shows Hindi labels with a small English line; English shows
-English only, listens in English (`en-IN`: "100 savings 500 instalment", "yes", "no, instalment 400", "next") and reads
-every entry back in English. In Hindi mode each member hears her own language (Hindi, Marathi or Bengali).
+The Register page shows a **book is sealed** mark. `GET /api/group/verify` re-computes the chain.
 
-The live link runs the same code on free hosting (see [Live link and hosting](#live-link-and-hosting)). The
-microphone works there because the link is HTTPS.
+## Features
 
-## 60-second judge walkthrough
+**Meeting by voice**
 
-1. `docker compose up --build`, then open **Chrome** at <http://localhost:3000>. The Home screen shows the group, its
-   savings and loans.
-2. Tap **मीटिंग शुरू करें / Start meeting**. Sunita Devi is highlighted.
-3. Tap the big mic and **allow the microphone**. Say: **"सौ बचत पाँच सौ किस्त"**. The card shows ₹100 savings and ₹500
-   instalment, then the app reads back: *"सुनीता जी, आज आपने 100 रुपये बचत और 500 रुपये किस्त जमा की। अब आपकी कुल बचत
-   2,400 रुपये और बाकी लोन 3,000 रुपये है। सही है?"*
-4. Say **"हाँ"** (it listens for 5 seconds after the read-back), or tap ✓. It saves with a short tone and moves on.
-5. Try a correction: say "100 बचत 400 किस्त", then after the warning ("आम तौर पर किस्त 500 रुपये होती है") say
-   **"नहीं, किस्त 500"**. Only the instalment changes and it reads back again.
-6. Try the others:
-   - "रेखा आज नहीं आई" (absent)
-   - "Kamla ne 50 fine diya" (switches to Kamla)
-   - "Shabnam ko 5000 loan chahiye" (loan request)
-   - "बचत सौ, ब्याज पैंतीस"
-   - "500 दिए" for a member with a loan (asks किस्त या बचत?)
-   - "Sunena 100 bachat" (asks सुनीता या सुनैना?)
-   - Commands: "अगला", "पिछला", "मीटिंग खत्म"
-7. Tap **कुल हिसाब / Summary**. Listen to the totals, then say or type the cash in hand, e.g. "दो हज़ार दो सौ". It speaks
-   "₹50 कम है" or "हिसाब बराबर है". **Close the meeting**: balances update and it locks. Open the **Register** and print it.
-   Open a member's **passbook** from Home and tap **सुनिए / Listen**.
+| Feature | Notes |
+|---|---|
+| Spoken entries | savings, instalment, interest, fine, absent, loan request, "next", "previous", "end meeting" |
+| Parser | Hindi, Hinglish, Marathi, Bengali, Kannada, English. Number words, "dedh sau", "ढाई हज़ार", "500/-", Devanagari digits, glued STT text ("500बचत"). 340 off-script phrases plus a fuzz test: junk never throws and never yields an amount the text did not contain |
+| Corrections | "नहीं, किस्त 400" changes only the spoken field |
+| Home commands | start meeting, open a passbook, tell the score, show the register or loans, add a member by voice |
+| Spoken cash check | say the cash in hand; it says "कम है" or "बराबर है" |
 
-**No microphone, or not Chrome?** Every step works from the typed box under the mic ("type the phrase"). It goes through
-exactly the same server-side parser as the voice path. Type `Sunita 100 bachat 500 kisht`, then `haan` (or tap ✓). The
-number keypad (button below the typed box) also opens by itself after two failed recognitions.
+**Trust and safety**
 
-## Works without keys
+| Feature | Notes |
+|---|---|
+| Read-back and confirm | nothing is saved without a read-back and a yes (voice or tap) |
+| Fail-closed ledger | ambiguous name, ambiguous category, instalment above the loan left, an amount above 10 crore: it stops and asks |
+| Sealed book | each save and each close is a record in a per-group SHA-256 chain; `GET /api/group/verify` reports the first break. It catches edited, removed, added and re-ordered records. It cannot stop someone with full database access who recomputes every later hash |
+| Idempotent saves | a repeated `clientId` changes nothing, so the offline queue can retry safely |
 
-| Feature | No keys (default) | With `SARVAM_API_KEY` |
-|---|---|---|
-| App, SQLite, demo data, register, passbook | works | same |
-| Per-browser demo copy, Reset demo | works | same |
-| Speech to text | browser Web Speech API (`hi-IN`, Chrome/Edge) | Sarvam, falls back to the browser on any error |
-| Read-back voice | browser `speechSynthesis` (hi-IN voice if installed, else default voice; text always shown) | Sarvam, falls back to the browser on any error |
-| Parser, ledger, read-back text | our own TypeScript, no LLM | same |
-| Typed phrase box, number keypad | works | same |
-| Marathi and Bengali read-back | text always; voice if the browser has one (Marathi falls back to a Hindi voice) | Sarvam voices (not verified) |
-| `/api/stt`, `/api/tts` | HTTP 503 `{"error":"key not set"}` | proxy to Sarvam (**not verified with a real call**) |
+**Group finance**
 
-Browser speech recognition needs Chrome or Edge and an internet connection (the browser sends audio to its own speech
-service). Firefox shows a banner and the typed box and keypad keep working.
+| Feature | Notes |
+|---|---|
+| Loans with schedules | request, vote at the summary, payout counted as cash out, flat 1% a month over 25 weeks by default (set per group), instalments sum exactly to the principal |
+| Panchsutra score | the five NRLM measures from the last 12 meetings, 0 to 20 each, total 0 to 100, grade A/B/C, and the biggest fix in plain words. Every number can be recomputed from the register (`src/lib/score.ts`) |
+| Past meetings | the demo group starts with 12 closed weekly meetings, so the score and passbooks have data |
+| Real groups | create a group, get a 6-character code, protect it with a 4-digit PIN (scrypt, 5 wrong tries lock the code for 10 minutes), join from another device |
 
-## Project layout
+**Reach**
 
-```
-src/app/            pages (Home, meeting, summary, register, passbook) and /api/* route handlers
-src/components/     meeting screen state machine, keypad, summary, shared UI
-src/lib/parse/      numbers.ts (Hindi / Hinglish / English number words), entry.ts (intent, fields, names)
-src/lib/            ledger.ts (balances, totals, cash), readback.ts (hi / mr / bn templates), service.ts (use cases),
-                    db.ts (SQLite or Turso), sandbox.ts (per-browser demo groups), voice/ (browser and Sarvam engines)
-src/proxy.ts        gives each browser its demo-group cookie
-tests/              vitest suites;  scripts/smoke.mjs  end-to-end check against any running URL
-docs/               SPEC (build spec), DECISIONS, PLAN, SARVAM_FACTS
-```
+| Feature | Notes |
+|---|---|
+| Read-back in five languages | Hindi, Marathi, Bengali, Kannada, English. Each member hears her own language |
+| CRP cluster view | groups with last meeting, score and grade, cash mismatches in the last 4 meetings, members with overdue loans |
+| WhatsApp share | signed link, 30 days, read-only page that speaks one member's passbook |
+| Minutes | Hindi and English, template-built, printable |
+| LokOS-style CSV export | per meeting and per group, columns modelled on the LokOS / e-Shakti member ledger. UTF-8 with BOM so Excel opens Hindi |
+
+**Reliability**
+
+| Feature | Notes |
+|---|---|
+| Voice engine chain | listening: Wispr Flow, then Sarvam, then the browser, then typed box and keypad. Speaking: browser voice, then Sarvam, then text on screen. 8 s listening and 6 s speaking timeouts, automatic fallback, a failed engine is retried after a minute, last 20 calls shown in the voice chip |
+| Offline | confirmed entries wait in an IndexedDB queue and sync when the network returns; if the parse API is unreachable, the same parser runs in the browser from the cached roster |
+| PWA | manifest, icons, service worker caching the app shell, offline banner, fonts bundled (no runtime fetch) |
+| Per-browser demo copy | a cookie gives each visitor their own demo group; "Reset demo" resets only yours |
+| Phones | built for 360 px width, 56 px touch targets, `aria-live` status |
 
 ## Architecture
 
 ```
- Browser (Chrome)                                   Server (Next.js standalone, Node 22)
- ┌──────────────────────────────┐                  ┌───────────────────────────────────────────────┐
- │ Meeting screen (state        │  POST /parse     │ route handlers /api/*  (thin)                 │
- │ machine: idle>listening>     │ ───────────────► │   │                                           │
- │ parsed>readback>awaiting>    │  {text,memberId} │   ▼                                           │
- │ saved>next)                  │                  │ service.ts  (use cases, SQLite via db.ts)     │
- │                              │ ◄─────────────── │   │                                           │
- │ SpeechInput / SpeechOutput   │  fields, balances│   ├─ parse/numbers.ts  number words -> ints   │
- │   ├ Web Speech (default)     │  warnings,       │   ├─ parse/entry.ts    intent, fields, names  │
- │   └ Sarvam (optional) ───────┼─► /api/stt,tts ─►│   ├─ ledger.ts         balances, totals, cash │
- │ typed box = same parse path  │   (503 no key)   │   └─ readback.ts       hi / mr / bn templates │
- │ keypad after 2 failures      │                  │                                               │
- └──────────────────────────────┘                  │ better-sqlite3  ──►  /data/hisaabsuno.db      │
-                                                   │                      (named Docker volume)    │
-                                                   │ live link only: libsql replica ──► Turso      │
-                                                   │ proxy.ts: cookie ──► this browser's group     │
- Pages: / · /meeting/[id] · /meeting/[id]/summary  └───────────────────────────────────────────────┘
-        /meetings/[id]/register · /members/[id]
+ Browser (Chrome, PWA)                              Server (Next.js standalone, Node 22)
+ ┌────────────────────────────────┐                ┌──────────────────────────────────────────────┐
+ │ Meeting / Home / Summary screens│  /api/*       │ route handlers (thin)                        │
+ │ voice chain:                    │ ────────────► │   │                                          │
+ │  listen: Wispr > Sarvam >       │               │   ▼                                          │
+ │          browser > typed/keypad │               │ service.ts  (use cases)                      │
+ │  speak:  browser > Sarvam > text│ ◄──────────── │   ├─ parse/*     intent, fields, names, vote │
+ │ offline queue (IndexedDB)       │  fields,      │   ├─ commands.ts home voice commands         │
+ │ in-browser parser (same TS)     │  balances,    │   ├─ ledger.ts   balances, cash, totals      │
+ │ service worker                  │  read-back    │   ├─ loans.ts    schedule, payout            │
+ └───────────────┬─────────────────┘               │   ├─ score.ts    Panchsutra                  │
+                 │ audio                           │   ├─ chain.ts    hash chain, verify          │
+                 ▼                                 │   ├─ readback.ts hi/mr/bn/kn/en templates    │
+   /api/stt  ─► Wispr Flow, Sarvam (if keyed)      │   └─ export, minutes, share, groups, cluster │
+   /api/tts  ─► Sarvam Bulbul (if keyed)           │                                              │
+   (503 "key not set" without keys)                │ better-sqlite3 ► /data/hisaabsuno.db         │
+                                                   │ live link only: libsql ► Turso               │
+                                                   │ proxy.ts: cookie ► this browser's group      │
+                                                   └──────────────────────────────────────────────┘
 ```
 
-No LLM anywhere. Money fields come from the deterministic parser, all maths is plain TypeScript in pure modules, and
-the read-back sentence is built from the stored numbers, so what she hears is exactly what is saved. Nothing is saved
-without a read-back and a confirmation. Design decisions are in `docs/DECISIONS.md`, the full spec in `docs/SPEC.md`,
-and the Sarvam API facts (with source URLs) in `docs/SARVAM_FACTS.md`.
+Money fields come from the deterministic parser. STT text, from any engine, is parsed and read back before anything
+is saved. Design decisions are in [`docs/DECISIONS.md`](docs/DECISIONS.md), the Round 3 brief in
+[`docs/R3_SPEC.md`](docs/R3_SPEC.md), and engine API facts with source URLs in
+[`docs/SARVAM_FACTS.md`](docs/SARVAM_FACTS.md) and [`docs/WISPR_FACTS.md`](docs/WISPR_FACTS.md).
 
-## Tests
+## What works without keys
+
+| Feature | No keys (default) | With keys |
+|---|---|---|
+| App, SQLite, demo data with 12 past meetings | works | same |
+| Parser, ledger, loans, score, sealed book, exports, minutes, share links, CRP view, real groups | works | same |
+| Read-back text in five languages | works | same |
+| Typed box, number keypad, offline queue, PWA | works | same |
+| Speech to text | browser Web Speech (Chrome or Edge) | Wispr Flow and Sarvam first, browser last |
+| Read-back voice | browser `speechSynthesis` if the device has a voice for the language, text always shown | Sarvam Bulbul when the browser has no voice |
+| Wispr Flow and Sarvam engines | `/api/stt` and `/api/tts` answer 503 `{"error":"key not set"}`; the chain skips them and falls back | used, with timeout and fallback |
+
+Everything except the Wispr and Sarvam engines works with no keys.
+
+## Environment variables
+
+All optional. Copy `.env.example` to `.env` to use them. Never commit a real key.
+
+| Variable | What it does |
+|---|---|
+| `SARVAM_API_KEY` | turns on Sarvam speech-to-text and text-to-speech |
+| `WISPR_API_KEY` | turns on Wispr Flow speech-to-text (server side only; Wispr access is by approval) |
+| `STT_ORDER` | engines to try first for listening, comma separated. Default `wispr,sarvam,browser`. `browser` always stays as the last fallback |
+| `SARVAM_TTS_MODEL` | Sarvam speech model. Default tries `bulbul:v4-flash`, then `bulbul:v3` |
+| `SHARE_SECRET` | signs passbook share links (8+ characters). If empty, a random secret is made at each start and old links stop working |
+| `DATABASE_PATH` | SQLite file. Docker sets `/data/hisaabsuno.db` (a named volume) |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | live link only: keep data in hosted SQLite so it survives restarts. If Turso is unreachable the app falls back to its local file |
+
+Note: `docker-compose.yml` passes only `SARVAM_API_KEY` into the container. To use the other variables with compose,
+add them under `environment:` there. `/api/health` shows only true or false for each key, never the key.
+
+## How to run
+
+```bash
+docker compose up --build        # http://localhost:3000, no .env needed
+```
+
+The demo group ("Jai Maa Durga SHG", 9 members) loads on first start into a named Docker volume.
 
 ```bash
 npm install
-npm test          # vitest, 266 tests: parser (200+ phrases), ledger, warnings, read-back, voice fallback,
-                  # sandbox isolation, full-meeting e2e
-npm run build
+npm test                          # 1401 tests in 27 files (vitest)
 npm run lint
+npm run build
+
+node scripts/smoke.mjs http://localhost:3000       # full meeting, loans, score, exports, groups, cluster, share
+node scripts/offscript.mjs http://localhost:3000   # 50 odd utterances: no 5xx, no amount the text did not contain
+node scripts/bench/run.mjs                         # voice engine benchmark (needs keys, see scripts/bench/README.md)
 ```
 
-The end-to-end test (`tests/e2e.test.ts`) runs a full meeting through the real route handlers on a temporary SQLite
-file: start, 8 members (an absentee, a correction with history, a name choice, a kisht-or-bachat choice), summary, a cash
-mismatch, close, final balances, the lock, register, passbook and reset.
+`scripts/smoke.mjs` and `scripts/offscript.mjs` also run against the live link. Set `SMOKE_SKIP_CREATE=1` to skip the
+step that creates a real group. The bench has 70 reference phrases across hi, en, mr, bn and kn, and an in-app page
+at `/bench` where a person reads phrases aloud and compares engines.
 
-Against a running app (local or the live link):
+## Project layout
 
-```bash
-node scripts/smoke.mjs http://localhost:3000
 ```
-
-It runs a full meeting through the same API the screen uses (8 members, absentee, fine, interest, Bengali and Marathi
-read-backs), the cash check, close, the register and passbook pages, then checks that a second browser cannot open the
-first one's meeting and that `/api/tts` says "key not set".
+src/app/            pages (home, meeting, summary, register, passbook, loans, score, group, cluster, minutes, bench, /p/<token>)
+src/app/api/        route handlers (meetings, entries, loans, group, export, verify, cluster, share, stt, tts, voice, health)
+src/components/     meeting screen, summary and loan vote, home voice, screens, shared UI
+src/lib/parse/      numbers, lexicon, names, transliteration, entry parser, vote parser (five languages)
+src/lib/voice/      engine chain, browser engines, Wispr and Sarvam clients, engine order, health record
+src/lib/offline/    IndexedDB queue, sync, in-browser parse preview
+src/lib/            ledger, loans, score, chain (hash chain), history (seed), groups, auth, export, minutes, share,
+                    readback, commands, service, db (SQLite or Turso), sandbox (per-browser copies)
+src/proxy.ts        gives each browser its demo-group cookie
+public/             manifest, service worker, icons
+tests/              vitest suites
+scripts/            smoke.mjs, offscript.mjs, bench/
+docs/               SPEC (Round 2), R3_SPEC, DECISIONS, PLAN, SARVAM_FACTS, WISPR_FACTS
+```
 
 ## Live link and hosting
 
-| Part | What we use (free, no time limit) | Why |
+| Part | What we use | Why |
 |---|---|---|
 | App | Render free web service, Docker, Singapore (`render.yaml`) | builds this same Dockerfile; HTTPS, so the mic works |
-| Data | Turso free (hosted SQLite), via `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` set in Render only | Render's free disk is wiped on every restart; Turso keeps the data. Same SQL as local |
-| Awake | a free uptime monitor calls `/api/health` every 10 minutes | Render free sleeps after 15 minutes idle (about a minute to wake). 31 days x 24 h = 744 h, inside Render's 750 free hours a month for one service |
-| Health | `GET /api/health` returns `{ ok, store }` (`turso` or `local`), never the URL or key | for Render's health check and the monitor |
+| Data | Turso free (hosted SQLite) via `TURSO_*` set in Render only | Render's free disk is wiped on restart |
+| Awake | a free uptime monitor calls `/api/health` every 10 minutes | Render free sleeps after 15 minutes idle |
 
-If Turso cannot be reached the app falls back to its local file and keeps working (`store: "local"` on `/api/health`);
-entries then last until the next restart. `docker compose up` never uses Turso and needs no key.
+`GET /api/health` returns `{ ok, store, voice: {sarvam, wispr}, dbMs }`. `docker compose up` never uses Turso.
 
-What the free tiers do **not** change: voice input and read-back run in the browser, the parser and all money maths are
-our own code, so every feature works on the live link. Limits we accept for a demo: one small instance (slow if many
-people use it at once) and Render's free monthly bandwidth. Real groups' money is personal financial data (DPDP Act
-2023): it belongs on a paid plan with backups and logins, not on a free demo tier.
+## Honest limits
 
-## Built for Round 2 vs planned for Round 3
-
-Built and tested now: voice entry with read-back and confirmation, corrections, name and category choices, warnings
-(including an instalment above the loan left), absent, fines, interest, loan requests, agla / pichhla / meeting khatam,
-spoken cash check, close and lock, printable register, spoken passbook, Hindi / Marathi / Bengali read-back text,
-typed box and keypad fallbacks, per-browser demo copies, optional Sarvam engines (code ready, not verified without a key).
-
-## Round 3 roadmap (from SPEC §8)
-
-- Sarvam voices switched on and measured against the browser voice on real accents
-
-- Offline queue and sync
-- Stored audio
-- WhatsApp voice notes
-- Field-worker dashboard for many groups
-- LokOS export
-- Multiple groups and logins (real groups instead of per-browser demo copies)
-- LLM-written meeting minutes
-- Loan approval voting
+- **Kannada wording needs native review.** The templates and number words are ours; a native Kannada speaker has not signed them off. Same care is due for Marathi and Bengali.
+- **Wispr and Sarvam paths are tested with fakes.** No Wispr key existed when this was written and the Sarvam keyed path has not been verified with a real call. Request shapes come from the official docs (`docs/WISPR_FACTS.md`, `docs/SARVAM_FACTS.md`). No engine accuracy or latency number exists yet; `scripts/bench` produces them once keys are added.
+- **Wispr's docs do not name Hindi, Marathi, Bengali or Kannada.** Its quality for them is unknown until the bench runs.
+- **LokOS has no public write API.** We export a file the bookkeeper or CRP uploads or keys in. A direct integration needs the State Mission.
+- **Voice recognition in Chrome needs internet** (Chrome sends audio to its own speech service). Offline, the typed box and keypad carry the meeting and the app says so.
+- **The hash chain is tamper-evident, not tamper-proof** against someone with full database access.
+- **The demo copy is not a login.** Real groups use a 4-digit PIN with a rate limit. Real members' money is personal financial data (DPDP Act 2023) and belongs on a paid host with backups, not a free demo tier.
+- **Expected cash can show as net cash out** when loans paid out exceed collections, because the app does not track the cash box between meetings.
+- One small free instance: slow if many people use it at once.
