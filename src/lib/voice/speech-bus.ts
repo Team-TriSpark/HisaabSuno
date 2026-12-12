@@ -8,6 +8,7 @@ type Cancel = () => void;
 
 const active = new Map<number, Cancel>();
 const subs = new Set<() => void>();
+const stopSubs = new Set<() => void>();
 let next = 1;
 
 function emit() {
@@ -40,6 +41,13 @@ export function stopAllSpeech(): void {
   }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   emit();
+  stopSubs.forEach((f) => {
+    try {
+      f();
+    } catch {
+      /* a listener must not break stop */
+    }
+  });
 }
 
 export function isSpeaking(): boolean {
@@ -50,5 +58,13 @@ export function subscribeSpeech(cb: () => void): () => void {
   subs.add(cb);
   return () => {
     subs.delete(cb);
+  };
+}
+
+/** Fires after every stopAllSpeech(), so flows that await speech and then carry on (open the mic, move on) can give up. */
+export function onSpeechStopped(cb: () => void): () => void {
+  stopSubs.add(cb);
+  return () => {
+    stopSubs.delete(cb);
   };
 }

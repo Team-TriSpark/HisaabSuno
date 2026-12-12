@@ -31,6 +31,8 @@ export interface ListenOptions {
   maxMs?: number;
   /** names and terms to bias the server engines toward (roster first names, "बचत", "किस्त"...). Ignored by the browser. */
   hints?: string[];
+  /** the server engines call this when the recording ends and the upload starts ("working" state) */
+  onRecorded?: () => void;
 }
 
 export interface SpeechInput {

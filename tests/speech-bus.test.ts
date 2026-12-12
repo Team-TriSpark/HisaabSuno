@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { beginSpeech, endSpeech, isSpeaking, stopAllSpeech, subscribeSpeech } from '@/lib/voice/speech-bus';
+import { beginSpeech, endSpeech, isSpeaking, onSpeechStopped, stopAllSpeech, subscribeSpeech } from '@/lib/voice/speech-bus';
 import { pickVoice, voiceScore } from '@/lib/voice/browser';
 
 describe('speech bus', () => {
@@ -43,5 +43,21 @@ describe('natural voice ranking', () => {
     expect(pickVoice(list, 'hi-IN')?.name).toContain('Swara');
     expect(pickVoice(list.slice(0, 2), 'hi-IN')?.name).toBe('Google हिन्दी');
     expect(pickVoice(list, 'mr-IN')?.name).toContain('Swara');
+  });
+
+  it('onSpeechStopped fires on stopAllSpeech until unsubscribed, and survives a throwing listener', () => {
+    const a = vi.fn(() => {
+      throw new Error('bad');
+    });
+    const b = vi.fn();
+    const offA = onSpeechStopped(a);
+    const offB = onSpeechStopped(b);
+    stopAllSpeech();
+    expect(a).toHaveBeenCalledOnce();
+    expect(b).toHaveBeenCalledOnce();
+    offA();
+    offB();
+    stopAllSpeech();
+    expect(b).toHaveBeenCalledOnce();
   });
 });

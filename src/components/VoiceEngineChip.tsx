@@ -5,11 +5,11 @@ import { Bi } from "./Bi";
 
 /** "Voice engine: Browser (free) / Sarvam". Reads /api/voice. */
 export function VoiceEngineChip() {
-  const [engine, setEngine] = useState<"browser" | "sarvam" | null>(null);
+  const [engine, setEngine] = useState<"browser" | "sarvam" | "wispr" | null>(null);
   useEffect(() => {
     fetch("/api/voice")
       .then((r) => r.json())
-      .then((j) => setEngine(j.engine === "sarvam" ? "sarvam" : "browser"))
+      .then((j) => setEngine(j.engine === "sarvam" || j.engine === "wispr" ? j.engine : "browser"))
       .catch(() => setEngine("browser"));
   }, []);
   return (
@@ -21,7 +21,7 @@ export function VoiceEngineChip() {
         className="text-right font-semibold text-green-dark"
         aria-live="polite"
       >
-        {engine === null ? "…" : engine === "sarvam" ? "Sarvam" : "Browser (free)"}
+        {engine === null ? "…" : engine === "sarvam" ? "Sarvam" : engine === "wispr" ? "Wispr Flow" : "Browser (free)"}
       </span>
     </div>
   );

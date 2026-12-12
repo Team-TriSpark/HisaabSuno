@@ -94,6 +94,11 @@ export class ServerSpeechInput implements SpeechInput {
       const name = (e as { name?: string }).name;
       throw new VoiceError(name === 'NotAllowedError' || name === 'SecurityError' ? 'not-allowed' : 'audio-capture');
     }
+    if (this.discard) {
+      // abort() ran while the permission prompt / device was opening: do not record, release the mic
+      stream.getTracks().forEach((t) => t.stop());
+      return '';
+    }
     this.stream = stream;
     const chunks: Blob[] = [];
     const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
@@ -114,6 +119,7 @@ export class ServerSpeechInput implements SpeechInput {
     this.recorder = null;
     this.stream = null;
     if (this.discard || chunks.length === 0) return '';
+    opts.onRecorded?.();
 
     const raw = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
     const clip = await toWav16k(raw);
