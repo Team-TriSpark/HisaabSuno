@@ -83,12 +83,18 @@ export default async function Home() {
           <div className="page-action">
             <StartMeetingButton resume={h.openMeeting?.id} />
             {h.openMeeting && (
-              <p className="book-note text-center">
-                <Bi
-                  hi={<>{dateLabel(h.openMeeting.date)} की मीटिंग खुली है</>}
-                  en={<>The meeting of {dateLabel(h.openMeeting.date)} is open. Resume it, or finish it from the summary.</>}
-                />
-              </p>
+              <>
+                {/* closing posts the balances; it lives on the summary, which was two taps deep and easy to miss */}
+                <Link href={`/meeting/${h.openMeeting.id}/summary`} className="btn btn-ghost w-full">
+                  <Bi hi="मीटिंग का हिसाब देखें और बंद करें" en="See the summary and close the meeting" />
+                </Link>
+                <p className="book-note text-center">
+                  <Bi
+                    hi={<>{dateLabel(h.openMeeting.date)} की मीटिंग खुली है। बंद करने पर सबकी बचत और लोन पक्के होंगे।</>}
+                    en={<>The meeting of {dateLabel(h.openMeeting.date)} is open. Closing it makes everyone&apos;s balances final.</>}
+                  />
+                </p>
+              </>
             )}
           </div>
         </div>
