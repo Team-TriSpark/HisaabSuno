@@ -147,12 +147,13 @@ All optional. Copy `.env.example` to `.env` to use them. Never commit a real key
 | `WISPR_API_KEY` | turns on Wispr Flow speech-to-text (server side only; Wispr access is by approval) |
 | `STT_ORDER` | engines to try first for listening, comma separated. Default `wispr,sarvam,browser`. `browser` always stays as the last fallback |
 | `SARVAM_TTS_MODEL` | Sarvam speech model. Default tries `bulbul:v4-flash`, then `bulbul:v3` |
+| `TTS_ORDER` | read-back voices to try, comma separated. Default `browser,sarvam` (free voices first) |
 | `SHARE_SECRET` | signs passbook share links (8+ characters). If empty, a random secret is made at each start and old links stop working |
 | `DATABASE_PATH` | SQLite file. Docker sets `/data/hisaabsuno.db` (a named volume) |
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | live link only: keep data in hosted SQLite so it survives restarts. If Turso is unreachable the app falls back to its local file |
 
-Note: `docker-compose.yml` passes only `SARVAM_API_KEY` into the container. To use the other variables with compose,
-add them under `environment:` there. `/api/health` shows only true or false for each key, never the key.
+`docker compose` passes every variable above from your `.env` into the container. `/api/health` shows only true or
+false for each key, never the key.
 
 ## How to run
 

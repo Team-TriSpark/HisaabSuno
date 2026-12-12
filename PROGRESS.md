@@ -35,8 +35,7 @@ submission (tag `r2-submission`) and was not touched.
 1. Deploy `dev` to the live link; run `node scripts/smoke.mjs` and `node scripts/offscript.mjs` against it
    (`SMOKE_SKIP_CREATE=1` on the live link).
 2. If Wispr or Sarvam keys arrive: run `scripts/bench`, set `STT_ORDER` from the result, update the "Honest limits".
-3. `docker-compose.yml` passes only `SARVAM_API_KEY`; add `WISPR_API_KEY`, `STT_ORDER`, `SHARE_SECRET` to it if the
-   keys are used with compose. `.env.example` lists `WISPR_API_KEY` and `STT_ORDER` twice; tidy it.
+3. Done: `docker-compose.yml` passes every voice and share variable; `.env.example` tidied (adds `TTS_ORDER`).
 4. Native-speaker review of the Kannada read-back.
 5. Clean-clone `docker compose up` by a teammate; record the final demo video.
 

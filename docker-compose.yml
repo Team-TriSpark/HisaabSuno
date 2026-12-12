@@ -1,12 +1,17 @@
 # One command: docker compose up --build
-# Works with no .env file and no keys. SARVAM_API_KEY is optional (see .env.example).
+# Works with no .env file and no keys. Every variable below is optional (see .env.example).
 services:
   app:
     build: .
     ports:
       - "3000:3000"
     environment:
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-}
+      STT_ORDER: ${STT_ORDER:-}
+      TTS_ORDER: ${TTS_ORDER:-}
+      SHARE_SECRET: ${SHARE_SECRET:-}
       DATABASE_PATH: /data/hisaabsuno.db
     volumes:
       - hisaab-data:/data
