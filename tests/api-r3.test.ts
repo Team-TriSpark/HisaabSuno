@@ -608,6 +608,35 @@ describe('A9 share link', () => {
   });
 });
 
+describe('absurd amounts fail soft', () => {
+  let mid = 0;
+  let member = 0;
+  beforeAll(async () => {
+    jar.base = undefined;
+    jar.value = undefined;
+    await R.reset.POST();
+    mid = (await j(await R.meetings.POST())).body.meeting.id;
+    member = (await j(await R.meeting.GET(get(), ctx(mid)))).body.members[0].id;
+  });
+  it('a spoken figure above 10 crore is a 422 with a plain message, not a read-back', async () => {
+    const r = await j(await R.parse.POST(post({ memberId: member, text: '99999999999999999999 bachat' }), ctx(mid)));
+    expect(r.status).toBe(422);
+    expect(r.body.error).toMatch(/say it again or type it/);
+  });
+  it('the same figure typed on the keypad is refused too', async () => {
+    expect((await j(await R.parse.POST(post({ memberId: member, fields: { savings: 1e20 } }), ctx(mid)))).status).toBe(422);
+  });
+  it('saving it is a 400 and nothing is stored', async () => {
+    const r = await j(await R.entries.POST(post({ memberId: member, fields: { savings: 100_000_001 } }), ctx(mid)));
+    expect(r.status).toBe(400);
+    expect(getDb().prepare('SELECT COUNT(*) AS n FROM entries WHERE meeting_id = ?').get(mid)).toEqual({ n: 0 });
+  });
+  it('the limit itself is allowed', async () => {
+    const r = await j(await R.parse.POST(post({ memberId: member, fields: { savings: 100_000_000 } }), ctx(mid)));
+    expect(r.status).toBe(200);
+  });
+});
+
 describe('A10 health', () => {
   it('reports voice keys as booleans and the db latency', async () => {
     delete process.env.SARVAM_API_KEY;

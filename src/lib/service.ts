@@ -31,7 +31,7 @@ import {
   warningTextEn,
   type Readback,
 } from './readback';
-import type { EntryFields, GroupInfo, Lang, ProjectedBalances, RosterMember, Warning } from './types';
+import { MONEY_FIELDS, type EntryFields, type GroupInfo, type Lang, type ProjectedBalances, type RosterMember, type Warning } from './types';
 
 export { ServiceError };
 
@@ -274,6 +274,10 @@ export function previewEntry(db: DB, meetingId: number, input: PreviewInput): Pr
 
   const merged = input.fields ? spoken : mergeFields(base, spoken);
   const fields = completeFields(merged);
+  // an absurd figure is a mis-hearing (or a joke): ask again rather than read it back or offer to save it
+  if (MONEY_FIELDS.some((k) => fields[k] > MAX_AMOUNT)) {
+    throw new ServiceError(422, `that amount is more than ${MAX_AMOUNT.toLocaleString('en-IN')} rupees; please say it again or type it`);
+  }
   if (needs || targetId === null) {
     return { ...emptyPreview(parse, current), memberId: targetId, fields, needs, warnings: extraWarnings, warningTexts: warningTexts(extraWarnings) };
   }
@@ -334,6 +338,9 @@ export interface SaveInput {
   clientId?: string;
 }
 
+/** Largest rupee figure one entry field may hold (the cash count has the same limit). */
+export const MAX_AMOUNT = 100_000_000;
+
 const CLIENT_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
@@ -357,7 +364,7 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
   if (!member) throw new ServiceError(400, 'unknown member');
   for (const [k, v] of Object.entries(input.fields ?? {})) {
     if (k === 'absent') continue;
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || !Number.isInteger(v)) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || !Number.isInteger(v) || v > MAX_AMOUNT) {
       throw new ServiceError(400, `invalid amount for ${k}`);
     }
   }
