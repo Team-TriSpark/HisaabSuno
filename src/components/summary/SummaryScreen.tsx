@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { LockIcon, SpeakerIcon, WarnIcon } from "@/components/Icons";
 import { MicButton } from "@/components/meeting/MicButton";
 import type { summary as summaryFn } from "@/lib/service";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
 import { useVoice } from "@/lib/voice/useVoice";
+import { LoanVote } from "@/components/loans/LoanVote";
+import { api, type Loan } from "@/lib/client/api";
 
 type Summary = ReturnType<typeof summaryFn>;
 
@@ -115,6 +117,22 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
     }
   }
 
+  // loan requests from this meeting, waiting for the group's vote (hidden when the loans API is not deployed)
+  const [requests, setRequests] = useState<Loan[]>([]);
+  const [loansSoon, setLoansSoon] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    void api.loans().then((r) => {
+      if (!alive) return;
+      if (r.ok) setRequests(r.data.loans.filter((l) => l.status === "requested" && (l.requestedMeetingId === id || l.requestedMeetingId === null)));
+      else if (r.missing) setLoansSoon(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [open, id]);
+
   const tiles = [
     { hi: "बचत", en: "Savings", v: s.totals.savings },
     { hi: "किस्त", en: "Instalments", v: s.totals.instalment },
@@ -206,6 +224,28 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
               </div>
             </section>
           )}
+          {open && requests.length > 0 && (
+            <section aria-label="Loan vote">
+              <h2 className="!text-lg mb-3">
+                <Bi hi={`लोन पर वोट (${requests.length})`} en={`Vote on loans (${requests.length})`} />
+              </h2>
+              <LoanVote
+                requests={requests}
+                meetingId={id}
+                onDecided={(loan) => {
+                  setRequests((rs) => rs.filter((r) => r.id !== loan.id));
+                  void refresh();
+                }}
+              />
+            </section>
+          )}
+          {open && loansSoon && s.totals.loanRequest > 0 && (
+            <p className="well text-sm">
+              <span>
+                <Bi hi="लोन पर वोट जल्द आ रहा है। अभी माँग रजिस्टर में दर्ज है।" en="Voting on loans is coming soon. The request is recorded in the register." />
+              </span>
+            </p>
+          )}
           <section className="cash" aria-label="Cash check">
             <h2 className="cash-q">
               <Bi hi="हाथ में कितना कैश है?" en="How much cash is in hand?" />
@@ -288,6 +328,9 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
               <div className="grid gap-2">
                 <Link href={`/meetings/${id}/register`} className="btn btn-primary on-dark !min-h-16">
                   <Bi hi="रजिस्टर देखें और छापें" en="View and print register" />
+                </Link>
+                <Link href={`/meetings/${id}/minutes`} className="btn btn-ghost">
+                  <Bi hi="कार्यवाही (मिनट्स) सुनें" en="Hear the minutes" />
                 </Link>
                 <Link href="/" className="btn btn-ghost">
                   <Bi hi="होम" en="Home" />
