@@ -11,6 +11,8 @@ with numbers, not with a guess. Everything here is for measuring; nothing in the
 | `make-audio.mjs` | Speaks every phrase with Sarvam Bulbul and saves 16 kHz WAV files to `bench/audio/<id>.wav` (git-ignored). Needs `SARVAM_API_KEY`. |
 | `run.mjs` | Sends each WAV to each keyed engine and scores it. Writes `bench/results.json` and `bench/results.md`. |
 | `score.mjs` | The pure maths: WER, CER, percentiles, exact field match, roster. Tested in `tests/bench.test.ts`. |
+| `make-audio-edge.py` | Same 70 phrases in Microsoft Edge neural voices (`pip install edge-tts`, ffmpeg) to `bench/audio-edge/`, so Sarvam is not only tested on its own voice. |
+| `whisper-local.py` | Free, self-hosted baseline: faster-whisper on CPU, writes `bench/transcripts/whisper-<model>.json`. |
 | `load.mjs` | Reads `.env` (never prints it) and loads the app's own TypeScript through Vite, so the bench runs the shipped parser and clients. |
 
 ## Run it
@@ -30,6 +32,10 @@ That is the ceiling; it is 70 of 70 and `tests/bench.test.ts` keeps it there.
 An engine with no key is skipped and the report lists it under "Skipped". If neither key is set, the run still
 writes the reference row and says plainly that no engine was measured.
 
+Saved transcripts: a live run saves each engine's transcripts to `bench/transcripts/<engine>.json`
+(`<engine>@<folder>.json` for another audio set). `--cached` scores those files instead of calling the engine, so a
+paid engine is not billed twice. Latest results and the decision: `docs/VOICE_ENGINES.md`.
+
 ## Read the numbers honestly
 
 - `make-audio.mjs` is synthetic speech. Engines read it better than a real voice in a market hall. Treat that run as a
@@ -40,8 +46,8 @@ writes the reference row and says plainly that no engine was measured.
   because it is what decides whether a wrong amount gets saved or the app asks again.
 - Wispr's docs do not name Hindi, Marathi, Bengali or Kannada among their languages (they say "100+"), so its quality
   for them is unknown until this runs. See `docs/WISPR_FACTS.md`.
-- No key was available when this was written, so the committed code has been exercised with fake responses only
-  (`tests/voice-chain.test.ts`) and with a bogus key to check the failure path. No real engine number exists yet.
+- Sarvam was measured with a real key on 2026-12-12 (`bench/results.md`, `docs/VOICE_ENGINES.md`). Wispr has no key
+  yet, so its client is exercised with fake responses only (`tests/voice-chain.test.ts`).
 
 ## Contract for the `/bench` page (UI)
 

@@ -71,3 +71,17 @@ credit at signup. Reading the read-back with the free browser voice (our first T
 | Real call with a key | **not verified with a real call** (no key was available). Run `node scripts/bench/make-audio.mjs` then `run.mjs` when one is. |
 
 If a key is supplied later, log the real call ids in `docs/SANDBOX_LOG.md`.
+
+## Price and limits (read 2026-12-12)
+
+Read from https://www.sarvam.ai/api-pricing and https://docs.sarvam.ai/api-reference-docs/getting-started/ratelimits
+on 2026-12-12 by a research pass; re-check before quoting a number to anyone outside the team.
+
+- Speech-to-text (Saaras): about Rs 30 per hour of audio (Rs 0.49 to 0.50 a minute), billed per second.
+- Text-to-speech: Bulbul v3 Rs 30 per 10,000 characters; Bulbul v4 Flash Rs 20 per 10,000.
+- Sign-up credit: Rs 100, which is about 200 minutes of speech-to-text. Pay-as-you-go limit 150 requests a minute.
+- Startup Program: 6 to 12 months of credits (amount not published), with a "Powered by Sarvam" badge.
+  https://www.sarvam.ai/startup-program
+- What this means for us: one SHG uses about 16 minutes of speech a month (15 members, about 4 spoken entries each a
+  week, 4 s each, with retries), so about Rs 8 per group per month. The live link caps Sarvam per day
+  (`SARVAM_STT_SECONDS_PER_DAY`, `SARVAM_TTS_CHARS_PER_DAY`, `src/lib/voice/budget.ts`).

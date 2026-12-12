@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Voice bench: how well does each speech engine hear SHG entries, and how well does our parser read what it heard?
 //
-//   node scripts/bench/run.mjs [--engines sarvam,wispr] [--lang hi,kn] [--limit 20] [--audio bench/audio]
+//   node scripts/bench/run.mjs [--engines sarvam,wispr] [--lang hi,kn] [--limit 20] [--audio bench/audio] [--cached]
+//
+// --cached scores saved transcripts (bench/transcripts/<engine>.json, {id: {text, ms}}) instead of calling the
+// engine, so a paid engine is not billed again (a set other than bench/audio uses <engine>@<folder>.json); any engine name works this way (e.g. whisper-small, written by
+// scripts/bench/whisper-local.py). A live run of sarvam or wispr also saves its transcripts there.
 //
 // For each keyed engine and each phrase with a WAV file in the audio folder:
 //   - transcript quality: WER and CER against the reference text
@@ -52,7 +56,26 @@ async function callEngine(engine, blob, tag) {
   return app.wispr.wisprTranscribe(blob, tag, keys.wispr, { signal });
 }
 
+const cacheDir = path.join(ROOT, 'bench/transcripts');
+// transcripts of another audio set are kept apart: sarvam.json (bench/audio), sarvam@audio-edge.json, ...
+const audioTag = path.basename(audioDir) === 'audio' ? '' : `@${path.basename(audioDir)}`;
 for (const engine of wantEngines) {
+  const cacheFile = path.join(cacheDir, `${engine}${audioTag}.json`);
+  if (args.cached || (engine !== 'sarvam' && engine !== 'wispr')) {
+    if (!existsSync(cacheFile)) {
+      skipped.push({ engine, reason: `no saved transcripts at ${path.relative(ROOT, cacheFile)}` });
+      continue;
+    }
+    const saved = JSON.parse(readFileSync(cacheFile, 'utf8'));
+    const rows = phrases
+      .filter((p) => saved[p.id])
+      .map((p) => {
+        const { text: transcript, ms } = saved[p.id];
+        return { id: p.id, lang: p.lang, text: p.text, transcript, wer: wer(p.text, transcript), cer: cer(p.text, transcript), ms, ...read(transcript, p) };
+      });
+    engines.push({ engine, note: `${rows.length} of ${phrases.length} phrases, saved transcripts (${path.relative(ROOT, cacheFile)})`, rows });
+    continue;
+  }
   if (engine !== 'sarvam' && engine !== 'wispr') {
     skipped.push({ engine, reason: 'unknown engine (use sarvam or wispr)' });
     continue;
@@ -83,17 +106,27 @@ for (const engine of wantEngines) {
   }
   process.stdout.write('\n');
   engines.push({ engine, note: `${withAudio.length} of ${phrases.length} phrases had audio`, rows });
+  mkdirSync(cacheDir, { recursive: true });
+  writeFileSync(cacheFile, JSON.stringify(Object.fromEntries(rows.filter((r) => !r.error).map((r) => [r.id, { text: r.transcript, ms: r.ms }])), null, 1) + '\n');
 }
 await app.close();
 
 // 3. report
+/**
+ * The dangerous miss: the parser read an entry with amounts that are wrong, and did not ask again. Read-back still
+ * stands between this and the book, but it is the number to keep at zero. A miss that asks back or reads nothing is safe.
+ */
+function confidentWrong(rows) {
+  return rows.filter((x) => !x.ok && !x.error && x.intent === 'entry' && !x.asked && x.fields && Object.keys(x.fields).length > 0).length;
+}
+
 const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
 const ms = (x) => (x == null ? 'n/a' : `${x} ms`);
 const results = {
   generatedAt: new Date().toISOString(),
   phraseCount: phrases.length,
   audioDir: path.relative(ROOT, audioDir),
-  engines: engines.map((e) => ({ engine: e.engine, note: e.note, summary: summarizeRows(e.rows), rows: e.rows })),
+  engines: engines.map((e) => ({ engine: e.engine, note: e.note, summary: { ...summarizeRows(e.rows), confidentWrong: confidentWrong(e.rows) }, rows: e.rows })),
   skipped,
 };
 const outDir = path.join(ROOT, 'bench');
@@ -107,12 +140,12 @@ function toMarkdown(r) {
   L.push(`Run ${r.generatedAt}. ${r.phraseCount} reference phrases (hi, mr, bn, kn, en), audio from \`${r.audioDir}\`.`, '');
   const measured = r.engines.filter((e) => e.engine !== 'reference');
   if (measured.length === 0) L.push('**No speech engine was measured in this run.** Only the parser ceiling below is real; see "Skipped".', '');
-  L.push('| Engine | Clips | Failed | WER | CER | Field accuracy | p50 | p95 |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
+  L.push('| Engine | Clips | Failed | WER | CER | Field accuracy | Confident wrong | p50 | p95 |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
   for (const e of r.engines) {
     const s = e.summary;
-    L.push(`| ${e.engine} | ${s.n} | ${s.failed} | ${pct(s.wer)} | ${pct(s.cer)} | ${pct(s.fieldAccuracy)} | ${ms(s.p50)} | ${ms(s.p95)} |`);
+    L.push(`| ${e.engine} | ${s.n} | ${s.failed} | ${pct(s.wer)} | ${pct(s.cer)} | ${pct(s.fieldAccuracy)} | ${s.confidentWrong} | ${ms(s.p50)} | ${ms(s.p95)} |`);
   }
-  L.push('', 'Field accuracy = our parser, run on the transcript, gives exactly the expected member and amounts. A failed call counts as a miss.', '');
+  L.push('', 'Field accuracy = our parser, run on the transcript, gives exactly the expected member and amounts. A failed call counts as a miss.', 'Confident wrong = the parser read amounts that are wrong and did not ask again (read-back is then the only guard). Keep it at 0.', '');
   for (const e of r.engines) L.push(`- **${e.engine}**: ${e.note}`);
   L.push('');
   for (const e of r.engines) {
@@ -136,7 +169,7 @@ function toMarkdown(r) {
 
 for (const e of results.engines) {
   const s = e.summary;
-  console.log(`${e.engine.padEnd(9)} n=${s.n} failed=${s.failed} WER=${pct(s.wer)} CER=${pct(s.cer)} fields=${pct(s.fieldAccuracy)} p50=${ms(s.p50)} p95=${ms(s.p95)}`);
+  console.log(`${e.engine.padEnd(9)} n=${s.n} failed=${s.failed} WER=${pct(s.wer)} CER=${pct(s.cer)} fields=${pct(s.fieldAccuracy)} confidentWrong=${s.confidentWrong} p50=${ms(s.p50)} p95=${ms(s.p95)}`);
 }
 for (const s of skipped) console.log(`skipped ${s.engine}: ${s.reason}`);
 console.log('wrote bench/results.json and bench/results.md');

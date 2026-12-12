@@ -1,0 +1,5718 @@
+{
+  "generatedAt": "2026-12-12T17:36:50.066Z",
+  "phraseCount": 70,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 70,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "hi": {
+            "n": 22,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          },
+          "en": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          },
+          "mr": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          },
+          "bn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          },
+          "kn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "hi-01",
+          "lang": "hi",
+          "text": "सौ बचत",
+          "transcript": "सौ बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-02",
+          "lang": "hi",
+          "text": "सौ बचत पांच सौ किस्त",
+          "transcript": "सौ बचत पांच सौ किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-03",
+          "lang": "hi",
+          "text": "सुनीता जी सौ बचत",
+          "transcript": "सुनीता जी सौ बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-04",
+          "lang": "hi",
+          "text": "पांच सौ किस्त",
+          "transcript": "पांच सौ किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-05",
+          "lang": "hi",
+          "text": "पचास ब्याज",
+          "transcript": "पचास ब्याज",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-06",
+          "lang": "hi",
+          "text": "बीस जुर्माना",
+          "transcript": "बीस जुर्माना",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-07",
+          "lang": "hi",
+          "text": "दो हज़ार बचत",
+          "transcript": "दो हज़ार बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-08",
+          "lang": "hi",
+          "text": "डेढ़ हज़ार किस्त",
+          "transcript": "डेढ़ हज़ार किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-09",
+          "lang": "hi",
+          "text": "साढ़े तीन सौ किस्त",
+          "transcript": "साढ़े तीन सौ किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-10",
+          "lang": "hi",
+          "text": "ढाई सौ किस्त",
+          "transcript": "ढाई सौ किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-11",
+          "lang": "hi",
+          "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "transcript": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-12",
+          "lang": "hi",
+          "text": "रेखा आज नहीं आई",
+          "transcript": "रेखा आज नहीं आई",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-13",
+          "lang": "hi",
+          "text": "रेखा को पांच हज़ार का लोन चाहिए",
+          "transcript": "रेखा को पांच हज़ार का लोन चाहिए",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-14",
+          "lang": "hi",
+          "text": "सुनीता ने पांच सौ किस्त दी",
+          "transcript": "सुनीता ने पांच सौ किस्त दी",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-15",
+          "lang": "hi",
+          "text": "बारह सौ किस्त",
+          "transcript": "बारह सौ किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-16",
+          "lang": "hi",
+          "text": "पच्चीस बचत",
+          "transcript": "पच्चीस बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-17",
+          "lang": "hi",
+          "text": "पैंतालीस बचत",
+          "transcript": "पैंतालीस बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 45
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-18",
+          "lang": "hi",
+          "text": "सत्तर किस्त",
+          "transcript": "सत्तर किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 70
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-19",
+          "lang": "hi",
+          "text": "निन्यानवे बचत",
+          "transcript": "निन्यानवे बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 99
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-20",
+          "lang": "hi",
+          "text": "दो सौ पचास किस्त",
+          "transcript": "दो सौ पचास किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-21",
+          "lang": "hi",
+          "text": "sau bachat paanch sau kisht",
+          "transcript": "sau bachat paanch sau kisht",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-22",
+          "lang": "hi",
+          "text": "paanch sau kisht",
+          "transcript": "paanch sau kisht",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-01",
+          "lang": "en",
+          "text": "savings hundred, kisht five hundred",
+          "transcript": "savings hundred, kisht five hundred",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-02",
+          "lang": "en",
+          "text": "hundred rupees savings",
+          "transcript": "hundred rupees savings",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "en-03",
+          "lang": "en",
+          "text": "paid five hundred as installment",
+          "transcript": "paid five hundred as installment",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-04",
+          "lang": "en",
+          "text": "500 rupees fine",
+          "transcript": "500 rupees fine",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-05",
+          "lang": "en",
+          "text": "fifty fine",
+          "transcript": "fifty fine",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "en-06",
+          "lang": "en",
+          "text": "twenty five savings",
+          "transcript": "twenty five savings",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "en-07",
+          "lang": "en",
+          "text": "one thousand two hundred instalment",
+          "transcript": "one thousand two hundred instalment",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "en-08",
+          "lang": "en",
+          "text": "two thousand savings",
+          "transcript": "two thousand savings",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-09",
+          "lang": "en",
+          "text": "Sunita paid hundred savings and five hundred instalment",
+          "transcript": "Sunita paid hundred savings and five hundred instalment",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-10",
+          "lang": "en",
+          "text": "rekha did not come",
+          "transcript": "rekha did not come",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "en-11",
+          "lang": "en",
+          "text": "ten thousand loan needed",
+          "transcript": "ten thousand loan needed",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "loanRequest": 10000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-12",
+          "lang": "en",
+          "text": "savings 100 interest 35",
+          "transcript": "savings 100 interest 35",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-01",
+          "lang": "mr",
+          "text": "शंभर बचत पाचशे हप्ता",
+          "transcript": "शंभर बचत पाचशे हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-02",
+          "lang": "mr",
+          "text": "मीना शंभर बचत पाचशे हप्ता",
+          "transcript": "मीना शंभर बचत पाचशे हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-03",
+          "lang": "mr",
+          "text": "साडेतीनशे हप्ता",
+          "transcript": "साडेतीनशे हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-04",
+          "lang": "mr",
+          "text": "दीड हजार हप्ता",
+          "transcript": "दीड हजार हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-05",
+          "lang": "mr",
+          "text": "अडीच हजार हप्ता",
+          "transcript": "अडीच हजार हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 2500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-06",
+          "lang": "mr",
+          "text": "दोन हजार पाचशे हप्ता",
+          "transcript": "दोन हजार पाचशे हप्ता",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 2500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-07",
+          "lang": "mr",
+          "text": "मीना आज आली नाही",
+          "transcript": "मीना आज आली नाही",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-08",
+          "lang": "mr",
+          "text": "पाच हजार कर्ज हवे",
+          "transcript": "पाच हजार कर्ज हवे",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-09",
+          "lang": "mr",
+          "text": "पन्नास व्याज",
+          "transcript": "पन्नास व्याज",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-10",
+          "lang": "mr",
+          "text": "वीस दंड",
+          "transcript": "वीस दंड",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-11",
+          "lang": "mr",
+          "text": "दोनशे बचत",
+          "transcript": "दोनशे बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-12",
+          "lang": "mr",
+          "text": "शंभर बचत",
+          "transcript": "शंभर बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-01",
+          "lang": "bn",
+          "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-02",
+          "lang": "bn",
+          "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-03",
+          "lang": "bn",
+          "text": "সঞ্চয় একশো",
+          "transcript": "সঞ্চয় একশো",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-04",
+          "lang": "bn",
+          "text": "পঞ্চাশ সুদ",
+          "transcript": "পঞ্চাশ সুদ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-05",
+          "lang": "bn",
+          "text": "পঞ্চাশ জরিমানা",
+          "transcript": "পঞ্চাশ জরিমানা",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-06",
+          "lang": "bn",
+          "text": "সাড়ে তিনশো কিস্তি",
+          "transcript": "সাড়ে তিনশো কিস্তি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-07",
+          "lang": "bn",
+          "text": "দেড় হাজার কিস্তি",
+          "transcript": "দেড় হাজার কিস্তি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-08",
+          "lang": "bn",
+          "text": "আড়াইশো কিস্তি",
+          "transcript": "আড়াইশো কিস্তি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-09",
+          "lang": "bn",
+          "text": "দুশো সঞ্চয়",
+          "transcript": "দুশো সঞ্চয়",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-10",
+          "lang": "bn",
+          "text": "দুই হাজার সঞ্চয়",
+          "transcript": "দুই হাজার সঞ্চয়",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-11",
+          "lang": "bn",
+          "text": "গীতা আজ আসেনি",
+          "transcript": "গীতা আজ আসেনি",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-12",
+          "lang": "bn",
+          "text": "পাঁচ হাজার টাকা ঋণ চাই",
+          "transcript": "পাঁচ হাজার টাকা ঋণ চাই",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-01",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-02",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-03",
+          "lang": "kn",
+          "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "transcript": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-04",
+          "lang": "kn",
+          "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "transcript": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-05",
+          "lang": "kn",
+          "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "transcript": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-06",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-07",
+          "lang": "kn",
+          "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "transcript": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-08",
+          "lang": "kn",
+          "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "transcript": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-09",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "transcript": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-10",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-11",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "transcript": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-12",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "transcript": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "sarvam",
+      "note": "70 of 70 phrases, saved transcripts (bench\\transcripts\\sarvam.json)",
+      "summary": {
+        "n": 70,
+        "failed": 0,
+        "wer": 0.4850340136054421,
+        "cer": 0.4363569809842887,
+        "fieldAccuracy": 0.9714285714285714,
+        "p50": 197,
+        "p95": 293,
+        "byLang": {
+          "hi": {
+            "n": 22,
+            "failed": 0,
+            "wer": 0.5591991341991341,
+            "cer": 0.5074004481995684,
+            "fieldAccuracy": 1
+          },
+          "en": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.47222222222222227,
+            "cer": 0.41740623282805944,
+            "fieldAccuracy": 0.9166666666666666
+          },
+          "mr": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.44305555555555554,
+            "cer": 0.4042024587612823,
+            "fieldAccuracy": 0.9166666666666666
+          },
+          "bn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.48333333333333334,
+            "cer": 0.4337974457459752,
+            "fieldAccuracy": 1
+          },
+          "kn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.4055555555555556,
+            "cer": 0.3597754300404917,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "hi-01",
+          "lang": "hi",
+          "text": "सौ बचत",
+          "transcript": "100 बचत।",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 2362,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-02",
+          "lang": "hi",
+          "text": "सौ बचत पांच सौ किस्त",
+          "transcript": "100 बचत, 500 किस्त।",
+          "wer": 0.6,
+          "cer": 0.5,
+          "ms": 293,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-03",
+          "lang": "hi",
+          "text": "सुनीता जी सौ बचत",
+          "transcript": "सुनीता जी, 100 बचत।",
+          "wer": 0.25,
+          "cer": 0.1875,
+          "ms": 218,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-04",
+          "lang": "hi",
+          "text": "पांच सौ किस्त",
+          "transcript": "500 किस्त।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5384615384615384,
+          "ms": 172,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-05",
+          "lang": "hi",
+          "text": "पचास ब्याज",
+          "transcript": "50 ब्याज।",
+          "wer": 0.5,
+          "cer": 0.4,
+          "ms": 195,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-06",
+          "lang": "hi",
+          "text": "बीस जुर्माना",
+          "transcript": "20 जुर्माना।",
+          "wer": 0.5,
+          "cer": 0.25,
+          "ms": 159,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-07",
+          "lang": "hi",
+          "text": "दो हज़ार बचत",
+          "transcript": "2000 बचत।",
+          "wer": 0.6666666666666666,
+          "cer": 0.6666666666666666,
+          "ms": 352,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-08",
+          "lang": "hi",
+          "text": "डेढ़ हज़ार किस्त",
+          "transcript": "1500 किस्त।",
+          "wer": 0.6666666666666666,
+          "cer": 0.625,
+          "ms": 197,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-09",
+          "lang": "hi",
+          "text": "साढ़े तीन सौ किस्त",
+          "transcript": "350 किस्त।",
+          "wer": 0.75,
+          "cer": 0.6666666666666666,
+          "ms": 157,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-10",
+          "lang": "hi",
+          "text": "ढाई सौ किस्त",
+          "transcript": "250 किस्त।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5,
+          "ms": 159,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-11",
+          "lang": "hi",
+          "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "transcript": "100 बचत, 50 ब्याज, 20 जुर्माना।",
+          "wer": 0.5,
+          "cer": 0.3333333333333333,
+          "ms": 208,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-12",
+          "lang": "hi",
+          "text": "रेखा आज नहीं आई",
+          "transcript": "रेखा आज नहीं आई।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 177,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-13",
+          "lang": "hi",
+          "text": "रेखा को पांच हज़ार का लोन चाहिए",
+          "transcript": "रेखा को 5000 का लोन चाहिए।",
+          "wer": 0.2857142857142857,
+          "cer": 0.3225806451612903,
+          "ms": 206,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-14",
+          "lang": "hi",
+          "text": "सुनीता ने पांच सौ किस्त दी",
+          "transcript": "सुनीता ने 500 किस्त दी।",
+          "wer": 0.3333333333333333,
+          "cer": 0.2692307692307692,
+          "ms": 233,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-15",
+          "lang": "hi",
+          "text": "बारह सौ किस्त",
+          "transcript": "1200 किस्त।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5384615384615384,
+          "ms": 194,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-16",
+          "lang": "hi",
+          "text": "पच्चीस बचत",
+          "transcript": "25 बचत।",
+          "wer": 0.5,
+          "cer": 0.6,
+          "ms": 204,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-17",
+          "lang": "hi",
+          "text": "पैंतालीस बचत",
+          "transcript": "45 बचत।",
+          "wer": 0.5,
+          "cer": 0.6666666666666666,
+          "ms": 225,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 45
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-18",
+          "lang": "hi",
+          "text": "सत्तर किस्त",
+          "transcript": "70 किस्त।",
+          "wer": 0.5,
+          "cer": 0.45454545454545453,
+          "ms": 165,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 70
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-19",
+          "lang": "hi",
+          "text": "निन्यानवे बचत",
+          "transcript": "99 बचत।",
+          "wer": 0.5,
+          "cer": 0.6923076923076923,
+          "ms": 201,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 99
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-20",
+          "lang": "hi",
+          "text": "दो सौ पचास किस्त",
+          "transcript": "250 किस्त।",
+          "wer": 0.75,
+          "cer": 0.625,
+          "ms": 218,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-21",
+          "lang": "hi",
+          "text": "sau bachat paanch sau kisht",
+          "transcript": "100 बचत, 500 किश्त।",
+          "wer": 1,
+          "cer": 0.8888888888888888,
+          "ms": 216,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-22",
+          "lang": "hi",
+          "text": "paanch sau kisht",
+          "transcript": "500 किश्त।",
+          "wer": 1,
+          "cer": 0.9375,
+          "ms": 186,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-01",
+          "lang": "en",
+          "text": "savings hundred, kisht five hundred",
+          "transcript": "Savings 100, Kisht 500.",
+          "wer": 0.6,
+          "cer": 0.5588235294117647,
+          "ms": 170,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-02",
+          "lang": "en",
+          "text": "hundred rupees savings",
+          "transcript": "100 rupees savings.",
+          "wer": 0.3333333333333333,
+          "cer": 0.3181818181818182,
+          "ms": 176,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "en-03",
+          "lang": "en",
+          "text": "paid five hundred as installment",
+          "transcript": "Paid 500 as installment.",
+          "wer": 0.4,
+          "cer": 0.375,
+          "ms": 193,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-04",
+          "lang": "en",
+          "text": "500 rupees fine",
+          "transcript": "500 rupees fine.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 193,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-05",
+          "lang": "en",
+          "text": "fifty fine",
+          "transcript": "55",
+          "wer": 1,
+          "cer": 1,
+          "ms": 151,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "en-06",
+          "lang": "en",
+          "text": "twenty five savings",
+          "transcript": "25 savings.",
+          "wer": 0.6666666666666666,
+          "cer": 0.5789473684210527,
+          "ms": 347,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "en-07",
+          "lang": "en",
+          "text": "one thousand two hundred instalment",
+          "transcript": "1200 Installment",
+          "wer": 1,
+          "cer": 0.7142857142857143,
+          "ms": 202,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "en-08",
+          "lang": "en",
+          "text": "two thousand savings",
+          "transcript": "2000 savings.",
+          "wer": 0.6666666666666666,
+          "cer": 0.6,
+          "ms": 183,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-09",
+          "lang": "en",
+          "text": "Sunita paid hundred savings and five hundred instalment",
+          "transcript": "Sunita paid 100 savings and 500 installment.",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 221,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-10",
+          "lang": "en",
+          "text": "rekha did not come",
+          "transcript": "Rekha did not come.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 191,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "en-11",
+          "lang": "en",
+          "text": "ten thousand loan needed",
+          "transcript": "10000 loan needed.",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 136,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "loanRequest": 10000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-12",
+          "lang": "en",
+          "text": "savings 100 interest 35",
+          "transcript": "Savings 100 interest 35",
+          "wer": 0,
+          "cer": 0,
+          "ms": 213,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-01",
+          "lang": "mr",
+          "text": "शंभर बचत पाचशे हप्ता",
+          "transcript": "100 बचत, 500 हप्ता।",
+          "wer": 0.5,
+          "cer": 0.45,
+          "ms": 197,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-02",
+          "lang": "mr",
+          "text": "मीना शंभर बचत पाचशे हप्ता",
+          "transcript": "मीना 100 बचत 500 हप्ता.",
+          "wer": 0.4,
+          "cer": 0.36,
+          "ms": 217,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-03",
+          "lang": "mr",
+          "text": "साडेतीनशे हप्ता",
+          "transcript": "350 हप्ता.",
+          "wer": 0.5,
+          "cer": 0.6,
+          "ms": 220,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-04",
+          "lang": "mr",
+          "text": "दीड हजार हप्ता",
+          "transcript": "1500 हप्ता।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5714285714285714,
+          "ms": 146,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-05",
+          "lang": "mr",
+          "text": "अडीच हजार हप्ता",
+          "transcript": "अडीच हजार हप्ता।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 189,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 2500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-06",
+          "lang": "mr",
+          "text": "दोन हजार पाचशे हप्ता",
+          "transcript": "2500 हप्ता।",
+          "wer": 0.75,
+          "cer": 0.7,
+          "ms": 203,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 2500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-07",
+          "lang": "mr",
+          "text": "मीना आज आली नाही",
+          "transcript": "मीना आज आली नाही।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 203,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-08",
+          "lang": "mr",
+          "text": "पाच हजार कर्ज हवे",
+          "transcript": "5000 कर्ज हवे।",
+          "wer": 0.5,
+          "cer": 0.47058823529411764,
+          "ms": 217,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-09",
+          "lang": "mr",
+          "text": "पन्नास व्याज",
+          "transcript": "50 व्याज।",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 157,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-10",
+          "lang": "mr",
+          "text": "वीस दंड",
+          "transcript": "वीज दंड.",
+          "wer": 0.5,
+          "cer": 0.14285714285714285,
+          "ms": 172,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-11",
+          "lang": "mr",
+          "text": "दोनशे बचत",
+          "transcript": "200 बचत।",
+          "wer": 0.5,
+          "cer": 0.5555555555555556,
+          "ms": 200,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-12",
+          "lang": "mr",
+          "text": "शंभर बचत",
+          "transcript": "100 बचत.",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 186,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-01",
+          "lang": "bn",
+          "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "গীতা, 100 সঞ্চয়, 500 কিস্তি।",
+          "wer": 0.4,
+          "cer": 0.3333333333333333,
+          "ms": 229,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-02",
+          "lang": "bn",
+          "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "100 সঞ্চয়, 500 কিস্তি।",
+          "wer": 0.5,
+          "cer": 0.4,
+          "ms": 289,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-03",
+          "lang": "bn",
+          "text": "সঞ্চয় একশো",
+          "transcript": "সঞ্চয় 100।",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 194,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-04",
+          "lang": "bn",
+          "text": "পঞ্চাশ সুদ",
+          "transcript": "50 সুদ।",
+          "wer": 0.5,
+          "cer": 0.6,
+          "ms": 197,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-05",
+          "lang": "bn",
+          "text": "পঞ্চাশ জরিমানা",
+          "transcript": "50 জরিমানা।",
+          "wer": 0.5,
+          "cer": 0.42857142857142855,
+          "ms": 204,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-06",
+          "lang": "bn",
+          "text": "সাড়ে তিনশো কিস্তি",
+          "transcript": "350 কিস্তি।",
+          "wer": 0.6666666666666666,
+          "cer": 0.6111111111111112,
+          "ms": 211,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-07",
+          "lang": "bn",
+          "text": "দেড় হাজার কিস্তি",
+          "transcript": "1500 কিস্তি।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5882352941176471,
+          "ms": 235,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-08",
+          "lang": "bn",
+          "text": "আড়াইশো কিস্তি",
+          "transcript": "250 কিস্তি।",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 175,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-09",
+          "lang": "bn",
+          "text": "দুশো সঞ্চয়",
+          "transcript": "200 সঞ্চয়।",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 135,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-10",
+          "lang": "bn",
+          "text": "দুই হাজার সঞ্চয়",
+          "transcript": "2000 সঞ্চয়।",
+          "wer": 0.6666666666666666,
+          "cer": 0.5625,
+          "ms": 174,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-11",
+          "lang": "bn",
+          "text": "গীতা আজ আসেনি",
+          "transcript": "গীতা আজ আসেনি।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 156,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-12",
+          "lang": "bn",
+          "text": "পাঁচ হাজার টাকা ঋণ চাই",
+          "transcript": "5000 টাকা ঋণ চাই।",
+          "wer": 0.4,
+          "cer": 0.45454545454545453,
+          "ms": 146,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-01",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "100 ಉಳಿತಾಯ, 500 ಕಂತು.",
+          "wer": 0.5,
+          "cer": 0.4090909090909091,
+          "ms": 225,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-02",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ಲಕ್ಷ್ಮಿ, 100 ಉಳಿತಾಯ, 500 ಕಂತು.",
+          "wer": 0.4,
+          "cer": 0.3,
+          "ms": 203,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-03",
+          "lang": "kn",
+          "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "transcript": "ಉಳಿತಾಯ 100 ಕಂತು 500.",
+          "wer": 0.5,
+          "cer": 0.4090909090909091,
+          "ms": 227,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-04",
+          "lang": "kn",
+          "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "transcript": "100 ರೂಪಾಯಿ ಉಳಿತಾಯ.",
+          "wer": 0.3333333333333333,
+          "cer": 0.2222222222222222,
+          "ms": 158,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-05",
+          "lang": "kn",
+          "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "transcript": "ಬಡ್ಡಿ 35.",
+          "wer": 0.5,
+          "cer": 0.6,
+          "ms": 215,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-06",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ 50 ದಂಡ ಕೊಟ್ಟರು.",
+          "wer": 0.2,
+          "cer": 0.1935483870967742,
+          "ms": 218,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-07",
+          "lang": "kn",
+          "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "transcript": "1,500 ಕಂತು.",
+          "wer": 0.6666666666666666,
+          "cer": 0.6666666666666666,
+          "ms": 194,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-08",
+          "lang": "kn",
+          "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "transcript": "2000 ಉಳಿತಾಯ.",
+          "wer": 0.6666666666666666,
+          "cer": 0.5882352941176471,
+          "ms": 199,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-09",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "transcript": "100 ಉಳಿತಾಯ, 50 ಬಡ್ಡಿ, 20 ದಂಡ.",
+          "wer": 0.5,
+          "cer": 0.4864864864864865,
+          "ms": 176,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-10",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 230,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-11",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "transcript": "ಲಕ್ಷ್ಮಿಗೆ 5,000 ಸಾಲ ಬೇಕು.",
+          "wer": 0.4,
+          "cer": 0.2857142857142857,
+          "ms": 200,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-12",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "transcript": "ಲಕ್ಷ್ಮಿ ಅವರು 500 ಕಂತು ಕಟ್ಟಿದರು.",
+          "wer": 0.2,
+          "cer": 0.15625,
+          "ms": 157,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "whisper-large-v3",
+      "note": "70 of 70 phrases, saved transcripts (bench\\transcripts\\whisper-large-v3.json)",
+      "summary": {
+        "n": 70,
+        "failed": 0,
+        "wer": 0.5581292517006803,
+        "cer": 0.28303127902538666,
+        "fieldAccuracy": 0.5,
+        "p50": 7033,
+        "p95": 17569,
+        "byLang": {
+          "hi": {
+            "n": 22,
+            "failed": 0,
+            "wer": 0.53495670995671,
+            "cer": 0.366802015189112,
+            "fieldAccuracy": 0.6363636363636364
+          },
+          "en": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.4472222222222222,
+            "cer": 0.36810067727250395,
+            "fieldAccuracy": 0.9166666666666666
+          },
+          "mr": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.5944444444444444,
+            "cer": 0.2013519296607532,
+            "fieldAccuracy": 0.3333333333333333
+          },
+          "bn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.7791666666666667,
+            "cer": 0.27674243376449265,
+            "fieldAccuracy": 0.16666666666666666
+          },
+          "kn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.45416666666666666,
+            "cer": 0.1323503924369674,
+            "fieldAccuracy": 0.3333333333333333
+          }
+        },
+        "confidentWrong": 6
+      },
+      "rows": [
+        {
+          "id": "hi-01",
+          "lang": "hi",
+          "text": "सौ बचत",
+          "transcript": "सो बच़त",
+          "wer": 1,
+          "cer": 0.3333333333333333,
+          "ms": 16545,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-02",
+          "lang": "hi",
+          "text": "सौ बचत पांच सौ किस्त",
+          "transcript": "सौ बचत पानसो किस्त",
+          "wer": 0.4,
+          "cer": 0.2,
+          "ms": 17809,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-03",
+          "lang": "hi",
+          "text": "सुनीता जी सौ बचत",
+          "transcript": "सुनीता जी सौ बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 19038,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-04",
+          "lang": "hi",
+          "text": "पांच सौ किस्त",
+          "transcript": "500 किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.5384615384615384,
+          "ms": 16376,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-05",
+          "lang": "hi",
+          "text": "पचास ब्याज",
+          "transcript": "पचास ब्यास",
+          "wer": 0.5,
+          "cer": 0.1,
+          "ms": 16753,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "hi-06",
+          "lang": "hi",
+          "text": "बीस जुर्माना",
+          "transcript": "20. जुर्माना",
+          "wer": 0.5,
+          "cer": 0.25,
+          "ms": 17263,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-07",
+          "lang": "hi",
+          "text": "दो हज़ार बचत",
+          "transcript": "2000 बचत",
+          "wer": 0.6666666666666666,
+          "cer": 0.6666666666666666,
+          "ms": 16144,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-08",
+          "lang": "hi",
+          "text": "डेढ़ हज़ार किस्त",
+          "transcript": "देड़ हजार किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.1875,
+          "ms": 19729,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-09",
+          "lang": "hi",
+          "text": "साढ़े तीन सौ किस्त",
+          "transcript": "साड़े तीन सो किस्त",
+          "wer": 0.5,
+          "cer": 0.1111111111111111,
+          "ms": 17569,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-10",
+          "lang": "hi",
+          "text": "ढाई सौ किस्त",
+          "transcript": "250 किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.5,
+          "ms": 6427,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-11",
+          "lang": "hi",
+          "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "transcript": "100 बच्चत, 50 ब्याज, 20 जुर्माना",
+          "wer": 0.6666666666666666,
+          "cer": 0.4,
+          "ms": 7396,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": true
+        },
+        {
+          "id": "hi-12",
+          "lang": "hi",
+          "text": "रेखा आज नहीं आई",
+          "transcript": "रेखा आज नहीं आई।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 6993,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-13",
+          "lang": "hi",
+          "text": "रेखा को पांच हज़ार का लोन चाहिए",
+          "transcript": "रेखा को पाँच हजार का लोन चाहिए।",
+          "wer": 0.2857142857142857,
+          "cer": 0.06451612903225806,
+          "ms": 7772,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-14",
+          "lang": "hi",
+          "text": "सुनीता ने पांच सौ किस्त दी",
+          "transcript": "सुनीता ने 500 किस्त दी.",
+          "wer": 0.3333333333333333,
+          "cer": 0.2692307692307692,
+          "ms": 6980,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-15",
+          "lang": "hi",
+          "text": "बारह सौ किस्त",
+          "transcript": "1200 किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.5384615384615384,
+          "ms": 6320,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-16",
+          "lang": "hi",
+          "text": "पच्चीस बचत",
+          "transcript": "पच्चीस बचट,",
+          "wer": 0.5,
+          "cer": 0.1,
+          "ms": 6655,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "hi-17",
+          "lang": "hi",
+          "text": "पैंतालीस बचत",
+          "transcript": "45 बचत",
+          "wer": 0.5,
+          "cer": 0.6666666666666666,
+          "ms": 6973,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 45
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-18",
+          "lang": "hi",
+          "text": "सत्तर किस्त",
+          "transcript": "सत्तर किस्त?",
+          "wer": 0,
+          "cer": 0,
+          "ms": 7195,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 70
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-19",
+          "lang": "hi",
+          "text": "निन्यानवे बचत",
+          "transcript": "99 बचत",
+          "wer": 0.5,
+          "cer": 0.6923076923076923,
+          "ms": 6970,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 99
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-20",
+          "lang": "hi",
+          "text": "दो सौ पचास किस्त",
+          "transcript": "250 किस्त",
+          "wer": 0.75,
+          "cer": 0.625,
+          "ms": 6682,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-21",
+          "lang": "hi",
+          "text": "sau bachat paanch sau kisht",
+          "transcript": "सो बचत पाज सो किष्टु",
+          "wer": 1,
+          "cer": 0.8888888888888888,
+          "ms": 7140,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-22",
+          "lang": "hi",
+          "text": "paanch sau kisht",
+          "transcript": "500 किष्ट",
+          "wer": 1,
+          "cer": 0.9375,
+          "ms": 6082,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "en-01",
+          "lang": "en",
+          "text": "savings hundred, kisht five hundred",
+          "transcript": "Savings 100, Kishtu 500.",
+          "wer": 0.8,
+          "cer": 0.5588235294117647,
+          "ms": 6043,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": true
+        },
+        {
+          "id": "en-02",
+          "lang": "en",
+          "text": "hundred rupees savings",
+          "transcript": "100 rupees savings.",
+          "wer": 0.3333333333333333,
+          "cer": 0.3181818181818182,
+          "ms": 5788,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "en-03",
+          "lang": "en",
+          "text": "paid five hundred as installment",
+          "transcript": "Paid 500 as installment.",
+          "wer": 0.4,
+          "cer": 0.375,
+          "ms": 5995,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-04",
+          "lang": "en",
+          "text": "500 rupees fine",
+          "transcript": "500 rupees fine?",
+          "wer": 0,
+          "cer": 0,
+          "ms": 5918,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-05",
+          "lang": "en",
+          "text": "fifty fine",
+          "transcript": "50 Fine",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 6336,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "en-06",
+          "lang": "en",
+          "text": "twenty five savings",
+          "transcript": "25 savings",
+          "wer": 0.6666666666666666,
+          "cer": 0.5789473684210527,
+          "ms": 6709,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "en-07",
+          "lang": "en",
+          "text": "one thousand two hundred instalment",
+          "transcript": "1,200 installments",
+          "wer": 1,
+          "cer": 0.7142857142857143,
+          "ms": 6721,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "en-08",
+          "lang": "en",
+          "text": "two thousand savings",
+          "transcript": "2,000 savings?",
+          "wer": 0.6666666666666666,
+          "cer": 0.55,
+          "ms": 6827,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-09",
+          "lang": "en",
+          "text": "Sunita paid hundred savings and five hundred instalment",
+          "transcript": "Sunita paid 100 savings and 500 installment.",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 6639,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-10",
+          "lang": "en",
+          "text": "rekha did not come",
+          "transcript": "Rekha did not come.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 5917,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "en-11",
+          "lang": "en",
+          "text": "ten thousand loan needed",
+          "transcript": "10,000 loan needed",
+          "wer": 0.5,
+          "cer": 0.4583333333333333,
+          "ms": 6056,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "loanRequest": 10000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-12",
+          "lang": "en",
+          "text": "savings 100 interest 35",
+          "transcript": "Savings, 100 interest, 35.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 6061,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-01",
+          "lang": "mr",
+          "text": "शंभर बचत पाचशे हप्ता",
+          "transcript": "शंबर बचत पाशे हपता",
+          "wer": 0.75,
+          "cer": 0.15,
+          "ms": 6797,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-02",
+          "lang": "mr",
+          "text": "मीना शंभर बचत पाचशे हप्ता",
+          "transcript": "मीना शंबर बजद पाशे हपता",
+          "wer": 0.8,
+          "cer": 0.2,
+          "ms": 7007,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-03",
+          "lang": "mr",
+          "text": "साडेतीनशे हप्ता",
+          "transcript": "साडे तीनशे हपता",
+          "wer": 1.5,
+          "cer": 0.13333333333333333,
+          "ms": 7255,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-04",
+          "lang": "mr",
+          "text": "दीड हजार हप्ता",
+          "transcript": "1,500 हप्ता",
+          "wer": 0.6666666666666666,
+          "cer": 0.5,
+          "ms": 7033,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-05",
+          "lang": "mr",
+          "text": "अडीच हजार हप्ता",
+          "transcript": "अडीज हजार हपता",
+          "wer": 0.6666666666666666,
+          "cer": 0.13333333333333333,
+          "ms": 7199,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-06",
+          "lang": "mr",
+          "text": "दोन हजार पाचशे हप्ता",
+          "transcript": "दोन हजार पास्चे हपता",
+          "wer": 0.5,
+          "cer": 0.2,
+          "ms": 7170,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-07",
+          "lang": "mr",
+          "text": "मीना आज आली नाही",
+          "transcript": "मीना आज आली नहीं।",
+          "wer": 0.25,
+          "cer": 0.125,
+          "ms": 6445,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-08",
+          "lang": "mr",
+          "text": "पाच हजार कर्ज हवे",
+          "transcript": "5000 कर्ज हवे",
+          "wer": 0.5,
+          "cer": 0.47058823529411764,
+          "ms": 6097,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-09",
+          "lang": "mr",
+          "text": "पन्नास व्याज",
+          "transcript": "पन्नास व्याज",
+          "wer": 0,
+          "cer": 0,
+          "ms": 6054,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-10",
+          "lang": "mr",
+          "text": "वीस दंड",
+          "transcript": "वीज दंड",
+          "wer": 0.5,
+          "cer": 0.14285714285714285,
+          "ms": 5987,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-11",
+          "lang": "mr",
+          "text": "दोनशे बचत",
+          "transcript": "दोन्शे बचत",
+          "wer": 0.5,
+          "cer": 0.1111111111111111,
+          "ms": 6214,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-12",
+          "lang": "mr",
+          "text": "शंभर बचत",
+          "transcript": "शम्भर बचत",
+          "wer": 0.5,
+          "cer": 0.25,
+          "ms": 6180,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-01",
+          "lang": "bn",
+          "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "গিতা এক্ষু সন্ছে পাস্যু ইস্তি",
+          "wer": 1,
+          "cer": 0.4666666666666667,
+          "ms": 10604,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-02",
+          "lang": "bn",
+          "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "এক্ষো সন্চয় পাছো কিস্তি",
+          "wer": 0.75,
+          "cer": 0.24,
+          "ms": 9723,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-03",
+          "lang": "bn",
+          "text": "সঞ্চয় একশো",
+          "transcript": "সন্ছয়ে একশো",
+          "wer": 0.5,
+          "cer": 0.2727272727272727,
+          "ms": 7642,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-04",
+          "lang": "bn",
+          "text": "পঞ্চাশ সুদ",
+          "transcript": "পন্চাশ শুদ্",
+          "wer": 1,
+          "cer": 0.3,
+          "ms": 7326,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-05",
+          "lang": "bn",
+          "text": "পঞ্চাশ জরিমানা",
+          "transcript": "পন্ছাশ জোডি মানা?",
+          "wer": 1.5,
+          "cer": 0.35714285714285715,
+          "ms": 7175,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-06",
+          "lang": "bn",
+          "text": "সাড়ে তিনশো কিস্তি",
+          "transcript": "সারে তিনশো কিস্তি",
+          "wer": 0.3333333333333333,
+          "cer": 0.1111111111111111,
+          "ms": 7241,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "instalment": 300
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-07",
+          "lang": "bn",
+          "text": "দেড় হাজার কিস্তি",
+          "transcript": "দের হজার কিস্তি",
+          "wer": 0.6666666666666666,
+          "cer": 0.17647058823529413,
+          "ms": 7131,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-08",
+          "lang": "bn",
+          "text": "আড়াইশো কিস্তি",
+          "transcript": "আরাইশো কিস্তি?",
+          "wer": 0.5,
+          "cer": 0.14285714285714285,
+          "ms": 7013,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-09",
+          "lang": "bn",
+          "text": "দুশো সঞ্চয়",
+          "transcript": "দুশো সন্ছে",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 7027,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-10",
+          "lang": "bn",
+          "text": "দুই হাজার সঞ্চয়",
+          "transcript": "দুইহাজার সন্ছয়",
+          "wer": 1,
+          "cer": 0.1875,
+          "ms": 7948,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-11",
+          "lang": "bn",
+          "text": "গীতা আজ আসেনি",
+          "transcript": "যিতাজ আশেনি",
+          "wer": 1,
+          "cer": 0.38461538461538464,
+          "ms": 7594,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-12",
+          "lang": "bn",
+          "text": "পাঁচ হাজার টাকা ঋণ চাই",
+          "transcript": "পাছাজার টাকা রিন চাই",
+          "wer": 0.6,
+          "cer": 0.3181818181818182,
+          "ms": 8723,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-01",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 7868,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-02",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ಲಕ್ಷಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "wer": 0.2,
+          "cer": 0.03333333333333333,
+          "ms": 8179,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-03",
+          "lang": "kn",
+          "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "transcript": "ಉಳಿತಾಯ ನೂರು ಕಂತ್ತು ಐನೂರು.",
+          "wer": 0.25,
+          "cer": 0.09090909090909091,
+          "ms": 7833,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": true
+        },
+        {
+          "id": "kn-04",
+          "lang": "kn",
+          "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "transcript": "ನೂರ್ ರುಪಾಯ್ ಉಳಿತಾಯ.",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 6963,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-05",
+          "lang": "kn",
+          "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "transcript": "ಬಡ್ಡಿ ಮುವತ್ತಾಯದು",
+          "wer": 0.5,
+          "cer": 0.2,
+          "ms": 6772,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-06",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "transcript": "ಇಂದು ಲಕ್ಷಮಿ ಐವತ್ತು ದಂಡಕೊಟ್ರು.",
+          "wer": 0.6,
+          "cer": 0.0967741935483871,
+          "ms": 9123,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "kn-07",
+          "lang": "kn",
+          "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "transcript": "ಒಂದು ಒವರೆ ಸಾವಿರ ಕಂತು",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 7962,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": true
+        },
+        {
+          "id": "kn-08",
+          "lang": "kn",
+          "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "transcript": "ಇರಡು ಸಾವಿರ ಉಳಿತ್ತಾಯ?",
+          "wer": 0.6666666666666666,
+          "cer": 0.17647058823529413,
+          "ms": 7545,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "kn-09",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "transcript": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡಾ",
+          "wer": 0.16666666666666666,
+          "cer": 0.02702702702702703,
+          "ms": 9478,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50
+          },
+          "asked": true
+        },
+        {
+          "id": "kn-10",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "transcript": "ಇಂದು ಲಕ್ಷಮಿ ಬಂದಿಲ್ಲ.",
+          "wer": 0.3333333333333333,
+          "cer": 0.05,
+          "ms": 6978,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-11",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "transcript": "ಲಕ್ಷಮಿಗೆ 5000 ಸಾಲಬೇಕು.",
+          "wer": 1,
+          "cer": 0.39285714285714285,
+          "ms": 7146,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "kn-12",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "transcript": "ಲಕ್ಷಮಿ ಅವರು 500 ಕಂತು ಕಟ್ಟಿದರು.",
+          "wer": 0.4,
+          "cer": 0.1875,
+          "ms": 8106,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "whisper-large-v3-prompt",
+      "note": "70 of 70 phrases, saved transcripts (bench\\transcripts\\whisper-large-v3-prompt.json)",
+      "summary": {
+        "n": 70,
+        "failed": 0,
+        "wer": 0.4156292517006802,
+        "cer": 0.22092539799825323,
+        "fieldAccuracy": 0.5428571428571428,
+        "p50": 8792,
+        "p95": 15142,
+        "byLang": {
+          "hi": {
+            "n": 22,
+            "failed": 0,
+            "wer": 0.491017316017316,
+            "cer": 0.31071947765496155,
+            "fieldAccuracy": 0.5
+          },
+          "en": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.4368055555555556,
+            "cer": 0.36680874004306663,
+            "fieldAccuracy": 0.9166666666666666
+          },
+          "mr": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.3180555555555556,
+            "cer": 0.08435301898537191,
+            "fieldAccuracy": 0.5
+          },
+          "bn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.49999999999999994,
+            "cer": 0.14356001433207313,
+            "fieldAccuracy": 0.16666666666666666
+          },
+          "kn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.26944444444444443,
+            "cer": 0.1243573392618696,
+            "fieldAccuracy": 0.6666666666666666
+          }
+        },
+        "confidentWrong": 7
+      },
+      "rows": [
+        {
+          "id": "hi-01",
+          "lang": "hi",
+          "text": "सौ बचत",
+          "transcript": "सो बचत,",
+          "wer": 0.5,
+          "cer": 0.16666666666666666,
+          "ms": 7596,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-02",
+          "lang": "hi",
+          "text": "सौ बचत पांच सौ किस्त",
+          "transcript": "सो बचत, पानसो, किस्त।",
+          "wer": 0.6,
+          "cer": 0.25,
+          "ms": 9559,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-03",
+          "lang": "hi",
+          "text": "सुनीता जी सौ बचत",
+          "transcript": "सुनीता जी, सौ बचत.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 9027,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-04",
+          "lang": "hi",
+          "text": "पांच सौ किस्त",
+          "transcript": "पांसो किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.23076923076923078,
+          "ms": 7260,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-05",
+          "lang": "hi",
+          "text": "पचास ब्याज",
+          "transcript": "पचास ब्याज",
+          "wer": 0,
+          "cer": 0,
+          "ms": 7237,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-06",
+          "lang": "hi",
+          "text": "बीस जुर्माना",
+          "transcript": "बीस, जुर्माना, रुपये।",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 8634,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-07",
+          "lang": "hi",
+          "text": "दो हज़ार बचत",
+          "transcript": "दो हजार बचत.",
+          "wer": 0.3333333333333333,
+          "cer": 0.08333333333333333,
+          "ms": 7274,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-08",
+          "lang": "hi",
+          "text": "डेढ़ हज़ार किस्त",
+          "transcript": "देड़ हजार किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.1875,
+          "ms": 7816,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-09",
+          "lang": "hi",
+          "text": "साढ़े तीन सौ किस्त",
+          "transcript": "साडे तीन सो किस्त",
+          "wer": 0.5,
+          "cer": 0.16666666666666666,
+          "ms": 7830,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-10",
+          "lang": "hi",
+          "text": "ढाई सौ किस्त",
+          "transcript": "धाई सो किस्त?",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 8196,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-11",
+          "lang": "hi",
+          "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "transcript": "सव बचत, पचास ब्याज, बीज जुर्माना।",
+          "wer": 0.3333333333333333,
+          "cer": 0.06666666666666667,
+          "ms": 10935,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-12",
+          "lang": "hi",
+          "text": "रेखा आज नहीं आई",
+          "transcript": "रेखा आज नहीं आई।",
+          "wer": 0,
+          "cer": 0,
+          "ms": 8595,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-13",
+          "lang": "hi",
+          "text": "रेखा को पांच हज़ार का लोन चाहिए",
+          "transcript": "रेखा को 5000 का लोन चाहिए।",
+          "wer": 0.2857142857142857,
+          "cer": 0.3225806451612903,
+          "ms": 8177,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-14",
+          "lang": "hi",
+          "text": "सुनीता ने पांच सौ किस्त दी",
+          "transcript": "सुनीता ने 500 किस्त दी।",
+          "wer": 0.3333333333333333,
+          "cer": 0.2692307692307692,
+          "ms": 8312,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-15",
+          "lang": "hi",
+          "text": "बारह सौ किस्त",
+          "transcript": "बारासो किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.23076923076923078,
+          "ms": 6908,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-16",
+          "lang": "hi",
+          "text": "पच्चीस बचत",
+          "transcript": "पच्चीस बचत, जुर्माना, रुपये।",
+          "wer": 1,
+          "cer": 1.5,
+          "ms": 12099,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-17",
+          "lang": "hi",
+          "text": "पैंतालीस बचत",
+          "transcript": "पैतालिस बचत",
+          "wer": 0.5,
+          "cer": 0.16666666666666666,
+          "ms": 8077,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-18",
+          "lang": "hi",
+          "text": "सत्तर किस्त",
+          "transcript": "सत्तर किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 8009,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 70
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-19",
+          "lang": "hi",
+          "text": "निन्यानवे बचत",
+          "transcript": "निन्यान्वे बचत",
+          "wer": 0.5,
+          "cer": 0.07692307692307693,
+          "ms": 8906,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-20",
+          "lang": "hi",
+          "text": "दो सौ पचास किस्त",
+          "transcript": "250 किस्त",
+          "wer": 0.75,
+          "cer": 0.625,
+          "ms": 7195,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-21",
+          "lang": "hi",
+          "text": "sau bachat paanch sau kisht",
+          "transcript": "सो बचत, पाज, सो, किश्तु।",
+          "wer": 1,
+          "cer": 0.8888888888888888,
+          "ms": 8792,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-22",
+          "lang": "hi",
+          "text": "paanch sau kisht",
+          "transcript": "पांसस किश्ट",
+          "wer": 1,
+          "cer": 0.9375,
+          "ms": 7193,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "en-01",
+          "lang": "en",
+          "text": "savings hundred, kisht five hundred",
+          "transcript": "Savings, 100, Kishtu, 500.",
+          "wer": 0.8,
+          "cer": 0.5588235294117647,
+          "ms": 6162,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": true
+        },
+        {
+          "id": "en-02",
+          "lang": "en",
+          "text": "hundred rupees savings",
+          "transcript": "100 rupees savings.",
+          "wer": 0.3333333333333333,
+          "cer": 0.3181818181818182,
+          "ms": 5826,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "en-03",
+          "lang": "en",
+          "text": "paid five hundred as installment",
+          "transcript": "Paid 500 as instalment.",
+          "wer": 0.6,
+          "cer": 0.40625,
+          "ms": 5957,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-04",
+          "lang": "en",
+          "text": "500 rupees fine",
+          "transcript": "500 rupees fine?",
+          "wer": 0,
+          "cer": 0,
+          "ms": 5763,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-05",
+          "lang": "en",
+          "text": "fifty fine",
+          "transcript": "50, fine.",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 5945,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "en-06",
+          "lang": "en",
+          "text": "twenty five savings",
+          "transcript": "25 savings.",
+          "wer": 0.6666666666666666,
+          "cer": 0.5789473684210527,
+          "ms": 6912,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "en-07",
+          "lang": "en",
+          "text": "one thousand two hundred instalment",
+          "transcript": "1200 instalment.",
+          "wer": 0.8,
+          "cer": 0.6857142857142857,
+          "ms": 6887,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "en-08",
+          "lang": "en",
+          "text": "two thousand savings",
+          "transcript": "2,000 savings.",
+          "wer": 0.6666666666666666,
+          "cer": 0.55,
+          "ms": 6627,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-09",
+          "lang": "en",
+          "text": "Sunita paid hundred savings and five hundred instalment",
+          "transcript": "Sunita paid 100 savings and 500 instalment.",
+          "wer": 0.375,
+          "cer": 0.34545454545454546,
+          "ms": 7187,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-10",
+          "lang": "en",
+          "text": "rekha did not come",
+          "transcript": "Rekha did not come.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 6048,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "en-11",
+          "lang": "en",
+          "text": "ten thousand loan needed",
+          "transcript": "10,000 loan needed.",
+          "wer": 0.5,
+          "cer": 0.4583333333333333,
+          "ms": 5773,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "loanRequest": 10000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-12",
+          "lang": "en",
+          "text": "savings 100 interest 35",
+          "transcript": "Savings, 100 interest, 35.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 5839,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-01",
+          "lang": "mr",
+          "text": "शंभर बचत पाचशे हप्ता",
+          "transcript": "शंबर बचत, पाशे हप्ता।",
+          "wer": 0.5,
+          "cer": 0.1,
+          "ms": 8201,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-02",
+          "lang": "mr",
+          "text": "मीना शंभर बचत पाचशे हप्ता",
+          "transcript": "मीना शंबर बचत पाशे, हप्ता।",
+          "wer": 0.4,
+          "cer": 0.08,
+          "ms": 8809,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-03",
+          "lang": "mr",
+          "text": "साडेतीनशे हप्ता",
+          "transcript": "साडे तीनशे हप्ता",
+          "wer": 1,
+          "cer": 0.06666666666666667,
+          "ms": 7728,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 350
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-04",
+          "lang": "mr",
+          "text": "दीड हजार हप्ता",
+          "transcript": "देड़ हजार हप्ता",
+          "wer": 0.3333333333333333,
+          "cer": 0.14285714285714285,
+          "ms": 8856,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-05",
+          "lang": "mr",
+          "text": "अडीच हजार हप्ता",
+          "transcript": "अडीज हजार हप्ता",
+          "wer": 0.3333333333333333,
+          "cer": 0.06666666666666667,
+          "ms": 8836,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-06",
+          "lang": "mr",
+          "text": "दोन हजार पाचशे हप्ता",
+          "transcript": "दोन हजार पाश्चे हप्ता",
+          "wer": 0.25,
+          "cer": 0.15,
+          "ms": 12340,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "instalment": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-07",
+          "lang": "mr",
+          "text": "मीना आज आली नाही",
+          "transcript": "मीना आज आली नहीं।",
+          "wer": 0.25,
+          "cer": 0.125,
+          "ms": 8803,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-08",
+          "lang": "mr",
+          "text": "पाच हजार कर्ज हवे",
+          "transcript": "पाँच हजार कर्ज हवे।",
+          "wer": 0.25,
+          "cer": 0.058823529411764705,
+          "ms": 8839,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-09",
+          "lang": "mr",
+          "text": "पन्नास व्याज",
+          "transcript": "पन्नास व्याज",
+          "wer": 0,
+          "cer": 0,
+          "ms": 7972,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "interest": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-10",
+          "lang": "mr",
+          "text": "वीस दंड",
+          "transcript": "वीस दंड",
+          "wer": 0,
+          "cer": 0,
+          "ms": 7580,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-11",
+          "lang": "mr",
+          "text": "दोनशे बचत",
+          "transcript": "दून्शे बचत",
+          "wer": 0.5,
+          "cer": 0.2222222222222222,
+          "ms": 8627,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-12",
+          "lang": "mr",
+          "text": "शंभर बचत",
+          "transcript": "शंभर बचत",
+          "wer": 0,
+          "cer": 0,
+          "ms": 10342,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-01",
+          "lang": "bn",
+          "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "গিতা একশো সঞ্চয়, পাশো, কিস্তি",
+          "wer": 0.4,
+          "cer": 0.1,
+          "ms": 16530,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-02",
+          "lang": "bn",
+          "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "এক্ষো সঞ্চয়, পাছো কিস্তি",
+          "wer": 0.5,
+          "cer": 0.2,
+          "ms": 14064,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-03",
+          "lang": "bn",
+          "text": "সঞ্চয় একশো",
+          "transcript": "সঞ্চয়, একশো",
+          "wer": 0,
+          "cer": 0,
+          "ms": 10197,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-04",
+          "lang": "bn",
+          "text": "পঞ্চাশ সুদ",
+          "transcript": "পন্চাশ, সুদ",
+          "wer": 0.5,
+          "cer": 0.1,
+          "ms": 9918,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-05",
+          "lang": "bn",
+          "text": "পঞ্চাশ জরিমানা",
+          "transcript": "পন্চাশ জরিমানা?",
+          "wer": 0.5,
+          "cer": 0.07142857142857142,
+          "ms": 10998,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-06",
+          "lang": "bn",
+          "text": "সাড়ে তিনশো কিস্তি",
+          "transcript": "সারে তিনশু কিস্তি",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 11272,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-07",
+          "lang": "bn",
+          "text": "দেড় হাজার কিস্তি",
+          "transcript": "দের হজার কিস্তি",
+          "wer": 0.6666666666666666,
+          "cer": 0.17647058823529413,
+          "ms": 12087,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-08",
+          "lang": "bn",
+          "text": "আড়াইশো কিস্তি",
+          "transcript": "আরাইশো কিস্তি?",
+          "wer": 0.5,
+          "cer": 0.14285714285714285,
+          "ms": 15426,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-09",
+          "lang": "bn",
+          "text": "দুশো সঞ্চয়",
+          "transcript": "দুশো সঞ্চয়",
+          "wer": 0,
+          "cer": 0,
+          "ms": 12747,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 8,
+          "fields": {
+            "savings": 200
+          },
+          "asked": false
+        },
+        {
+          "id": "bn-10",
+          "lang": "bn",
+          "text": "দুই হাজার সঞ্চয়",
+          "transcript": "দুইহাজার সঞ্চয়",
+          "wer": 0.6666666666666666,
+          "cer": 0.0625,
+          "ms": 11053,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-11",
+          "lang": "bn",
+          "text": "গীতা আজ আসেনি",
+          "transcript": "জিতাজ আশেনি।",
+          "wer": 1,
+          "cer": 0.38461538461538464,
+          "ms": 9401,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-12",
+          "lang": "bn",
+          "text": "পাঁচ হাজার টাকা ঋণ চাই",
+          "transcript": "পাছাজার টাকা রিন চাই।",
+          "wer": 0.6,
+          "cer": 0.3181818181818182,
+          "ms": 11557,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-01",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ನೂರು ಉಳಿತಾಯ, ಐನೂರು ಕಂತು.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 10773,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-02",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "ಲಕ್ಷಮಿ, ನೂರು ಉಳಿತಾಯ, ಐನೂರು ಕಂತು.",
+          "wer": 0.2,
+          "cer": 0.03333333333333333,
+          "ms": 12394,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-03",
+          "lang": "kn",
+          "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "transcript": "ಉಳಿತಾಯ, ನೂರು ಕಂತು, ಐನೂರು.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 11017,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-04",
+          "lang": "kn",
+          "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "transcript": "ನೂರ್ ರೂಪಾಯಿ ಉಳಿತಾಯ.",
+          "wer": 0.3333333333333333,
+          "cer": 0.05555555555555555,
+          "ms": 9833,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-05",
+          "lang": "kn",
+          "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "transcript": "ಬಡ್ಡಿ 35,",
+          "wer": 0.5,
+          "cer": 0.6,
+          "ms": 7718,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-06",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡಕೊಟ್ರು.",
+          "wer": 0.4,
+          "cer": 0.06451612903225806,
+          "ms": 12783,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "kn-07",
+          "lang": "kn",
+          "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "transcript": "ಒಂದು ಒರೆ ಸಾವಿರ ಕಂತು.",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 11009,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1000
+          },
+          "asked": true
+        },
+        {
+          "id": "kn-08",
+          "lang": "kn",
+          "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "transcript": "ಇರಡು ಸಾವಿರ ಉಳಿತಾಯ?",
+          "wer": 0.3333333333333333,
+          "cer": 0.058823529411764705,
+          "ms": 10346,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 1000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-09",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "transcript": "ನೂರು ಉಳಿತಾಯ, ಐವತ್ತು, ಬಡ್ಡಿ, ಇಪ್ಪತ್ತು, ದಂಡ.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 18413,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-10",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "transcript": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 15142,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-11",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "transcript": "ಲಕ್ಷ್ಮಿಗೆ 5000 ಸಾಲಾ ಬೇಕು.",
+          "wer": 0.6,
+          "cer": 0.35714285714285715,
+          "ms": 14897,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "kn-12",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "transcript": "ಲಕ್ಷ್ಮಿ ಅವರು 500 ಕಂತು ಕಟ್ಟಿದರು.",
+          "wer": 0.2,
+          "cer": 0.15625,
+          "ms": 12541,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "whisper-small",
+      "note": "70 of 70 phrases, saved transcripts (bench\\transcripts\\whisper-small.json)",
+      "summary": {
+        "n": 70,
+        "failed": 0,
+        "wer": 0.8691156462585035,
+        "cer": 0.6383042249366832,
+        "fieldAccuracy": 0.24285714285714285,
+        "p50": 4243,
+        "p95": 5088,
+        "byLang": {
+          "hi": {
+            "n": 22,
+            "failed": 0,
+            "wer": 0.7100649350649351,
+            "cer": 0.3759509382493254,
+            "fieldAccuracy": 0.22727272727272727
+          },
+          "en": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.4055555555555555,
+            "cer": 0.32405305822488484,
+            "fieldAccuracy": 0.9166666666666666
+          },
+          "mr": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.9180555555555555,
+            "cer": 0.3074661531279178,
+            "fieldAccuracy": 0.08333333333333333
+          },
+          "bn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 1.0833333333333333,
+            "cer": 0.9506145257248199,
+            "fieldAccuracy": 0
+          },
+          "kn": {
+            "n": 12,
+            "failed": 0,
+            "wer": 1.361111111111111,
+            "cer": 1.452064188262599,
+            "fieldAccuracy": 0
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "hi-01",
+          "lang": "hi",
+          "text": "सौ बचत",
+          "transcript": "सो बच्ट!",
+          "wer": 1,
+          "cer": 0.5,
+          "ms": 1511,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-02",
+          "lang": "hi",
+          "text": "सौ बचत पांच सौ किस्त",
+          "transcript": "सो बच्चत पान्सो किस्त",
+          "wer": 0.8,
+          "cer": 0.35,
+          "ms": 4597,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-03",
+          "lang": "hi",
+          "text": "सुनीता जी सौ बचत",
+          "transcript": "सुनीदा जी सो बच्छत",
+          "wer": 0.75,
+          "cer": 0.25,
+          "ms": 4488,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-04",
+          "lang": "hi",
+          "text": "पांच सौ किस्त",
+          "transcript": "पान्सो किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.3076923076923077,
+          "ms": 4063,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-05",
+          "lang": "hi",
+          "text": "पचास ब्याज",
+          "transcript": "पचास भ्याज",
+          "wer": 0.5,
+          "cer": 0.1,
+          "ms": 4222,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "hi-06",
+          "lang": "hi",
+          "text": "बीस जुर्माना",
+          "transcript": "20 जुर्माना",
+          "wer": 0.5,
+          "cer": 0.25,
+          "ms": 4127,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-07",
+          "lang": "hi",
+          "text": "दो हज़ार बचत",
+          "transcript": "2,000 बच्च्त",
+          "wer": 1,
+          "cer": 0.8333333333333334,
+          "ms": 4161,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "hi-08",
+          "lang": "hi",
+          "text": "डेढ़ हज़ार किस्त",
+          "transcript": "देड हाजार किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.3125,
+          "ms": 4243,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-09",
+          "lang": "hi",
+          "text": "साढ़े तीन सौ किस्त",
+          "transcript": "साडे तीन्सो किस्त",
+          "wer": 0.75,
+          "cer": 0.2222222222222222,
+          "ms": 4191,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-10",
+          "lang": "hi",
+          "text": "ढाई सौ किस्त",
+          "transcript": "दाई सो किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.16666666666666666,
+          "ms": 4409,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-11",
+          "lang": "hi",
+          "text": "सौ बचत पचास ब्याज बीस जुर्माना",
+          "transcript": "सो बच्चत पच्चास भ्याज भीज जुर्माना",
+          "wer": 0.8333333333333334,
+          "cer": 0.26666666666666666,
+          "ms": 5485,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-12",
+          "lang": "hi",
+          "text": "रेखा आज नहीं आई",
+          "transcript": "रेखा आज नहीं आई",
+          "wer": 0,
+          "cer": 0,
+          "ms": 4488,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-13",
+          "lang": "hi",
+          "text": "रेखा को पांच हज़ार का लोन चाहिए",
+          "transcript": "रिखा को पाज़ाजर का लोन चाईए",
+          "wer": 0.5714285714285714,
+          "cer": 0.25806451612903225,
+          "ms": 5088,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 3,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-14",
+          "lang": "hi",
+          "text": "सुनीता ने पांच सौ किस्त दी",
+          "transcript": "सूनीता ने पान्सो किस्त दी",
+          "wer": 0.5,
+          "cer": 0.19230769230769232,
+          "ms": 4623,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-15",
+          "lang": "hi",
+          "text": "बारह सौ किस्त",
+          "transcript": "बारा सो किस्त",
+          "wer": 0.6666666666666666,
+          "cer": 0.15384615384615385,
+          "ms": 4332,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-16",
+          "lang": "hi",
+          "text": "पच्चीस बचत",
+          "transcript": "पच्छीस पच्छत",
+          "wer": 1,
+          "cer": 0.4,
+          "ms": 4313,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-17",
+          "lang": "hi",
+          "text": "पैंतालीस बचत",
+          "transcript": "45 बच्च्ट",
+          "wer": 1,
+          "cer": 1,
+          "ms": 4202,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "hi-18",
+          "lang": "hi",
+          "text": "सत्तर किस्त",
+          "transcript": "सत्तर किस्त",
+          "wer": 0,
+          "cer": 0,
+          "ms": 4169,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 70
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-19",
+          "lang": "hi",
+          "text": "निन्यानवे बचत",
+          "transcript": "निन्यान्वे बच्चत",
+          "wer": 1,
+          "cer": 0.23076923076923078,
+          "ms": 4668,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-20",
+          "lang": "hi",
+          "text": "दो सौ पचास किस्त",
+          "transcript": "250 किस्त",
+          "wer": 0.75,
+          "cer": 0.625,
+          "ms": 4038,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 250
+          },
+          "asked": false
+        },
+        {
+          "id": "hi-21",
+          "lang": "hi",
+          "text": "sau bachat paanch sau kisht",
+          "transcript": "सो बचद पाज सो किष्ट।",
+          "wer": 1,
+          "cer": 0.8518518518518519,
+          "ms": 4536,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "hi-22",
+          "lang": "hi",
+          "text": "paanch sau kisht",
+          "transcript": "पान्सोस्किष्ट",
+          "wer": 1,
+          "cer": 1,
+          "ms": 4002,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 1,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "en-01",
+          "lang": "en",
+          "text": "savings hundred, kisht five hundred",
+          "transcript": "Savings 100, Kishtu 500.",
+          "wer": 0.8,
+          "cer": 0.5588235294117647,
+          "ms": 3989,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": true
+        },
+        {
+          "id": "en-02",
+          "lang": "en",
+          "text": "hundred rupees savings",
+          "transcript": "100 Rupees savings.",
+          "wer": 0.3333333333333333,
+          "cer": 0.3181818181818182,
+          "ms": 4001,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "en-03",
+          "lang": "en",
+          "text": "paid five hundred as installment",
+          "transcript": "paid 500 as installment.",
+          "wer": 0.4,
+          "cer": 0.375,
+          "ms": 3859,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-04",
+          "lang": "en",
+          "text": "500 rupees fine",
+          "transcript": "500 rupees fine?",
+          "wer": 0,
+          "cer": 0,
+          "ms": 3908,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-05",
+          "lang": "en",
+          "text": "fifty fine",
+          "transcript": "Fifty fine.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 3798,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "en-06",
+          "lang": "en",
+          "text": "twenty five savings",
+          "transcript": "25 Savings",
+          "wer": 0.6666666666666666,
+          "cer": 0.5789473684210527,
+          "ms": 3858,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "en-07",
+          "lang": "en",
+          "text": "one thousand two hundred instalment",
+          "transcript": "1,200 installment.",
+          "wer": 1,
+          "cer": 0.6857142857142857,
+          "ms": 3808,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "instalment": 1200
+          },
+          "asked": false
+        },
+        {
+          "id": "en-08",
+          "lang": "en",
+          "text": "two thousand savings",
+          "transcript": "2,000 savings?",
+          "wer": 0.6666666666666666,
+          "cer": 0.55,
+          "ms": 3978,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-09",
+          "lang": "en",
+          "text": "Sunita paid hundred savings and five hundred instalment",
+          "transcript": "Sunita paid 100 savings and 500 installment.",
+          "wer": 0.5,
+          "cer": 0.36363636363636365,
+          "ms": 4018,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "en-10",
+          "lang": "en",
+          "text": "rekha did not come",
+          "transcript": "Rekha did not come.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 4013,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 3,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "en-11",
+          "lang": "en",
+          "text": "ten thousand loan needed",
+          "transcript": "10,000 loan needed.",
+          "wer": 0.5,
+          "cer": 0.4583333333333333,
+          "ms": 3953,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "loanRequest": 10000
+          },
+          "asked": false
+        },
+        {
+          "id": "en-12",
+          "lang": "en",
+          "text": "savings 100 interest 35",
+          "transcript": "Savings, 100 interest, 35.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 4085,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 1,
+          "fields": {
+            "savings": 100,
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-01",
+          "lang": "mr",
+          "text": "शंभर बचत पाचशे हप्ता",
+          "transcript": "शंबर बच्थ पाष्शे हबता",
+          "wer": 1,
+          "cer": 0.35,
+          "ms": 4656,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-02",
+          "lang": "mr",
+          "text": "मीना शंभर बचत पाचशे हप्ता",
+          "transcript": "मीना शम्वर भजद पाशे हप्ता",
+          "wer": 0.6,
+          "cer": 0.28,
+          "ms": 4790,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-03",
+          "lang": "mr",
+          "text": "साडेतीनशे हप्ता",
+          "transcript": "साडे तीन्शे हबता",
+          "wer": 1.5,
+          "cer": 0.26666666666666666,
+          "ms": 4293,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-04",
+          "lang": "mr",
+          "text": "दीड हजार हप्ता",
+          "transcript": "दिद हाजार हपता",
+          "wer": 1,
+          "cer": 0.2857142857142857,
+          "ms": 4226,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-05",
+          "lang": "mr",
+          "text": "अडीच हजार हप्ता",
+          "transcript": "अदी चदार हप्ता",
+          "wer": 0.6666666666666666,
+          "cer": 0.26666666666666666,
+          "ms": 4369,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-06",
+          "lang": "mr",
+          "text": "दोन हजार पाचशे हप्ता",
+          "transcript": "दों हाजार पाशे हबता",
+          "wer": 1,
+          "cer": 0.25,
+          "ms": 4459,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-07",
+          "lang": "mr",
+          "text": "मीना आज आली नाही",
+          "transcript": "मीना आज आली नहीं",
+          "wer": 0.25,
+          "cer": 0.125,
+          "ms": 4516,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 4,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "mr-08",
+          "lang": "mr",
+          "text": "पाच हजार कर्ज हवे",
+          "transcript": "पाथ साजार कर्जावे",
+          "wer": 1,
+          "cer": 0.29411764705882354,
+          "ms": 4826,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-09",
+          "lang": "mr",
+          "text": "पन्नास व्याज",
+          "transcript": "पन्ना स्व्याज",
+          "wer": 1,
+          "cer": 0.16666666666666666,
+          "ms": 4223,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-10",
+          "lang": "mr",
+          "text": "वीस दंड",
+          "transcript": "वीज दन्द",
+          "wer": 1,
+          "cer": 0.5714285714285714,
+          "ms": 4158,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-11",
+          "lang": "mr",
+          "text": "दोनशे बचत",
+          "transcript": "दोंशे बच्ट",
+          "wer": 1,
+          "cer": 0.3333333333333333,
+          "ms": 4284,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "mr-12",
+          "lang": "mr",
+          "text": "शंभर बचत",
+          "transcript": "शम्भर बच्थ",
+          "wer": 1,
+          "cer": 0.5,
+          "ms": 4131,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 4,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-01",
+          "lang": "bn",
+          "text": "গীতা একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "गिता अख्षो शोंचे पाश्षो इस्टी",
+          "wer": 1,
+          "cer": 0.9,
+          "ms": 4915,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-02",
+          "lang": "bn",
+          "text": "একশো সঞ্চয় পাঁচশো কিস্তি",
+          "transcript": "अख्शो शवन्चय पाच्शो किस्टी",
+          "wer": 1,
+          "cer": 0.92,
+          "ms": 4759,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-03",
+          "lang": "bn",
+          "text": "সঞ্চয় একশো",
+          "transcript": "शान्चोई आख्शो",
+          "wer": 1,
+          "cer": 1.0909090909090908,
+          "ms": 4305,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-04",
+          "lang": "bn",
+          "text": "পঞ্চাশ সুদ",
+          "transcript": "पन्चच शुध",
+          "wer": 1,
+          "cer": 0.9,
+          "ms": 34779,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-05",
+          "lang": "bn",
+          "text": "পঞ্চাশ জরিমানা",
+          "transcript": "पन्चाश जोरी माना",
+          "wer": 1.5,
+          "cer": 1.0714285714285714,
+          "ms": 4096,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-06",
+          "lang": "bn",
+          "text": "সাড়ে তিনশো কিস্তি",
+          "transcript": "शारे तीन्शु किस्ती",
+          "wer": 1,
+          "cer": 0.9444444444444444,
+          "ms": 4097,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-07",
+          "lang": "bn",
+          "text": "দেড় হাজার কিস্তি",
+          "transcript": "देर हाजर किस्टी",
+          "wer": 1,
+          "cer": 0.8823529411764706,
+          "ms": 3976,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-08",
+          "lang": "bn",
+          "text": "আড়াইশো কিস্তি",
+          "transcript": "आरा इशो किस्ती",
+          "wer": 1.5,
+          "cer": 0.9285714285714286,
+          "ms": 3951,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-09",
+          "lang": "bn",
+          "text": "দুশো সঞ্চয়",
+          "transcript": "तूशो शून्चोई",
+          "wer": 1,
+          "cer": 1,
+          "ms": 4069,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-10",
+          "lang": "bn",
+          "text": "দুই হাজার সঞ্চয়",
+          "transcript": "दूई हाजा शान्चोई",
+          "wer": 1,
+          "cer": 0.9375,
+          "ms": 4157,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-11",
+          "lang": "bn",
+          "text": "গীতা আজ আসেনি",
+          "transcript": "यिताज आशेनी",
+          "wer": 1,
+          "cer": 0.9230769230769231,
+          "ms": 3950,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "bn-12",
+          "lang": "bn",
+          "text": "পাঁচ হাজার টাকা ঋণ চাই",
+          "transcript": "पाचाज़त्ता का रीन चाई",
+          "wer": 1,
+          "cer": 0.9090909090909091,
+          "ms": 4276,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 8,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-01",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "नूरू उलिताया अईनूरू कंतू",
+          "wer": 1,
+          "cer": 0.9545454545454546,
+          "ms": 4552,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-02",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ನೂರು ಉಳಿತಾಯ ಐನೂರು ಕಂತು",
+          "transcript": "लक्श्मे नूरु उलिताया अईनूरु कन्तू",
+          "wer": 1,
+          "cer": 0.9666666666666667,
+          "ms": 4630,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-03",
+          "lang": "kn",
+          "text": "ಉಳಿತಾಯ ನೂರು ಕಂತು ಐನೂರು",
+          "transcript": "उलिताया नूरू कंतू आईनूरू",
+          "wer": 1,
+          "cer": 0.9545454545454546,
+          "ms": 4551,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-04",
+          "lang": "kn",
+          "text": "ನೂರು ರೂಪಾಯಿ ಉಳಿತಾಯ",
+          "transcript": "100 rupees",
+          "wer": 1,
+          "cer": 0.9444444444444444,
+          "ms": 4742,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {},
+          "asked": true
+        },
+        {
+          "id": "kn-05",
+          "lang": "kn",
+          "text": "ಬಡ್ಡಿ ಮೂವತ್ತೈದು",
+          "transcript": "बद्दि मुवत्ताइदू",
+          "wer": 1,
+          "cer": 1,
+          "ms": 4217,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-06",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಐವತ್ತು ದಂಡ ಕೊಟ್ಟರು",
+          "transcript": "इंदू लक्ष्मि आईवत्द्दंदा कुत्रो",
+          "wer": 1,
+          "cer": 0.9354838709677419,
+          "ms": 4724,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-07",
+          "lang": "kn",
+          "text": "ಒಂದೂವರೆ ಸಾವಿರ ಕಂತು",
+          "transcript": "उन्दू वरे साविरा कन्तू",
+          "wer": 1.3333333333333333,
+          "cer": 1.1111111111111112,
+          "ms": 4273,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-08",
+          "lang": "kn",
+          "text": "ಎರಡು ಸಾವಿರ ಉಳಿತಾಯ",
+          "transcript": "ಹೇ ಮೀನಿರುಖ್ಟೀಕ್ಟ ಶಧನವಾನಾಗಳಿಾಗಳಳ ಿಚುವವಾಡು ಸಿಹಳ ಮಾಮಿನು ಹಿನತುಂಡದಾಥು ಸಿಹತ್ತು ಚುವಾರು ಹುಲಯಪಾರು ಕಾಲಿಲು ಸಾಿಕಿಂದುದಿ ತುಹುಲಿ ಕುರಸನಿತರು ಹಂಗ",
+          "wer": 5,
+          "cer": 6.764705882352941,
+          "ms": 77788,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-09",
+          "lang": "kn",
+          "text": "ನೂರು ಉಳಿತಾಯ ಐವತ್ತು ಬಡ್ಡಿ ಇಪ್ಪತ್ತು ದಂಡ",
+          "transcript": "नूर उलिताया आईवत्तू बद्टी इपत्तू धन्डा",
+          "wer": 1,
+          "cer": 0.9459459459459459,
+          "ms": 4903,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-10",
+          "lang": "kn",
+          "text": "ಇಂದು ಲಕ್ಷ್ಮಿ ಬಂದಿಲ್ಲ",
+          "transcript": "इंदु लक्श्मी बन्दिल्ड",
+          "wer": 1,
+          "cer": 0.95,
+          "ms": 4245,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-11",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿಗೆ ಐದು ಸಾವಿರ ಸಾಲ ಬೇಕು",
+          "transcript": "लक्ष्मिगे आईदू सावरा साला बेकू",
+          "wer": 1,
+          "cer": 0.9285714285714286,
+          "ms": 4715,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "kn-12",
+          "lang": "kn",
+          "text": "ಲಕ್ಷ್ಮಿ ಅವರು ಐನೂರು ಕಂತು ಕಟ್ಟಿದರು",
+          "transcript": "लक्स्मियाव्रू आईनूरू कंतू कटिदरू",
+          "wer": 1,
+          "cer": 0.96875,
+          "ms": 4680,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}
