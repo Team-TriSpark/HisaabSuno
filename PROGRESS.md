@@ -25,7 +25,7 @@ when a demo copy was reset) and `994fe6a` (Listen buttons become Stop; favicon).
 - Docs: README, DECISIONS, WISPR_FACTS, SARVAM_FACTS, VOICE_ENGINES, R3_SPEC. Team reference
   (`private/`, not in git) status marks updated on 13 Dec.
 
-- **Loan brief before the vote (13 Dec, live at `286d734`; smoke 47 pass with create skipped, off-script pass on re-run after one 502 from the host on `/api/groups/join`):** `src/lib/loanbrief.ts`. Before a loan vote the phone reads
+- **Loan brief before the vote (13 Dec, live at `286d734`; smoke 49 pass with create skipped, off-script pass on re-run after one 502 from the host on `/api/groups/join`):** `src/lib/loanbrief.ts`. Before a loan vote the phone reads
   the borrower's record from the book: savings, what she still owes, instalments missed in the last 12 meetings, past
   loans versus members with no loan yet (fairness), the new weekly instalment and the loan as a multiple of savings
   (warning above 4x). Shown as a card on the vote and spoken before "Approve?". Facts only; the group still decides.
