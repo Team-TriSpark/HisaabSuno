@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { Bi, Rupees } from "@/components/Bi";
 import { SpeakerIcon } from "@/components/Icons";
 import { ListenButton } from "@/components/ListenButton";
+import { CheckReceipt } from "@/components/receipt/CheckReceipt";
+import { ReceiptNo } from "@/components/receipt/ReceiptNo";
 import { Shell } from "@/components/Shell";
 import { ShareButton } from "@/components/ShareButton";
+import { SmsSlipButton } from "@/components/SmsSlipButton";
 import { dbForMember } from "@/lib/scope";
 import { formatIndian, passbookSpeech, SPEECH_LANG } from "@/lib/readback";
 import { uiLang } from "@/lib/ui-lang-server";
@@ -88,11 +91,13 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
           <div className="page-action">
             <ListenButton text={speech} lang={speechLang} />
             <ShareButton memberId={m.id} name={{ hi: m.nameHi, en: m.nameEn }} />
+            <SmsSlipButton member={m} opts={{ date: p.history[0]?.date }} />
             <p className="slip-readback mt-4">
               <SpeakerIcon />
               <span lang={en ? "en" : m.lang}>{en ? englishSpeech(true) : passbookSpeech(m, true)}</span>
             </p>
           </div>
+          <CheckReceipt memberId={m.id} meetings={p.history.map((h) => ({ id: h.meetingId, date: h.date }))} />
         </div>
 
         <section className="ledger page-side" aria-label="History">
@@ -138,6 +143,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
                       )}
                     </ul>
                   )}
+                  {h.receipt ? <ReceiptNo code={h.receipt} /> : null}
                   {h.savingsAfter !== null && (
                     <p className="text-sm text-muted">
                       <Bi

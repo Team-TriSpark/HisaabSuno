@@ -86,6 +86,8 @@ interface MeetingForSeal {
   date: string;
   cash_counted: number | null;
   pending_at_close: number;
+  /** role of the checker who approved the close ('president' | 'treasurer'); null for meetings closed without one */
+  approved_by?: string | null;
 }
 
 /** What the close record says, re-built from the live tables. */
@@ -103,13 +105,15 @@ export function closePayload(db: DB, m: MeetingForSeal) {
     cashCounted: m.cash_counted,
     disbursed: out.n,
     pendingAtClose: m.pending_at_close,
+    // only present when a checker approved, so the close records sealed before maker-checker still re-compute the same
+    ...(m.approved_by ? { approvedBy: m.approved_by } : {}),
     balances: rows.map((r) => ({ memberId: r.member_id, savingsAfter: r.savings_after, loanAfter: r.loan_after })),
   };
 }
 
 /** Seal a closed meeting: append its close record and store the hash on the meeting. */
 export function sealMeeting(db: DB, groupId: number, meetingId: number): string {
-  const m = db.prepare('SELECT id, date, cash_counted, pending_at_close FROM meetings WHERE id = ?').get(meetingId) as MeetingForSeal;
+  const m = db.prepare('SELECT id, date, cash_counted, pending_at_close, approved_by FROM meetings WHERE id = ?').get(meetingId) as MeetingForSeal;
   const hash = appendChain(db, groupId, 'close', meetingId, null, closePayload(db, m));
   db.prepare('UPDATE meetings SET hash = ? WHERE id = ?').run(hash, meetingId);
   return hash;
@@ -165,7 +169,7 @@ export function verifyChain(db: DB, groupId: number): VerifyResult {
   }
 
   const meetings = db
-    .prepare('SELECT id, date, status, cash_counted, hash, pending_at_close FROM meetings WHERE group_id = ? ORDER BY id')
+    .prepare('SELECT id, date, status, cash_counted, hash, pending_at_close, approved_by FROM meetings WHERE group_id = ? ORDER BY id')
     .all(groupId) as Array<MeetingForSeal & { status: string; hash: string | null }>;
   const seenEntries = new Set<string>();
   for (const m of meetings) {

@@ -58,16 +58,20 @@ interface Attempt {
 }
 
 /** Throws 429 while this code is locked. */
-export function assertNotLocked(db: DB, code: string, now = Date.now()): void {
-  const a = db.prepare('SELECT fails, locked_until FROM join_attempts WHERE key = ?').get(`code:${code}`) as Attempt | undefined;
+export const assertNotLocked = (db: DB, code: string, now = Date.now()): void => assertKeyNotLocked(db, `code:${code}`, now);
+export const recordFailure = (db: DB, code: string, now = Date.now()): void => recordKeyFailure(db, `code:${code}`, now);
+export const clearFailures = (db: DB, code: string): void => clearKeyFailures(db, `code:${code}`);
+
+/** The same lock on any key (the checker PIN uses `checker:<groupId>`, so it never shares a counter with join). */
+export function assertKeyNotLocked(db: DB, key: string, now = Date.now()): void {
+  const a = db.prepare('SELECT fails, locked_until FROM join_attempts WHERE key = ?').get(key) as Attempt | undefined;
   if (a && a.locked_until > now) {
     const retryAfterSec = Math.ceil((a.locked_until - now) / 1000);
     throw new ServiceError(429, `too many wrong tries; try again in ${Math.ceil(retryAfterSec / 60)} minutes`, { retryAfterSec });
   }
 }
 
-export function recordFailure(db: DB, code: string, now = Date.now()): void {
-  const key = `code:${code}`;
+export function recordKeyFailure(db: DB, key: string, now = Date.now()): void {
   const a = db.prepare('SELECT fails, locked_until FROM join_attempts WHERE key = ?').get(key) as Attempt | undefined;
   // a finished lock starts a fresh count
   const base = a && a.locked_until > 0 && a.locked_until <= now ? 0 : (a?.fails ?? 0);
@@ -78,6 +82,6 @@ export function recordFailure(db: DB, code: string, now = Date.now()): void {
   );
 }
 
-export function clearFailures(db: DB, code: string): void {
-  db.prepare('DELETE FROM join_attempts WHERE key = ?').run(`code:${code}`);
+export function clearKeyFailures(db: DB, key: string): void {
+  db.prepare('DELETE FROM join_attempts WHERE key = ?').run(key);
 }

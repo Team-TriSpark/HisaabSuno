@@ -9,7 +9,9 @@ import { MicButton } from "@/components/meeting/MicButton";
 import type { summary as summaryFn } from "@/lib/service";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
 import { useVoice } from "@/lib/voice/useVoice";
+import { SmsSlipList } from "@/components/SmsSlipButton";
 import { LoanVote } from "@/components/loans/LoanVote";
+import { CheckerApproval } from "./CheckerApproval";
 import { api, type Loan } from "@/lib/client/api";
 
 type Summary = ReturnType<typeof summaryFn>;
@@ -39,6 +41,10 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
   const [listening, setListening] = useState(false);
   const [note, setNote] = useState<{ hi: string; en: string } | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
+  // maker-checker: the checker's PIN dialog, and the PIN kept for the 'close anyway' second step
+  const [askPin, setAskPin] = useState(false);
+  const [pinError, setPinError] = useState<{ hi: string; en: string } | null>(null);
+  const checkerPin = useRef<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   // she typed in the amount box after the mic started: the heard text must not overwrite it
@@ -109,16 +115,32 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
       .catch(() => {});
   }
 
-  async function close(force: boolean) {
+  async function close(force: boolean, pin?: string) {
     setBusy(true);
+    if (pin !== undefined) checkerPin.current = pin;
     try {
-      const r = await fetch(`/api/meetings/${id}/close`, { method: "POST", body: JSON.stringify({ force }) });
+      const r = await fetch(`/api/meetings/${id}/close`, { method: "POST", body: JSON.stringify({ force, checkerPin: checkerPin.current }) });
+      if (r.status === 403 || r.status === 429) {
+        const j = (await r.json().catch(() => ({}))) as { retryAfterSec?: number };
+        checkerPin.current = undefined;
+        setAskPin(true);
+        setPinError(
+          r.status === 429
+            ? { hi: `बहुत बार गलत PIN। ${Math.ceil((j.retryAfterSec ?? 600) / 60)} मिनट बाद कोशिश कीजिए`, en: `Too many wrong PINs. Try again in ${Math.ceil((j.retryAfterSec ?? 600) / 60)} minutes` }
+            : { hi: "PIN गलत है, दोबारा डालिए", en: "Wrong PIN, try again" },
+        );
+        return;
+      }
       if (r.status === 409 && !force) {
+        setAskPin(false);
+        setPinError(null);
         setConfirmClose(true);
         return;
       }
       if (!r.ok) throw new Error(`close failed: ${r.status}`);
       setConfirmClose(false);
+      setAskPin(false);
+      setPinError(null);
       setNote(null);
       await refresh();
       router.refresh();
@@ -162,6 +184,8 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
           </span>
         </div>
       )}
+
+      {!open && <SmsSlipList members={s.members} groupName={s.group.name} date={s.meeting.date} entries={s.entries} />}
 
       <div className="page-cols">
         <div className="page-main">
@@ -346,8 +370,20 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                       </button>
                     </div>
                   </div>
+                ) : askPin ? (
+                  <CheckerApproval
+                    role={s.approval.role}
+                    demoHint={s.approval.demoHint}
+                    busy={busy}
+                    error={pinError}
+                    onSubmit={(pin) => close(false, pin)}
+                    onCancel={() => {
+                      setAskPin(false);
+                      setPinError(null);
+                    }}
+                  />
                 ) : (
-                  <button type="button" disabled={busy} onClick={() => close(false)} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
+                  <button type="button" disabled={busy} onClick={() => (s.approval.required ? setAskPin(true) : close(false))} className="btn btn-primary on-dark w-full !min-h-16 text-lg">
                     <LockIcon /> <Bi hi="मीटिंग बंद करें" en="Close meeting and update balances" />
                   </button>
                 )}

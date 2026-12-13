@@ -187,7 +187,7 @@ describe('live saves extend the chain', () => {
     expect(verifyChain(db, 1).entries).toBe(before + 2);
     expect(verifyChain(db, 1).ok).toBe(true);
     for (const m of ms.slice(1)) saveEntry(db, mid, { memberId: m.id, fields: { savings: 100 } });
-    closeMeeting(db, mid);
+    closeMeeting(db, mid, { checkerPin: '2468' });
     const v = verifyChain(db, 1);
     expect(v.ok).toBe(true);
     expect(v.entries).toBe(before + 2 + ms.length - 1 + 1);

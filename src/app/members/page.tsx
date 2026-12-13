@@ -57,6 +57,7 @@ export default async function MembersPage() {
           </ol>
         )}
       </section>
+      <p className="mt-4 text-sm"><Link href="/phone" className="underline"><Bi hi="फोन पर बैलेंस सुनें (डेमो)" en="Hear balance by phone (demo)" /></Link></p>
     </Shell>
   );
 }
