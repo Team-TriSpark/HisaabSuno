@@ -494,12 +494,14 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       if (draft?.fields && draft.readback) return saveDraft();
       announce("पहले एंट्री बोलिए", "Speak an entry first", "warn");
       setPhaseBoth("idle");
+      if (autoRef.current) return autoTurn(run, true); // hands-free: ask her turn again
       return;
     }
     if (intent === "reject" && !res.fields) {
       if (draft) return askCorrection();
       announce("ठीक है, एंट्री बोलिए", "OK, speak the entry", "info");
       setPhaseBoth("idle");
+      if (autoRef.current) return autoTurn(run, true);
       return;
     }
     if (!res.fields && !res.needs) return registerFailure(); // empty / unknown / confirm-less chatter
