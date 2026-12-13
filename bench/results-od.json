@@ -1,0 +1,235 @@
+{
+  "generatedAt": "2026-12-13T05:17:25.513Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "od": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "od-01",
+          "lang": "od",
+          "text": "ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି",
+          "transcript": "ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "od-02",
+          "lang": "od",
+          "text": "ଲକ୍ଷ୍ମୀ ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି",
+          "transcript": "ଲକ୍ଷ୍ମୀ ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "od-03",
+          "lang": "od",
+          "text": "ସଞ୍ଚୟ ଶହେ କିସ୍ତି ପାଞ୍ଚଶହ",
+          "transcript": "ସଞ୍ଚୟ ଶହେ କିସ୍ତି ପାଞ୍ଚଶହ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "od-04",
+          "lang": "od",
+          "text": "ଶହେ ଟଙ୍କା ସଞ୍ଚୟ",
+          "transcript": "ଶହେ ଟଙ୍କା ସଞ୍ଚୟ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "od-05",
+          "lang": "od",
+          "text": "ସୁଧ ପଚିଶି",
+          "transcript": "ସୁଧ ପଚିଶି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 25
+          },
+          "asked": false
+        },
+        {
+          "id": "od-06",
+          "lang": "od",
+          "text": "ଆଜି ଲକ୍ଷ୍ମୀ ପଚାଶ ଜରିମାନା ଦେଇଛନ୍ତି",
+          "transcript": "ଆଜି ଲକ୍ଷ୍ମୀ ପଚାଶ ଜରିମାନା ଦେଇଛନ୍ତି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "od-07",
+          "lang": "od",
+          "text": "ଦେଢ଼ ହଜାର କିସ୍ତି",
+          "transcript": "ଦେଢ଼ ହଜାର କିସ୍ତି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "od-08",
+          "lang": "od",
+          "text": "ଦୁଇ ହଜାର ସଞ୍ଚୟ",
+          "transcript": "ଦୁଇ ହଜାର ସଞ୍ଚୟ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "od-09",
+          "lang": "od",
+          "text": "ଶହେ ସଞ୍ଚୟ ପଚାଶ ସୁଧ କୋଡ଼ିଏ ଜରିମାନା",
+          "transcript": "ଶହେ ସଞ୍ଚୟ ପଚାଶ ସୁଧ କୋଡ଼ିଏ ଜରିମାନା",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "od-10",
+          "lang": "od",
+          "text": "ଆଜି ଲକ୍ଷ୍ମୀ ଅନୁପସ୍ଥିତ",
+          "transcript": "ଆଜି ଲକ୍ଷ୍ମୀ ଅନୁପସ୍ଥିତ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "od-11",
+          "lang": "od",
+          "text": "ଲକ୍ଷ୍ମୀ ପାଞ୍ଚ ହଜାର ଋଣ ଦରକାର",
+          "transcript": "ଲକ୍ଷ୍ମୀ ପାଞ୍ଚ ହଜାର ଋଣ ଦରକାର",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "od-12",
+          "lang": "od",
+          "text": "ଲକ୍ଷ୍ମୀ ଦିଦି ପାଞ୍ଚଶହ କିସ୍ତି ଦେଇଛନ୍ତି",
+          "transcript": "ଲକ୍ଷ୍ମୀ ଦିଦି ପାଞ୍ଚଶହ କିସ୍ତି ଦେଇଛନ୍ତି",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "engine": "none",
+      "reason": "no saved transcripts at bench\\transcripts\\none-od.json"
+    }
+  ]
+}
