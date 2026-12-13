@@ -25,6 +25,14 @@ when a demo copy was reset) and `994fe6a` (Listen buttons become Stop; favicon).
 - Docs: README, DECISIONS, WISPR_FACTS, SARVAM_FACTS, VOICE_ENGINES, R3_SPEC. Team reference
   (`private/`, not in git) status marks updated on 13 Dec.
 
+- **Loan brief before the vote (13 Dec, on `dev`, not on `main` yet):** `src/lib/loanbrief.ts`. Before a loan vote the phone reads
+  the borrower's record from the book: savings, what she still owes, instalments missed in the last 12 meetings, past
+  loans versus members with no loan yet (fairness), the new weekly instalment and the loan as a multiple of savings
+  (warning above 4x). Shown as a card on the vote and spoken before "Approve?". Facts only; the group still decides.
+  `GET /api/loans` adds `brief` to requests. Tests: `tests/loanbrief.test.ts` (12); browser-checked at 390 px (Hindi) and 1366 px (English), no console errors.
+  Kickoff recheck (13 Dec): Sangha Bol already warns on loan > 4x savings and loan > cash in hand. Repayment record and
+  turn fairness were not found in any rival README (6 checked), so the pitch leads with those.
+
 ## Verified (by command, 2026-12-13)
 - `npm test`: 2583 tests in 51 files pass (13 Dec, after hands-free, import, Hindi mode).
 - `npm run lint`: clean. `npx tsc --noEmit`: clean.

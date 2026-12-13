@@ -1106,6 +1106,14 @@ dialog.intro[open] { animation: rise var(--dur-long) var(--ease-out); }
 .vote-q { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; text-align: center; }
 .vote-mic { display: grid; justify-items: center; }
 .vote .mtg-status { margin-top: 0; text-align: center; }
+/* the loan brief: her record, read before the vote; warning lines in the warn colour */
+.vote-brief { display: grid; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.vote-brief-h { font-size: var(--text-md); font-weight: 700; margin: 0; }
+.vote-brief ul { display: grid; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+.vote-brief li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-xs); align-items: start; line-height: 1.35; }
+.vote-brief li > svg { margin-top: 0.15em; color: var(--color-green-dark); }
+.vote-brief li[data-warn] { color: var(--color-warn); font-weight: 600; }
+.vote-brief li[data-warn] > svg { color: var(--color-warn); }
 
 /* names as small tags that wrap: the pending list on the summary */
 .name-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }

@@ -6,6 +6,8 @@
  *   - otherwise `status` + `error` from the server's `{ error }` body
  */
 
+import type { LoanBrief } from '@/lib/loanbrief';
+
 export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: string; missing: boolean; offline: boolean };
@@ -39,6 +41,8 @@ export interface Loan {
   ratePctMonth: number;
   weeklyInstalment: number;
   outstanding: number;
+  /** on requests only: the facts read to the group before it votes (src/lib/loanbrief.ts) */
+  brief?: LoanBrief;
 }
 export interface ScheduleRow {
   week: number;

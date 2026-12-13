@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { useSay } from "@/components/hooks";
-import { CheckIcon, CrossIcon, LoanIcon } from "@/components/Icons";
+import { CheckIcon, CrossIcon, LoanIcon, WarnIcon } from "@/components/Icons";
 import { MicButton } from "@/components/meeting/MicButton";
 import { api, type Loan, type ScheduleRow } from "@/lib/client/api";
 import { matchVote } from "@/lib/client/voice-intents";
@@ -96,7 +96,8 @@ export function LoanVote({
     const loanId = loan.id;
     try {
       setLine({ hi: q.hi, en: q.en, tone: "info" });
-      await say(qSpeech.hi, qSpeech.en);
+      // the brief first: the circle hears her record before it is asked to decide
+      await say(loan.brief ? `${loan.brief.speech.hi} ${qSpeech.hi}` : qSpeech.hi, loan.brief ? `${loan.brief.speech.en} ${qSpeech.en}` : qSpeech.en);
       if (tok !== token.current) return;
       setHeard("");
       setListening(true);
@@ -148,6 +149,24 @@ export function LoanVote({
           </span>
         )}
       </div>
+      {loan.brief && (
+        <section className="vote-brief" aria-label="Before you vote">
+          <h3 className="vote-brief-h">
+            <Bi hi="वोट से पहले सुनिए" en="Before you vote" />
+          </h3>
+          <ul>
+            {loan.brief.lines.map((l, i) => (
+              <li key={i} data-warn={l.warn || undefined}>
+                {l.warn ? <WarnIcon size={18} /> : <CheckIcon size={18} />}
+                <Bi hi={l.hi} en={l.en} />
+              </li>
+            ))}
+          </ul>
+          <p className="book-note">
+            <Bi hi="यह सिर्फ़ रिकॉर्ड है। फ़ैसला समूह का है।" en="These are facts from the book. The group decides." />
+          </p>
+        </section>
+      )}
       <p className="vote-q">
         <Bi hi="मंज़ूर करें?" en="Approve this loan?" />
       </p>
