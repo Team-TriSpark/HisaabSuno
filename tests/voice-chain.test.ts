@@ -232,7 +232,9 @@ describe('Sarvam request details (docs/SARVAM_FACTS.md)', () => {
       { model: 'bulbul:v4-flash', speaker: 'chaitra_kn_conversation' },
       { model: 'bulbul:v3', speaker: 'priya' },
     ]);
-    expect(ttsPlan('hi-IN', {})).toEqual([{ model: 'bulbul:v3', speaker: 'roopa' }]);
+    expect(ttsPlan('hi-IN', {})).toEqual([{ model: 'bulbul:v4-flash', speaker: 'roopa_hi_conversational' }, { model: 'bulbul:v3', speaker: 'roopa' }]);
+    expect(ttsPlan('hi-IN', { SARVAM_TTS_MODEL: 'bulbul:v3' })).toEqual([{ model: 'bulbul:v3', speaker: 'roopa' }]);
+    expect(ttsPlan('hi-IN', { SARVAM_TTS_HI: 'roopa' })).toEqual([{ model: 'bulbul:v3', speaker: 'roopa' }]);
     expect(ttsPlan('hi-IN', { SARVAM_TTS_HI: 'roopa_hi_conversational' })[0]).toEqual({ model: 'bulbul:v4-flash', speaker: 'roopa_hi_conversational' });
     expect(ttsPlan('bn-IN', {})[0].speaker).toBe('roopa_bn_conversational');
     expect(ttsPlan('mr-IN', {})[0].speaker).toBe('ishita_mr_conversational');

@@ -56,6 +56,10 @@ different model names (below), which is why the code reads from this file and no
   has only male v4 voices, and Malayalam and Odia have none, so those three speak with `bulbul:v3` `priya`. A pack
   names its speaker in `voice.v4Speaker` (`src/lib/lang/packs/<code>.ts`). Telugu was verified with real calls: 12
   clips spoken by `kavitha_te_conversation` and read back by `saaras:v4` (`bench/results-te.md`).
+- **Hindi voice (13 Dec):** the v4 Flash list has `roopa_hi_conversational`, `roopa_hi_narration`, `roopa_hi_companion`,
+  `roopa_hi_market`, `roopa_hi_recovery` (from the API's own 400 answer). One 123-character read-back spoken by
+  `roopa_hi_conversational` (1.6 s), `roopa_hi_narration` (1.6 s) and v3 `roopa` (2.4 s) came back through `saaras:v4`
+  with every amount exact (100, 500, 2400, 3000). Default: `roopa_hi_conversational`, then v3 `roopa`.
 - `language_code` matters for STT: told `hi-IN`, Saaras writes Telugu speech as Hindi words; told `unknown` it writes
   the same Telugu text as with `te-IN` (four clips, 2026-12-13).
 - What we send: `{ text, language_code, model, speaker, output_audio_codec: "mp3", enable_preprocessing: true }`.

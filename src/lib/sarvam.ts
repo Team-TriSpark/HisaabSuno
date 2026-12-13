@@ -67,13 +67,17 @@ const V4_SPEAKER: Record<string, string> = {
 const V3_SPEAKER = 'priya';
 /** Bulbul v3 `roopa` (in the v3 speaker list, docs/SARVAM_FACTS.md); v3 speakers speak every v3 language. */
 const HI_SPEAKER = 'roopa';
+/** In the v4 Flash speaker list the API returned on 13 Dec (also roopa_hi_narration, _companion, _market, _recovery). */
+const HI_V4_SPEAKER = 'roopa_hi_conversational';
 
 /** `SARVAM_TTS_MODEL=bulbul:v3` skips v4 Flash. Anything else (or unset) means v4 Flash first. */
 export function ttsPlan(langTag: string, env: Record<string, string | undefined> = process.env): TtsChoice[] {
-  // Hindi speaks with Roopa (team choice, 13 Dec): a calm, natural woman's voice for the read-back.
-  // SARVAM_TTS_HI overrides it; a name with an underscore (roopa_hi_...) is a v4 Flash speaker, a plain name is v3.
+  // Hindi speaks with Roopa (team choice, 13 Dec): v4 Flash roopa_hi_conversational, with v3 roopa as the fallback.
+  // Both read a full read-back's amounts back exactly through Saaras (docs/SARVAM_FACTS.md, 13 Dec).
+  // SARVAM_TTS_HI overrides it; a name with an underscore is a v4 Flash speaker, a plain name is v3.
   if (langTag === 'hi-IN') {
-    const hi = (env.SARVAM_TTS_HI ?? '').trim() || HI_SPEAKER;
+    const hi = (env.SARVAM_TTS_HI ?? '').trim() || HI_V4_SPEAKER;
+    if ((env.SARVAM_TTS_MODEL ?? '').trim() === 'bulbul:v3') return [{ model: 'bulbul:v3', speaker: HI_SPEAKER }];
     return hi.includes('_') ? [{ model: 'bulbul:v4-flash', speaker: hi }, { model: 'bulbul:v3', speaker: HI_SPEAKER }] : [{ model: 'bulbul:v3', speaker: hi }];
   }
   const v3: TtsChoice = { model: 'bulbul:v3', speaker: V3_SPEAKER };
