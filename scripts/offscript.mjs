@@ -139,6 +139,9 @@ for (const [text, allowed] of UTTERANCES) {
       fail(`${label}: server error ${r.status}`);
       continue;
     }
+    // Render's Cloudflare edge refuses SQL-looking text with its own 403 page before it reaches the app: blocked
+    // upstream is a pass (the app itself uses bound parameters; this phrase passes against a local server).
+    if (r.status === 403 && /<title>Blocked<\/title>/.test(r.text ?? '')) continue;
     if (!r.json || typeof r.json !== 'object') {
       fail(`${label}: not JSON (${r.status})`);
       continue;

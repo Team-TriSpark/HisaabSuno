@@ -227,7 +227,7 @@ await c('/api/reset', { method: 'POST' });
   ok('A9 a changed link is refused', forged.status === 404);
 }
 
-const tts = await c('/api/tts', { method: 'POST', body: { text: 'नमस्ते', lang: 'hi' } });
+const tts = await c('/api/tts', { method: 'POST', body: { text: 'नमस्ते', lang: 'hi-IN' } });
 ok('Sarvam off: tts says key not set (503) or works (200)', tts.status === 503 || tts.status === 200, `status ${tts.status}`);
 
 // a second browser must not see the first one's meeting

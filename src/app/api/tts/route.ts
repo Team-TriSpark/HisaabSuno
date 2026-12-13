@@ -25,7 +25,9 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as { text?: string; lang?: string };
     if (!body.text) return Response.json({ error: "text missing" }, { status: 400 });
-    const lang = body.lang ?? "hi-IN";
+    // Sarvam wants a full tag (hi-IN); a bare "hi" gets a 400, so fill in the region
+    const raw = (body.lang ?? "hi-IN").trim();
+    const lang = /^[a-z]{2}$/i.test(raw) ? `${raw.toLowerCase()}-IN` : raw;
     const key = `${lang}|${body.text}`;
     const hit = cache.get(key);
     if (hit) {
