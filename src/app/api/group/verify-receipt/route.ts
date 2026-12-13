@@ -1,5 +1,5 @@
 import { handle, readBody } from '@/lib/api';
-import { verifyReceipt } from '@/lib/receipt';
+import { verifyReceipt } from '@/lib/receipt-verify';
 import { assertMeetingInGroup, assertMemberInGroup } from '@/lib/service';
 
 export const dynamic = 'force-dynamic';

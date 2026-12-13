@@ -1,7 +1,8 @@
 /** Receipt numbers: derivation, save/re-save/replay, listings, verification and tamper detection. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type DB } from '@/lib/db';
-import { formatReceipt, normalizeReceipt, receiptFromHash, receiptSpeech, RECEIPT_WORD, verifyReceipt } from '@/lib/receipt';
+import { formatReceipt, normalizeReceipt, receiptFromHash, receiptSpeech, RECEIPT_WORD } from '@/lib/receipt';
+import { verifyReceipt } from '@/lib/receipt-verify';
 import { listEntries, listMembers, passbook, saveEntry, startMeeting, closeMeeting } from '@/lib/service';
 
 describe('receipt derivation', () => {
@@ -79,7 +80,7 @@ describe('receipts on saves', () => {
   it('passbook history rows carry the receipt of the closed meeting', () => {
     for (const m of listMembers(db, 1)) saveEntry(db, mid, { memberId: m.id, fields: { savings: 50 } });
     const rec = listEntries(db, mid).find((e) => e.memberId === m1)!.receipt;
-    closeMeeting(db, mid);
+    closeMeeting(db, mid, { checkerPin: '2468' });
     const row = passbook(db, m1).history.find((h) => h.meetingId === mid)!;
     expect(row.receipt).toBe(rec);
     // seeded history rows have receipts too

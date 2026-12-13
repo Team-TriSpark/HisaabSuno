@@ -7,7 +7,8 @@ import type { DB } from './db';
 import { resetDemo as dbResetDemo, resetGroup } from './db';
 import { ServiceError } from './errors';
 import { appendChain, entryPayload, sealMeeting, verifyChain } from './chain';
-import { receiptFromHash, receiptsForMeeting, receiptsForMember } from './receipt';
+import { receiptFromHash } from './receipt';
+import { receiptsForMeeting, receiptsForMember } from './receipt-verify';
 import { applyInstalments, disbursedIn, loansRequestedIn, syncLoanRequest } from './loans';
 import { localIso } from './dates';
 import {
