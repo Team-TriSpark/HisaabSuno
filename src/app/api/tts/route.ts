@@ -1,5 +1,5 @@
 import { SarvamError, sarvamKey, sarvamSpeakDetailed } from "@/lib/sarvam";
-import { reserve } from "@/lib/voice/budget";
+import { markSarvamOutOfCredit, reserve } from "@/lib/voice/budget";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
   } catch (e) {
     refund?.();
     const status = e instanceof SarvamError ? e.status : 502;
+    if (status === 402) markSarvamOutOfCredit(); // no credit: stop asking for a while, the phone's voice takes over
     return Response.json({ error: "sarvam unavailable" }, { status: status >= 400 && status < 600 ? status : 502 });
   }
 }

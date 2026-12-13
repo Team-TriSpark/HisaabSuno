@@ -21,7 +21,21 @@ interface Day {
   used: Record<Kind, number>;
 }
 
-const g = globalThis as unknown as { __hisaabBudget?: Day };
+const g = globalThis as unknown as { __hisaabBudget?: Day; __hisaabSarvamOutUntil?: number };
+
+/**
+ * Sarvam said "No credits available" (HTTP 402). Every further call would fail the same way, and each failed
+ * listening call costs the bookkeeper a repeat (her clip went to Sarvam, the browser has to hear her again). So Sarvam
+ * is switched off for a while: reserve() refuses it and /api/voice leaves it out, so the client goes straight to the
+ * browser's free engines. Retried after OUT_OF_CREDIT_MS in case the credit was topped up.
+ */
+export const OUT_OF_CREDIT_MS = 10 * 60 * 1000;
+export function markSarvamOutOfCredit(now = Date.now()): void {
+  g.__hisaabSarvamOutUntil = now + OUT_OF_CREDIT_MS;
+}
+export function sarvamOutOfCredit(now = Date.now()): boolean {
+  return (g.__hisaabSarvamOutUntil ?? 0) > now;
+}
 
 /** The India calendar day (IST, UTC+5:30) for a time, as YYYY-MM-DD. */
 export function istDay(now: number): string {
@@ -46,6 +60,7 @@ function today(now: number): Day {
  * (Sarvam does not bill a failed call), or null when the day's allowance would be exceeded.
  */
 export function reserve(kind: Kind, amount: number, env: Record<string, string | undefined> = process.env, now = Date.now()): (() => void) | null {
+  if (sarvamOutOfCredit(now)) return null;
   const d = today(now);
   const want = Math.max(1, Math.ceil(amount));
   if (d.used[kind] + want > limitOf(kind, env)) return null;
@@ -70,6 +85,7 @@ export function budgetLeft(env: Record<string, string | undefined> = process.env
 /** Test helper: forget today's count. */
 export function resetBudget(): void {
   g.__hisaabBudget = undefined;
+  g.__hisaabSarvamOutUntil = undefined;
 }
 
 /**
