@@ -7,7 +7,7 @@
  * Pure apart from the injected fetch and clock, so the fallback logic is unit-tested with fakes.
  */
 import { SarvamError, sarvamTranscribe } from '../sarvam';
-import { clipSeconds, reserve } from './budget';
+import { clipSeconds, markSarvamOutOfCredit, reserve } from './budget';
 import { parseSttOrder } from './order';
 import { WisprError, wisprTranscribe } from './wispr';
 
@@ -121,7 +121,9 @@ export async function runStt(input: RunSttInput): Promise<SttOutcome> {
       silent ??= { engine, ms };
     } catch (e) {
       refund?.();
-      tried.push({ engine, ok: false, ms: now() - t0, ...classify(e) });
+      const why = classify(e);
+      if (engine === 'sarvam' && why.status === 402) markSarvamOutOfCredit(now());
+      tried.push({ engine, ok: false, ms: now() - t0, ...why });
     }
   }
   if (silent) return { transcript: '', engine: silent.engine, ms: silent.ms, tried };

@@ -1,4 +1,4 @@
-import { budgetLeft } from "@/lib/voice/budget";
+import { budgetLeft, sarvamOutOfCredit } from "@/lib/voice/budget";
 import { voiceInfo } from "@/lib/voice/order";
 import { wisprKey, wisprWarmup } from "@/lib/voice/wispr";
 
@@ -11,5 +11,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const key = wisprKey();
   if (key) void wisprWarmup(key); // best effort: the first real transcription is then faster
-  return Response.json({ ...voiceInfo(process.env), budgetLeft: budgetLeft() });
+  // out of Sarvam credit: list only the free engines, so the client does not record a clip Sarvam will refuse
+  const out = sarvamOutOfCredit();
+  const info = voiceInfo(out ? { ...process.env, SARVAM_API_KEY: "" } : process.env);
+  return Response.json({ ...info, sarvamKeySet: Boolean((process.env.SARVAM_API_KEY ?? "").trim()), sarvamOutOfCredit: out, budgetLeft: budgetLeft() });
 }

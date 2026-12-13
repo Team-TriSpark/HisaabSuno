@@ -123,3 +123,18 @@ describe('/api/tts cache', () => {
     }
   });
 });
+
+describe('out of Sarvam credit', () => {
+  it('refuses Sarvam for a while after a 402, then tries again', async () => {
+    const { markSarvamOutOfCredit, sarvamOutOfCredit, reserve, resetBudget, OUT_OF_CREDIT_MS } = await import('@/lib/voice/budget');
+    resetBudget();
+    const t = Date.UTC(2026, 11, 13, 6);
+    expect(reserve('tts', 10, {}, t)).not.toBeNull();
+    markSarvamOutOfCredit(t);
+    expect(sarvamOutOfCredit(t + 1000)).toBe(true);
+    expect(reserve('stt', 3, {}, t + 1000)).toBeNull();
+    expect(sarvamOutOfCredit(t + OUT_OF_CREDIT_MS + 1)).toBe(false);
+    expect(reserve('stt', 3, {}, t + OUT_OF_CREDIT_MS + 1)).not.toBeNull();
+    resetBudget();
+  });
+});
