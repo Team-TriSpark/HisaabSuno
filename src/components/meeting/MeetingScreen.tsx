@@ -7,6 +7,11 @@
  * Side branches: choose (name or kisht-or-bachat buttons), keypad (after 2 empty or failed
  * recognitions, or on demand). The typed box calls the same handleUtterance() as the microphone,
  * and handleUtterance() calls the same server-side parser that the tests cover.
+ *
+ * Hands-free mode (one tap for the whole meeting): the app calls the member by name in her language
+ * (turnPrompt), listens, reads back, listens for "हाँ", saves, and calls the next member. It pauses itself
+ * (never loops) after 2 unclear answers, a silent confirm, a mic failure, a name/category question that
+ * needs a tap, or the Stop bar. Same parser, same read-back, same "हाँ" gate: only the mic taps go away.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,6 +42,7 @@ import { Keypad } from "./Keypad";
 import { MicButton } from "./MicButton";
 import { LangChip } from "@/components/LangChip";
 import { Tour } from "@/components/Tour";
+import { turnPrompt } from "@/lib/turn-prompt";
 
 type StoredEntry = EntryFields & { memberId: number };
 /** callParse throws this when the server no longer has the meeting for this browser (see bookGone). */
@@ -119,6 +125,13 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   const runRef = useRef(0);
   const usedVoiceRef = useRef(false);
   const phaseRef = useRef<Phase>("idle");
+  // hands-free meeting: the app calls each member in turn (see the header comment)
+  const [auto, setAuto] = useState(false);
+  const autoRef = useRef(false);
+  const setAutoBoth = (on: boolean) => {
+    autoRef.current = on;
+    setAuto(on);
+  };
 
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p;
@@ -161,6 +174,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       onSpeechStopped(() => {
         runRef.current++;
         voice.current.input.abort();
+        if (autoRef.current) setAutoBoth(false);
         if (phaseRef.current === "listening" || phaseRef.current === "working" || phaseRef.current === "readback") {
           setPhaseBoth(previewRef.current ? "awaiting" : "idle");
         }
@@ -318,10 +332,67 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setPhaseBoth(previewRef.current ? "awaiting" : "idle");
     announce(MSG_UNCLEAR.hi, MSG_UNCLEAR.en, "warn");
     if (failuresRef.current >= 2) {
+      if (autoRef.current) pauseAuto();
       setKeypad(true);
       announce("कीपैड खुल गया है, रकम भरिए", "Keypad opened: type the amounts", "warn");
     }
+    const run = runRef.current;
     await sayBi(MSG_UNCLEAR.hi, MSG_UNCLEAR.en);
+    // hands-free: she was just asked to say it again, so listen again (the 2nd failure paused above)
+    if (autoRef.current && run === runRef.current) await autoTurn(run, false);
+  }
+
+  // ---- hands-free meeting ------------------------------------------------------------------------------
+
+  /** Stop calling members. Nothing in progress is lost: a draft stays on screen with its buttons. */
+  function pauseAuto() {
+    setAutoBoth(false);
+    announce("हैंड्स-फ़्री रुका। माइक दबाइए या फिर से शुरू कीजिए", "Hands-free paused. Tap the mic, or start hands-free again", "warn");
+  }
+
+  /**
+   * One turn: call the current member by name in her language (when `ask`), listen, and hand her answer to the
+   * same handleUtterance() the mic uses. The read-back, the "हाँ" and the save then run as usual; afterSave()
+   * calls the next turn.
+   */
+  async function autoTurn(run: number, ask: boolean) {
+    if (!autoRef.current || run !== runRef.current) return;
+    const m = members[idxRef.current];
+    if (ask) {
+      const p = turnPrompt(m);
+      announce(`${m.nameHi} की बारी`, `${m.nameEn}'s turn`, "info");
+      await say(p.text, SPEECH_LANG[p.lang]);
+      if (!autoRef.current || run !== runRef.current) return;
+    }
+    const text = await listenOnce(10000);
+    if (!autoRef.current || run !== runRef.current) return;
+    setPhaseBoth(previewRef.current ? "awaiting" : "idle");
+    if (text === null) {
+      pauseAuto();
+      return;
+    }
+    await handleUtterance(text, "voice");
+  }
+
+  function startAuto() {
+    if (allDone) return;
+    setAutoBoth(true);
+    failuresRef.current = 0;
+    usedVoiceRef.current = true;
+    const run = ++runRef.current;
+    stopSpeech();
+    voice.current.input.abort();
+    const p = previewRef.current;
+    if (p?.readback && p.memberId === members[idxRef.current].id) {
+      // a draft is waiting: ask for her yes instead of starting her turn again
+      void (async () => {
+        await sayBi("सही है? हाँ या नहीं बोलिए", "Is it right? Say yes or no");
+        await autoTurn(run, false);
+      })();
+      return;
+    }
+    resetDraft();
+    void autoTurn(run, true);
   }
 
   /** Name, kisht-or-bachat, read-back, then auto-listen for the confirmation. */
@@ -382,8 +453,17 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
     // listen for up to 5 s, but only when she is using the microphone
     if (usedVoiceRef.current && voice.current.input.isSupported()) {
-      const text = await listenOnce(5000);
+      let text = await listenOnce(5000);
       if (run !== runRef.current) return;
+      if (!text && autoRef.current) {
+        // hands-free: one more ask, then pause. A silent room never saves anything.
+        setPhaseBoth("awaiting");
+        await sayBi("सही है? हाँ या नहीं बोलिए", "Is it right? Say yes or no");
+        if (run !== runRef.current) return;
+        text = await listenOnce(6000);
+        if (run !== runRef.current) return;
+        if (!text) pauseAuto();
+      }
       setPhaseBoth("awaiting");
       if (text) await handleUtterance(text, "voice");
     }
@@ -432,6 +512,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     runRef.current++;
     stopSpeech();
     if (cmd === "end") {
+      setAutoBoth(false);
       router.push(`/meeting/${meetingId}/summary`);
       return;
     }
@@ -440,10 +521,12 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setPhaseBoth("idle");
     if (n === idxRef.current) {
       announce(cmd === "next" ? "यह आखिरी सदस्य है" : "यह पहली सदस्य है", cmd === "next" ? "This is the last member" : "This is the first member", "warn");
+      if (autoRef.current) pauseAuto();
       return;
     }
     setIdxBoth(n);
     announce(`${members[n].nameHi}`, members[n].nameEn, "info");
+    if (autoRef.current) void autoTurn(runRef.current, true);
   }
 
   async function askCorrection() {
@@ -528,7 +611,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setReceipt({ code: receiptCode, name: { hi: who.nameHi, en: who.nameEn }, key: ++flashSeq.current });
       receiptTimer.current = setTimeout(() => setReceipt(null), receiptCode ? 12000 : 6000);
       // the receipt is spoken in her own language after the confirmation (digits in groups of three)
-      if (receiptCode) void say(receiptSpeech(receiptCode, receiptLang(who.lang)), SPEECH_LANG[receiptLang(who.lang)]);
+      const receiptSaid = receiptCode ? say(receiptSpeech(receiptCode, receiptLang(who.lang)), SPEECH_LANG[receiptLang(who.lang)]) : Promise.resolve();
       if (!p.fields?.absent) {
         if (flashTimer.current) clearTimeout(flashTimer.current);
         setFlash({ name: { hi: who.nameHi, en: who.nameEn }, from: who.savings, to: p.projected?.savings ?? who.savings, key: ++flashSeq.current });
@@ -546,6 +629,20 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       } else if (savedForCurrent || members[idxRef.current] === undefined) {
         setIdxBoth(n);
       }
+      // hands-free: after her receipt, call the next member; when everyone is done, go to the cash count
+      if (autoRef.current) {
+        const run = runRef.current;
+        void receiptSaid.then(async () => {
+          if (!autoRef.current || run !== runRef.current) return;
+          if (n === null) {
+            setAutoBoth(false);
+            await sayBi("सबकी एंट्री हो गई। अब कुल हिसाब और कैश की गिनती।", "Everyone is done. Now the totals and the cash count.");
+            if (run === runRef.current) router.push(`/meeting/${meetingId}/summary`);
+            return;
+          }
+          await autoTurn(run, true);
+        });
+      }
     }
   }
 
@@ -557,6 +654,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       return;
     }
     if (phaseRef.current === "working") return; // her words are already on the way; a tap would drop them
+    if (autoRef.current) setAutoBoth(false); // a tap on the mic takes the meeting back by hand
     const run = ++runRef.current;
     stopSpeech();
     const text = await listenOnce(12000);
@@ -637,6 +735,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setPhaseBoth("idle");
     setIdxBoth(i);
     announce(members[i].nameHi, members[i].nameEn, "info");
+    if (autoRef.current) void autoTurn(runRef.current, true); // hands-free: call the member she tapped
   }
 
   const engineName = label === "sarvam" ? "Sarvam" : label === "wispr" ? "Wispr Flow" : "Browser (free)";
@@ -878,6 +977,30 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
             {/* mic */}
             <section className="mtg-mic" data-tour="m-mic">
+              {!allDone && !problem && (
+                <button
+                  type="button"
+                  onClick={
+                    auto
+                      ? () => {
+                          runRef.current++;
+                          stopSpeech();
+                          voice.current.input.abort();
+                          setPhaseBoth(previewRef.current ? "awaiting" : "idle");
+                          pauseAuto();
+                        }
+                      : startAuto
+                  }
+                  aria-pressed={auto}
+                  className={`btn ${auto ? "btn-reject" : "btn-accent"} mb-3 w-full max-w-md !min-h-12 text-base`}
+                  data-tour="m-auto"
+                >
+                  <Bi
+                    hi={auto ? "⏸ हैंड्स-फ़्री रोकें" : "▶ हैंड्स-फ़्री मीटिंग: ऐप हर सदस्य को बुलाएगा"}
+                    en={auto ? "⏸ Pause hands-free" : "▶ Hands-free: the app calls each member"}
+                  />
+                </button>
+              )}
               <MicButton listening={phase === "listening"} working={phase === "working"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
             </section>
           </div>
