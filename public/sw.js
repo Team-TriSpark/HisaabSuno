@@ -6,7 +6,7 @@
  *  - 'warm' message from the page (NetworkStatus): fetch and keep the main screens, the open meeting and every passbook
  *    while online, so they open with no network even if they were never visited
  */
-const VERSION = 'hs-r3-3';
+const VERSION = 'hs-r3-4';
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const API = `${VERSION}-api`;
@@ -65,12 +65,26 @@ const WARM_MAX = 80;
 async function warm(urls) {
   const pages = await caches.open(PAGES);
   const api = await caches.open(API);
+  const statics = await caches.open(STATIC);
   for (const u of urls.slice(0, WARM_MAX)) {
     try {
       const url = new URL(u, self.location.origin);
       if (url.origin !== self.location.origin) continue;
       const res = await fetch(url.href, { credentials: 'same-origin' });
-      if (res.ok && res.type === 'basic') await (url.pathname.startsWith('/api/') ? api : pages).put(url.href, res);
+      if (!res.ok || res.type !== 'basic') continue;
+      if (url.pathname.startsWith('/api/')) {
+        await api.put(url.href, res);
+        continue;
+      }
+      await pages.put(url.href, res.clone());
+      // a page is useless offline without its scripts and styles: keep every /_next/static file it names
+      const html = await res.text();
+      for (const m of new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) || [])) {
+        if (!(await statics.match(m))) {
+          const a = await fetch(m).catch(() => null);
+          if (a && a.ok) await statics.put(m, a);
+        }
+      }
     } catch {
       /* offline or a server error: keep the older copy */
     }
