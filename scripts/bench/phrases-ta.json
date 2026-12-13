@@ -1,0 +1,19 @@
+{
+  "_note": "Tamil reference phrases for the voice bench (language pack src/lib/lang/packs/ta.ts). Same twelve situations as the Kannada and Telugu sets. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. edgeVoice = the Microsoft Edge neural voice for the second voice set (make-audio-edge.py skips the language when it is missing or unknown).",
+  "lang": "ta",
+  "edgeVoice": "ta-IN-PallaviNeural",
+  "phrases": [
+    { "id": "ta-01", "lang": "ta", "current": 9, "text": "நூறு சேமிப்பு ஐநூறு தவணை", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ta-02", "lang": "ta", "current": 9, "text": "லட்சுமி நூறு சேமிப்பு ஐநூறு தவணை", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ta-03", "lang": "ta", "current": 9, "text": "சேமிப்பு நூறு தவணை ஐநூறு", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ta-04", "lang": "ta", "current": 9, "text": "நூறு ரூபாய் சேமிப்பு", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "ta-05", "lang": "ta", "current": 9, "text": "வட்டி முப்பத்தைந்து", "expect": { "memberId": 9, "fields": { "interest": 35 } } },
+    { "id": "ta-06", "lang": "ta", "current": 9, "text": "இன்று லட்சுமி ஐம்பது அபராதம் கட்டினார்", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "ta-07", "lang": "ta", "current": 9, "text": "ஒன்றரை ஆயிரம் தவணை", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "ta-08", "lang": "ta", "current": 9, "text": "இரண்டு ஆயிரம் சேமிப்பு", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "ta-09", "lang": "ta", "current": 9, "text": "நூறு சேமிப்பு ஐம்பது வட்டி இருபது அபராதம்", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "ta-10", "lang": "ta", "current": 9, "text": "இன்று லட்சுமி வரவில்லை", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "ta-11", "lang": "ta", "current": 9, "text": "லட்சுமிக்கு ஐந்து ஆயிரம் கடன் வேண்டும்", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "ta-12", "lang": "ta", "current": 9, "text": "லட்சுமி அவர்கள் ஐநூறு தவணை கட்டினார்", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}

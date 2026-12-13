@@ -1,0 +1,235 @@
+{
+  "generatedAt": "2026-12-13T05:12:54.825Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "ta": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "ta-01",
+          "lang": "ta",
+          "text": "நூறு சேமிப்பு ஐநூறு தவணை",
+          "transcript": "நூறு சேமிப்பு ஐநூறு தவணை",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-02",
+          "lang": "ta",
+          "text": "லட்சுமி நூறு சேமிப்பு ஐநூறு தவணை",
+          "transcript": "லட்சுமி நூறு சேமிப்பு ஐநூறு தவணை",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-03",
+          "lang": "ta",
+          "text": "சேமிப்பு நூறு தவணை ஐநூறு",
+          "transcript": "சேமிப்பு நூறு தவணை ஐநூறு",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-04",
+          "lang": "ta",
+          "text": "நூறு ரூபாய் சேமிப்பு",
+          "transcript": "நூறு ரூபாய் சேமிப்பு",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-05",
+          "lang": "ta",
+          "text": "வட்டி முப்பத்தைந்து",
+          "transcript": "வட்டி முப்பத்தைந்து",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-06",
+          "lang": "ta",
+          "text": "இன்று லட்சுமி ஐம்பது அபராதம் கட்டினார்",
+          "transcript": "இன்று லட்சுமி ஐம்பது அபராதம் கட்டினார்",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-07",
+          "lang": "ta",
+          "text": "ஒன்றரை ஆயிரம் தவணை",
+          "transcript": "ஒன்றரை ஆயிரம் தவணை",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-08",
+          "lang": "ta",
+          "text": "இரண்டு ஆயிரம் சேமிப்பு",
+          "transcript": "இரண்டு ஆயிரம் சேமிப்பு",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-09",
+          "lang": "ta",
+          "text": "நூறு சேமிப்பு ஐம்பது வட்டி இருபது அபராதம்",
+          "transcript": "நூறு சேமிப்பு ஐம்பது வட்டி இருபது அபராதம்",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-10",
+          "lang": "ta",
+          "text": "இன்று லட்சுமி வரவில்லை",
+          "transcript": "இன்று லட்சுமி வரவில்லை",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-11",
+          "lang": "ta",
+          "text": "லட்சுமிக்கு ஐந்து ஆயிரம் கடன் வேண்டும்",
+          "transcript": "லட்சுமிக்கு ஐந்து ஆயிரம் கடன் வேண்டும்",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "ta-12",
+          "lang": "ta",
+          "text": "லட்சுமி அவர்கள் ஐநூறு தவணை கட்டினார்",
+          "transcript": "லட்சுமி அவர்கள் ஐநூறு தவணை கட்டினார்",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "engine": "none",
+      "reason": "no saved transcripts at bench\\transcripts\\none-ta.json"
+    }
+  ]
+}
