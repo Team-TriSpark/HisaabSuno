@@ -5,7 +5,7 @@
  * Devanagari is handled directly. Bengali and Kannada are shifted into the Devanagari block first (the Indic scripts
  * share one code-point layout), so one table serves all three.
  */
-import { hasBengali, hasDevanagari, hasKannada, toDevanagari } from './normalize';
+import { hasDevanagari, hasLocalScript, toDevanagari } from './normalize';
 
 const INDEPENDENT: Record<string, string> = {
   अ: 'a', आ: 'aa', इ: 'i', ई: 'ee', उ: 'u', ऊ: 'oo', ऋ: 'ri', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au', ऑ: 'o', ऎ: 'e', ऒ: 'o',
@@ -113,7 +113,7 @@ export function romanizeName(name: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => {
-      if (hasBengali(w) || hasKannada(w)) w = toDevanagari(w);
+      if (hasLocalScript(w)) w = toDevanagari(w);
       if (hasDevanagari(w)) return cap(translitWord(w.replace(/[​-‍]/g, '')));
       return cap(w.toLowerCase());
     })

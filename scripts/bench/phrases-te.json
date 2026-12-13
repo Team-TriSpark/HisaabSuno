@@ -1,0 +1,19 @@
+{
+  "_note": "Telugu reference phrases for the voice bench (language pack src/lib/lang/packs/te.ts). Same twelve situations as the Kannada set. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. edgeVoice = the Microsoft Edge neural voice for the second voice set (make-audio-edge.py skips the language when it is missing or unknown).",
+  "lang": "te",
+  "edgeVoice": "te-IN-ShrutiNeural",
+  "phrases": [
+    { "id": "te-01", "lang": "te", "current": 9, "text": "వంద పొదుపు ఐదు వందలు వాయిదా", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "te-02", "lang": "te", "current": 9, "text": "లక్ష్మి వంద పొదుపు ఐదు వందలు వాయిదా", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "te-03", "lang": "te", "current": 9, "text": "పొదుపు వంద వాయిదా ఐదు వందలు", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "te-04", "lang": "te", "current": 9, "text": "వంద రూపాయలు పొదుపు", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "te-05", "lang": "te", "current": 9, "text": "వడ్డీ ముప్పై ఐదు", "expect": { "memberId": 9, "fields": { "interest": 35 } } },
+    { "id": "te-06", "lang": "te", "current": 9, "text": "ఈరోజు లక్ష్మి యాభై జరిమానా కట్టారు", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "te-07", "lang": "te", "current": 9, "text": "ఒకటిన్నర వేలు వాయిదా", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "te-08", "lang": "te", "current": 9, "text": "రెండు వేలు పొదుపు", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "te-09", "lang": "te", "current": 9, "text": "వంద పొదుపు యాభై వడ్డీ ఇరవై జరిమానా", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "te-10", "lang": "te", "current": 9, "text": "ఈరోజు లక్ష్మి రాలేదు", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "te-11", "lang": "te", "current": 9, "text": "లక్ష్మికి ఐదు వేలు అప్పు కావాలి", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "te-12", "lang": "te", "current": 9, "text": "లక్ష్మి గారు ఐదు వందలు వాయిదా కట్టారు", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}

@@ -6,20 +6,52 @@
  * Everything is reduced to one canonical form here so the tables elsewhere stay small.
  */
 
+import { EXTRA_PACKS } from '../lang/packs';
+import type { LangPack } from '../lang/pack';
+import type { Lang } from '../types';
+
 const DEVANAGARI_DIGITS = '०१२३४५६७८९';
 const BENGALI_DIGITS = '০১২৩৪৫৬৭৮৯';
 const KANNADA_DIGITS = '೦೧೨೩೪೫೬೭೮೯';
 
-/** Replace Devanagari, Bengali and Kannada digits with ASCII digits. */
+/** native digit -> ASCII digit, for the three built-in scripts and every language pack's script */
+const DIGIT = new Map<string, string>();
+for (const digits of [DEVANAGARI_DIGITS, BENGALI_DIGITS, KANNADA_DIGITS, ...EXTRA_PACKS.map((p) => p.script.digits)]) {
+  [...digits].forEach((ch, i) => DIGIT.set(ch, String(i)));
+}
+
+/** Replace Devanagari, Bengali, Kannada and every pack script's digits with ASCII digits. */
 export function asciiDigits(s: string): string {
   let out = '';
-  for (const ch of s) {
-    let i = DEVANAGARI_DIGITS.indexOf(ch);
-    if (i < 0) i = BENGALI_DIGITS.indexOf(ch);
-    if (i < 0) i = KANNADA_DIGITS.indexOf(ch);
-    out += i >= 0 ? String(i) : ch;
-  }
+  for (const ch of s) out += DIGIT.get(ch) ?? ch;
   return out;
+}
+
+/** The language pack whose script block has a letter in `s` (Telugu text -> the Telugu pack), if any. */
+export function packOfScript(s: string): LangPack | undefined {
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!;
+    if (c <= 0x097f || c > 0x0dff) continue; // not in a pack's Indic block: cheap exit for roman, digits, Devanagari
+    for (const p of EXTRA_PACKS) if (c >= p.script.range[0] && c <= p.script.range[1]) return p;
+  }
+  return undefined;
+}
+
+/** Text in an Indic script other than Devanagari: Bengali, Kannada, or a pack's script. */
+export function hasLocalScript(s: string): boolean {
+  return hasBengali(s) || hasKannada(s) || packOfScript(s) !== undefined;
+}
+
+/** Any Indic script the app knows, Devanagari included. */
+export function hasIndicScript(s: string): boolean {
+  return hasDevanagari(s) || hasLocalScript(s);
+}
+
+/** The language a name's script points to: Kannada letters -> 'kn', Telugu -> 'te'. null for Devanagari and roman. */
+export function localScriptLang(s: string): Lang | null {
+  if (hasKannada(s)) return 'kn';
+  if (hasBengali(s)) return 'bn';
+  return packOfScript(s)?.code ?? null;
 }
 
 export function hasDevanagari(s: string): boolean {
@@ -47,7 +79,8 @@ export function normKannada(s: string): string {
 
 /**
  * The Indic scripts share one code-point layout (ISCII): Devanagari U+0900.., Bengali U+0980.., Kannada U+0C80..
- * Shifting a Bengali or Kannada token into the Devanagari block lets the name matcher compare it with the
+ * The scripts of the language packs (Telugu U+0C00.. and the rest) follow the same layout.
+ * Shifting a Bengali, Kannada or pack-script token into the Devanagari block lets the name matcher compare it with the
  * Devanagari roster names without a transliteration table.
  */
 export function toDevanagari(s: string): string {
@@ -56,7 +89,11 @@ export function toDevanagari(s: string): string {
     const c = ch.codePointAt(0)!;
     if (c >= 0x0980 && c <= 0x09ff) out += String.fromCodePoint(c - 0x80);
     else if (c >= 0x0c80 && c <= 0x0cff) out += String.fromCodePoint(c - 0x380);
-    else out += ch;
+    else {
+      // a language pack's script: the same layout, shifted by its block start
+      const p = c > 0x097f && c <= 0x0dff ? EXTRA_PACKS.find((x) => c >= x.script.range[0] && c <= x.script.range[1]) : undefined;
+      out += p ? String.fromCodePoint(c - p.script.range[0] + 0x0900) : ch;
+    }
   }
   return out;
 }
@@ -100,6 +137,8 @@ export function canon(token: string): string {
   if (hasDevanagari(t)) return normDevanagari(t);
   if (hasBengali(t)) return normBengali(t);
   if (hasKannada(t)) return normKannada(t);
+  const pack = packOfScript(t);
+  if (pack) return pack.script.normalize ? pack.script.normalize(t) : t.normalize('NFC');
   if (/^\d+(\.\d+)?$/.test(t)) return t;
   return canonRoman(t);
 }

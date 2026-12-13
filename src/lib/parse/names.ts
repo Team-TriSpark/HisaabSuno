@@ -6,13 +6,14 @@
  * Both sides pass through the same loose "sound key", which folds the differences speech-to-text
  * produces (long/short vowels, e/i, o/u, h after a consonant, doubled letters).
  */
-import { canonRoman, hasBengali, hasDevanagari, hasKannada, normDevanagari, tokenize, toDevanagari } from './normalize';
+import { canonRoman, hasDevanagari, hasIndicScript, hasLocalScript, normDevanagari, tokenize, toDevanagari } from './normalize';
 import type { RosterMember } from '../types';
 
 /** Loose phonetic key of one name token. */
 export function soundKey(token: string): string {
-  // Bengali and Kannada names are compared in the Devanagari block (same code-point layout), see toDevanagari().
-  if (hasBengali(token) || hasKannada(token)) token = toDevanagari(token);
+  // Bengali, Kannada and pack-script (Telugu ...) names are compared in the Devanagari block (same code-point
+  // layout), see toDevanagari().
+  if (hasLocalScript(token)) token = toDevanagari(token);
   if (hasDevanagari(token)) {
     return normDevanagari(token)
       .replace(/ऎ|ए/g, 'इ')
@@ -85,7 +86,7 @@ export interface NameScore {
 export function scoreName(token: string, roster: RosterMember[]): NameScore[] {
   if (token.length < 2 || /^\d/.test(token)) return [];
   const key = soundKey(token);
-  const indic = hasDevanagari(token) || hasBengali(token) || hasKannada(token);
+  const indic = hasIndicScript(token);
   const scores = roster.map((m) => {
     const k = memberKeys(m);
     const score = indic ? Math.max(similarity(key, k.hi), similarity(key, k.local)) : similarity(key, k.en);

@@ -6,6 +6,7 @@
  * spelling variant in `canon()` lands on the same key.
  */
 import { canon, tokenize } from './normalize';
+import { EXTRA_PACKS } from '../lang/packs';
 import {
   BENGALI_FRACTIONS,
   BENGALI_HUNDREDS,
@@ -202,6 +203,23 @@ for (const m of [MARATHI_MODIFIERS, BENGALI_MODIFIERS]) {
   add(m.plusQuarter, { kind: 'modifier', value: 0, mod: 'plusQuarter' });
 }
 
+// Language packs (src/lib/lang/packs). Added last, so a pack can never change what an existing word means.
+for (const p of EXTRA_PACKS) {
+  const n = p.numbers;
+  for (const [v, w] of n.table) {
+    // tensThenUnit: the tens and units compose like English "twenty five" ("ఇరవై ఐదు")
+    const flags = n.tensThenUnit ? { engTens: v >= 20 && v <= 90 && v % 10 === 0, engUnit: v >= 1 && v <= 9 } : {};
+    add(w, { kind: 'atom', value: v, ...flags });
+  }
+  for (const [v, w] of n.multipliers) add(w, { kind: 'multiplier', value: v });
+  for (const [v, w] of n.hundreds) add(w, { kind: 'atom', value: v, hundreds: true });
+  for (const [v, w] of n.fractions) add(w, { kind: 'atom', value: v });
+  for (const mod of ['plusHalf', 'minusQuarter', 'plusQuarter'] as const) {
+    const w = n.modifiers?.[mod];
+    if (w) add(w, { kind: 'modifier', value: 0, mod });
+  }
+}
+
 // Hindi roman spellings that collide after canon() are resolved by the first writer. Make sure that the
 // ambiguous ones are right: "sat"(7) vs "sath"(60) differ; "tin"(3) vs "tis"(30) differ; "no"(9) is kept
 // because "nau" is canon "nau" and "no" is rare as English "no" inside an amount phrase.
@@ -336,7 +354,8 @@ function readNumber(tokens: string[], from: number): NumberSpan | null {
       let v = w.value;
       if (lastAtom) {
         // English "twenty five": tens followed by a single-digit english unit.
-        if (lastAtomWasEngTens && w.engUnit && current % 10 === 0 && current >= 20 && current < 100) {
+        // Only the tens part is looked at, so "five hundred twenty five" is 525 (it used to stop at 520).
+        if (lastAtomWasEngTens && w.engUnit && current % 10 === 0 && current % 100 >= 20) {
           current += v;
           lastAtom = false; // a unit closes the number
           lastAtomWasEngTens = false;

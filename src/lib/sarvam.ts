@@ -3,6 +3,8 @@
  * 2026-12-12): STT is Saaras v4, TTS is Bulbul v4 Flash with Bulbul v3 as the fallback. Not verified with a real call.
  */
 
+import { packForTag } from './lang/registry';
+
 export const SARVAM_STT_URL = 'https://api.sarvam.ai/speech-to-text';
 export const SARVAM_TTS_URL = 'https://api.sarvam.ai/text-to-speech';
 
@@ -67,7 +69,8 @@ const V3_SPEAKER = 'priya';
 /** `SARVAM_TTS_MODEL=bulbul:v3` skips v4 Flash. Anything else (or unset) means v4 Flash first. */
 export function ttsPlan(langTag: string, env: Record<string, string | undefined> = process.env): TtsChoice[] {
   const v3: TtsChoice = { model: 'bulbul:v3', speaker: V3_SPEAKER };
-  const v4speaker = V4_SPEAKER[langTag];
+  // a language pack names its own v4 Flash speaker; with none (no suitable v4 voice) Bulbul v3 speaks
+  const v4speaker = V4_SPEAKER[langTag] ?? packForTag(langTag)?.voice.v4Speaker;
   if ((env.SARVAM_TTS_MODEL ?? '').trim() === 'bulbul:v3' || !v4speaker) return [v3];
   return [{ model: 'bulbul:v4-flash', speaker: v4speaker }, v3];
 }

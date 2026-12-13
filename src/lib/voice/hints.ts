@@ -3,9 +3,10 @@
  * (`keyterms`, saaras:v4) and Wispr (`dictionary_context`) bias toward "Sunaina", "किश्त" instead of look-alikes.
  * Sarvam takes at most 50 terms of up to 64 characters; names come first because they are the hardest words.
  */
-import type { Lang } from '../types';
+import { isCoreLang, packFor } from '../lang/registry';
+import type { CoreLang, Lang } from '../types';
 
-const MONEY_WORDS: Record<Lang, string[]> = {
+const MONEY_WORDS: Record<CoreLang, string[]> = {
   hi: ['बचत', 'किश्त', 'किस्त', 'ब्याज', 'जुर्माना', 'लोन', 'कर्ज़', 'रुपये', 'गैरहाज़िर', 'हाँ', 'नहीं', 'अगली', 'पिछली'],
   mr: ['बचत', 'हप्ता', 'व्याज', 'दंड', 'कर्ज', 'रुपये', 'गैरहजर', 'हो', 'नाही', 'पुढची'],
   bn: ['সঞ্চয়', 'কিস্তি', 'সুদ', 'জরিমানা', 'ঋণ', 'টাকা', 'অনুপস্থিত', 'হ্যাঁ', 'না', 'পরের'],
@@ -31,6 +32,7 @@ export function sttHints(members: HintMember[], lang: Lang = 'hi'): string[] {
     add(m.nameEn);
     add(m.nameLocal);
   }
-  for (const w of [...MONEY_WORDS[lang], ...(lang === 'hi' ? [] : MONEY_WORDS.hi)]) if (!out.includes(w)) out.push(w);
+  const own = isCoreLang(lang) ? MONEY_WORDS[lang] : (packFor(lang)?.hints ?? []);
+  for (const w of [...own, ...(lang === 'hi' ? [] : MONEY_WORDS.hi)]) if (!out.includes(w)) out.push(w);
   return out.slice(0, 50);
 }

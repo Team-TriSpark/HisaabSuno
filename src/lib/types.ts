@@ -1,7 +1,15 @@
 /** Shared plain types. No runtime code here. */
 
+/** The five languages whose tables live in the shared parser and read-back files. */
+export type CoreLang = 'hi' | 'mr' | 'bn' | 'kn' | 'en';
+/**
+ * Languages that come as a language pack (src/lib/lang/packs/<code>.ts, see docs/ADDING_A_LANGUAGE.md). The codes are
+ * listed here ahead of their packs so adding a pack never edits this file. A code with no registered pack is not
+ * offered in any picker and falls back to Hindi sentences if it ever reaches the read-back.
+ */
+export type PackLang = 'te' | 'ta' | 'ml' | 'gu' | 'pa' | 'od';
 /** Read-back language. 'en' is used when the screen is switched to English. */
-export type Lang = 'hi' | 'mr' | 'bn' | 'kn' | 'en';
+export type Lang = CoreLang | PackLang;
 
 /** The money fields of one member's entry for one meeting. Rupees, whole numbers. */
 export interface EntryFields {

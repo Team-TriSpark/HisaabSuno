@@ -14,11 +14,14 @@ import { assertNotLocked, clearFailures, hashPin, isPin, newGroupCode, normalize
 import { createOpeningLoan, DEFAULT_LOAN_WEEKS, DEFAULT_RATE_PCT_MONTH, weeklyPrincipal, groupLoanConfig, checkTerms } from './loans';
 import { localIso } from './dates';
 import { getMember } from './service';
+import { REGISTERED_LANGS } from './lang/registry';
+import { localScriptLang } from './parse/normalize';
 import type { RosterMember } from './types';
 
 export const MAX_REAL_GROUPS = 2000;
 export const MAX_MEMBERS = 60;
-const LANGS = ['hi', 'mr', 'bn', 'kn', 'en'];
+/** A member's language must be one that can be parsed and read back: the core five and the registered packs. */
+const LANGS: string[] = REGISTERED_LANGS;
 const MAX_MONEY = 10_000_000;
 
 export interface NewMemberInput {
@@ -58,7 +61,8 @@ export function cleanMember(m: unknown, weeks = DEFAULT_LOAN_WEEKS, rate = DEFAU
   const o = m as NewMemberInput;
   const nameHi = name(o.nameHi, 'nameHi');
   const nameEn = o.nameEn === undefined || o.nameEn === '' ? nameHi : name(o.nameEn, 'nameEn');
-  const lang = o.lang === undefined ? 'hi' : o.lang;
+  // no language given: a name typed or heard in Kannada, Telugu ... script says which one she speaks
+  const lang = o.lang === undefined ? (localScriptLang(nameHi) ?? 'hi') : o.lang;
   if (typeof lang !== 'string' || !LANGS.includes(lang)) throw new ServiceError(400, `lang must be one of ${LANGS.join(', ')}`);
   const loanLeft = money(o.loanLeft, 'loanLeft');
   const savings = money(o.savings, 'savings');

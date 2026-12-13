@@ -4,6 +4,7 @@
  */
 import { VoiceError, type ListenOptions, type SpeechInput, type SpeechOutput } from './types';
 import { beginSpeech, endSpeech } from './speech-bus';
+import { browserSpeechTag } from '../lang/registry';
 
 /* Minimal typings: lib.dom does not ship SpeechRecognition everywhere. */
 interface SRAlternative {
@@ -58,7 +59,7 @@ export class BrowserSpeechInput implements SpeechInput {
     return new Promise<string>((resolve, reject) => {
       const rec = new SR();
       this.rec = rec;
-      rec.lang = opts.lang; // 'hi-IN'
+      rec.lang = browserSpeechTag(opts.lang); // 'hi-IN'
       rec.interimResults = true;
       rec.continuous = false;
       rec.maxAlternatives = 1;
@@ -138,7 +139,7 @@ const best = (list: SpeechSynthesisVoice[]) =>
  */
 export function pickVoice(voices: SpeechSynthesisVoice[], tag: string): SpeechSynthesisVoice | null {
   const norm = (s: string) => s.replace('_', '-').toLowerCase();
-  const want = norm(tag);
+  const want = norm(browserSpeechTag(tag)); // the browser's own tag where it differs from Sarvam's (Odia: or-IN)
   const lang = want.split('-')[0];
   const exact = best(voices.filter((v) => norm(v.lang) === want));
   if (exact) return exact;
@@ -210,7 +211,7 @@ export class BrowserSpeechOutput implements SpeechOutput {
       if (mine !== this.token) return; // cancelled or replaced
       await new Promise<void>((resolve) => {
         const u = new SpeechSynthesisUtterance(sentence);
-        u.lang = langTag;
+        u.lang = browserSpeechTag(langTag);
         if (voice) u.voice = voice;
         u.rate = 0.92;
         // some engines never fire onend: do not let the meeting hang

@@ -3,6 +3,7 @@
  * Devanagari nukta/chandrabindu variants and roman spelling variants collapse to one key.
  */
 import { tokenize } from './normalize';
+import { EXTRA_PACKS } from '../lang/packs';
 import type { MoneyField } from '../types';
 
 function set(words: string): Set<string> {
@@ -106,6 +107,29 @@ export function isComeForm(tok: string): boolean {
 export const ABSENT_WORDS = set('absent एब्सेंट अबसेंट गैरहाज़िर गैरहाजिर gairhajir gairhaazir anupasthit अनुपस्थित गैरहजर ' +
     'আসেনি আসেননি অনুপস্থিত গরহাজির অ্যাবসেন্ট ' +
     'ಗೈರು ಗೈರುಹಾಜರು ಗೈರುಹಾಜರಿ ಅನುಪಸ್ಥಿತ ಬಂದಿಲ್ಲ ಬರಲಿಲ್ಲ ಬಂದಿಲ್ಲವೆ ಅಬ್ಸೆಂಟ್');
+
+// ---- language packs (src/lib/lang/packs): their words join the lists above -------------------------------------------
+// Added last and never over an existing key, so a pack cannot change what a word already means.
+for (const p of EXTRA_PACKS) {
+  const w = p.words;
+  for (const field of ['savings', 'instalment', 'interest', 'fine'] as const) {
+    for (const t of set(w[field])) if (!CATEGORY.has(t)) CATEGORY.set(t, field);
+  }
+  const join = (target: Set<string>, words: string) => {
+    for (const t of set(words)) target.add(t);
+  };
+  join(LOAN_WORDS, w.loan);
+  join(REQUEST_WORDS, w.request);
+  join(REJECT_WORDS, w.reject);
+  join(CONFIRM_WORDS, w.confirm);
+  join(COMMAND_NEXT, w.next);
+  join(COMMAND_BACK, w.back);
+  join(COMMAND_END_VERBS, w.endVerbs);
+  join(MEETING_WORDS, w.meeting);
+  join(STOPWORDS, w.stop);
+  join(COMMAND_FILLERS, w.commandFillers);
+  join(ABSENT_WORDS, w.absent);
+}
 
 export const BIG_AMOUNT = 50000;
 

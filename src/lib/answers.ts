@@ -8,7 +8,9 @@
 import type { AskWhat, HomeIntent } from './commands';
 import type { MeetingTotals } from './ledger';
 import { callName, formatIndian, passbookSpeech } from './readback';
-import type { Lang, RosterMember } from './types';
+import type { AnswerTemplates } from './lang/pack';
+import { isCoreLang, packFor } from './lang/registry';
+import type { CoreLang, Lang, RosterMember } from './types';
 
 /** The part of homeOverview the answers read. */
 export interface AnswerData {
@@ -49,7 +51,7 @@ interface MemberT {
   savings: (name: string, s: string) => string;
   loan: (name: string, l: string, left: number) => string;
 }
-const MEMBER_T: Record<Lang, MemberT> = {
+const MEMBER_T: Record<CoreLang, MemberT> = {
   hi: {
     savings: (n, s) => `${n}, आपकी कुल बचत ${s} रुपये है।`,
     loan: (n, l, left) => (left > 0 ? `${n}, आपका बाकी लोन ${l} रुपये है।` : `${n}, आपका कोई लोन बाकी नहीं है।`),
@@ -72,10 +74,15 @@ const MEMBER_T: Record<Lang, MemberT> = {
   },
 };
 
+/** Built in, from the language pack, or Hindi when a pack is not registered. */
+function memberT(lang: Lang): AnswerTemplates {
+  return isCoreLang(lang) ? MEMBER_T[lang] : (packFor(lang)?.answers ?? MEMBER_T.hi);
+}
+
 function memberText(m: RosterMember, lang: Lang, what: AskWhat, fmt: Fmt): string {
   if (what === 'both') return passbookSpeech({ ...m, lang }, fmt === plain ? false : true);
   const name = callName(m, lang);
-  return what === 'savings' ? MEMBER_T[lang].savings(name, fmt(m.savings)) : MEMBER_T[lang].loan(name, fmt(m.loanLeft), m.loanLeft);
+  return what === 'savings' ? memberT(lang).savings(name, fmt(m.savings)) : memberT(lang).loan(name, fmt(m.loanLeft), m.loanLeft);
 }
 
 function memberAnswer(data: AnswerData, id: number, what: AskWhat): Answer {

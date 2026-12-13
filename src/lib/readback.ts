@@ -1,9 +1,12 @@
 /**
  * Read-back sentences. Built by code from the stored/parsed numbers, never by a model, so what she
- * hears is exactly what will be saved. Hindi, Marathi, Bengali, Kannada and English. Only the non-zero parts are said.
+ * hears is exactly what will be saved. Hindi, Marathi, Bengali, Kannada and English live here; every other language
+ * brings its sentences in its language pack (src/lib/lang/packs). Only the non-zero parts are said.
  */
 import type { CashCheck } from './ledger';
-import type { EntryFields, Lang, ProjectedBalances, RosterMember, Warning } from './types';
+import type { ReadbackTemplates } from './lang/pack';
+import { isCoreLang, packFor, SPEECH_TAGS } from './lang/registry';
+import type { CoreLang, EntryFields, Lang, ProjectedBalances, RosterMember, Warning } from './types';
 
 /** Indian digit grouping: 1234567 -> "12,34,567". */
 export function formatIndian(n: number): string {
@@ -19,25 +22,11 @@ export function formatIndian(n: number): string {
   return neg ? `-${out}` : out;
 }
 
-export const SPEECH_LANG: Record<Lang, string> = { hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', kn: 'kn-IN', en: 'en-IN' };
+/** Speech tag per language (Sarvam's spelling). Core languages are fixed; a pack language brings its own. */
+export const SPEECH_LANG: Record<Lang, string> = SPEECH_TAGS;
 
-interface Templates {
-  rupee: string; // word after the number
-  savings: string;
-  instalment: string;
-  interest: string;
-  fine: string;
-  and: string;
-  honorific: string;
-  question: string;
-  name: (m: RosterMember) => string;
-  deposit: (name: string, parts: string) => string;
-  noDeposit: (name: string) => string;
-  loanRequest: (amount: string) => string;
-  balances: (savings: string, loanLeft: number, loanText: string) => string;
-  absent: (name: string) => string;
-  warnings: Partial<Record<Warning['code'], (p: Record<string, number | string>) => string>>;
-}
+/** The sentence set of one language; the shape is shared with the language packs (src/lib/lang/pack.ts). */
+type Templates = ReadbackTemplates;
 
 const hiFirst = (m: RosterMember) => m.nameHi.trim().split(/\s+/)[0];
 
@@ -199,7 +188,11 @@ const EN: Templates = {
   },
 };
 
-const T: Record<Lang, Templates> = { hi: HI, mr: MR, bn: BN, kn: KN, en: EN };
+const CORE_T: Record<CoreLang, Templates> = { hi: HI, mr: MR, bn: BN, kn: KN, en: EN };
+/** Sentences of a language: built in, from its language pack, or Hindi when a pack is not registered (never a crash). */
+function templatesFor(lang: Lang): Templates {
+  return isCoreLang(lang) ? CORE_T[lang] : (packFor(lang)?.readback ?? HI);
+}
 
 function join(parts: string[], and: string): string {
   if (parts.length <= 1) return parts.join('');
@@ -209,7 +202,7 @@ function join(parts: string[], and: string): string {
 
 /** How the app calls a member in her language: "सुनीता जी", "মীনা দি", "ಲಕ್ಷ್ಮಿ ಅವರೇ", "Rekha ji". */
 export function callName(member: RosterMember, lang?: Lang): string {
-  return T[lang ?? member.lang].name(member);
+  return templatesFor(lang ?? member.lang).name(member);
 }
 
 export interface ReadbackInput {
@@ -231,7 +224,7 @@ export interface Readback {
 
 function render(input: ReadbackInput, fmt: (n: number) => string): string {
   const lang = input.lang ?? input.member.lang;
-  const t = T[lang];
+  const t = templatesFor(lang);
   const { member, entry } = input;
   const name = t.name(member);
   if (entry.absent) return `${t.absent(name)} ${t.question}`;
@@ -282,7 +275,7 @@ export function buildReadback(input: ReadbackInput): Readback {
 /** Warning text for the screen (Hindi) and an English line under it. */
 export function warningText(w: Warning, lang: Lang = 'hi'): string {
   const params = formatParams(w.params ?? {}, formatIndian);
-  const f = T[lang].warnings[w.code] ?? HI.warnings[w.code];
+  const f = templatesFor(lang).warnings[w.code] ?? HI.warnings[w.code];
   return f ? f(params) : w.code;
 }
 
@@ -337,7 +330,7 @@ export function summarySpeech(t: { savings: number; instalment: number; interest
 /** Passbook "Listen": her current balances in her language. */
 export function passbookSpeech(member: Pick<RosterMember, 'nameHi' | 'nameLocal' | 'lang' | 'savings' | 'loanLeft'>, grouped = false): string {
   const m = member as RosterMember;
-  const t = T[m.lang];
+  const t = templatesFor(m.lang);
   const fmt = grouped ? formatIndian : (n: number) => String(n);
   const name = t.name(m);
   const bal = t.balances(fmt(m.savings), m.loanLeft, fmt(m.loanLeft));

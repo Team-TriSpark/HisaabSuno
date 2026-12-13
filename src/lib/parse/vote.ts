@@ -8,7 +8,8 @@
 import { CONFIRM_WORDS, LOAN_WORDS, REJECT_WORDS, STOPWORDS } from './lexicon';
 import { tokenize } from './normalize';
 import { callName, formatIndian } from '../readback';
-import type { Lang, RosterMember } from '../types';
+import { isCoreLang, packFor, packWords } from '../lang/registry';
+import type { CoreLang, Lang, RosterMember } from '../types';
 
 export type Vote = 'approve' | 'reject';
 
@@ -27,7 +28,9 @@ const STRONG_APPROVE = words(
       // bn
       'মঞ্জুর অনুমোদন অনুমোদিত রাজি ' +
       // kn
-      'ಮಂಜೂರು ಮಂಜೂರ್ ಒಪ್ಪಿಗೆ ಒಪ್ಪುತ್ತೇವೆ ಅನುಮೋದನೆ',
+      'ಮಂಜೂರು ಮಂಜೂರ್ ಒಪ್ಪಿಗೆ ಒಪ್ಪುತ್ತೇವೆ ಅನುಮೋದನೆ ' +
+      // language packs
+      packWords((w) => w.voteApprove),
   );
 const APPROVE = new Set<string>([...CONFIRM_WORDS, ...STRONG_APPROVE]);
 /** "de do" (give it): a yes only as the pair; a lone "do" or "de" is not a vote */
@@ -42,13 +45,15 @@ const STRONG_REJECT = words(
     // bn
     'নামঞ্জুর বাতিল অগ্রাহ্য ' +
     // kn
-    'ನಾಮಂಜೂರು ತಿರಸ್ಕಾರ ತಿರಸ್ಕರಿಸಿ',
+    'ನಾಮಂಜೂರು ತಿರಸ್ಕಾರ ತಿರಸ್ಕರಿಸಿ ' +
+    // language packs
+    packWords((w) => w.voteReject),
 );
 const PLAIN_NO = words('mat मत नको না ಬೇಡ ಇಲ್ಲ');
 const REJECT = new Set<string>([...REJECT_WORDS, ...STRONG_REJECT, ...PLAIN_NO]);
 /** words that may sit around a vote without changing it: "loan nahi dena", "ji haan", "please approve" */
 const VOTE_FILLER = words('loan loans lon लोन कर्ज karz dena देना karna करना karo करो kijiye कीजिए please plz hai है hain ji जी aap आप ye यह');
-const NEGATION = words('nahi nahin नहीं नही na ना no not mat मत नको না ಇಲ್ಲ ಬೇಡ');
+const NEGATION = words('nahi nahin नहीं नही na ना no not mat मत नको না ಇಲ್ಲ ಬೇಡ ' + packWords((w) => w.negation));
 /** "न" + "मंज़ूर" spoken apart: "na manzoor" */
 const NO_PREFIX = words('na ना no not');
 
@@ -106,7 +111,7 @@ interface VoiceTemplates {
   unclear: string;
 }
 
-const V: Record<Lang, VoiceTemplates> = {
+const V: Record<CoreLang, VoiceTemplates> = {
   hi: {
     question: (n, a) => `${n} ने ${a} रुपये का लोन माँगा है। मंज़ूर?`,
     approved: (n, a) => `${n} का ${a} रुपये का लोन मंज़ूर हुआ।`,
@@ -139,6 +144,11 @@ const V: Record<Lang, VoiceTemplates> = {
   },
 };
 
+/** Built in, from the language pack, or Hindi when a pack is not registered. */
+function voteT(lang: Lang): VoiceTemplates {
+  return isCoreLang(lang) ? V[lang] : (packFor(lang)?.vote ?? V.hi);
+}
+
 export interface VoteText {
   /** for the screen, with Indian digit grouping */
   text: string;
@@ -148,7 +158,7 @@ export interface VoteText {
 }
 
 function both(lang: Lang, f: (t: VoiceTemplates, amt: string) => string, amount: number): VoteText {
-  const t = V[lang];
+  const t = voteT(lang);
   return { text: f(t, formatIndian(amount)), speech: f(t, String(Math.round(amount))), lang };
 }
 
@@ -168,5 +178,5 @@ export function voteResult(member: RosterMember, amount: number, vote: Vote, lan
 
 /** Said when the answer was not clear. */
 export function voteUnclear(lang: Lang): string {
-  return V[lang].unclear;
+  return voteT(lang).unclear;
 }

@@ -6,7 +6,8 @@
  * returns what was heard so the screen can read it back and ask for a yes before anything is created.
  */
 import { CATEGORY, LOAN_WORDS, REQUEST_WORDS } from './parse/lexicon';
-import { hasBengali, hasDevanagari, hasKannada, tokenize, toDevanagari } from './parse/normalize';
+import { hasDevanagari, hasLocalScript, localScriptLang, tokenize, toDevanagari } from './parse/normalize';
+import { EXTRA_PACKS } from './lang/packs';
 import { judgeName } from './parse/names';
 import { findEntryNumbers, isNumberToken, type NumberSpan } from './parse/numbers';
 import { romanizeName } from './parse/translit';
@@ -85,6 +86,34 @@ const WHO = words(
   'किसकी किसका किसके किसने kiski kiska kiske kisne kaun kon who whom whose कोणाची कोणाचे कोणाचा कोणी कोण কার কাদের কে কারা ಯಾರ ಯಾರದು ಯಾರು ಯಾರಿಗೆ',
 );
 const ENTRY = words('एंट्री एन्ट्री entry entries entri एंट्रि नोंद नोंदणी এন্ট্রি ಎಂಟ್ರಿ ನಮೂದು ದಾಖಲು');
+
+// ---- language packs (src/lib/lang/packs): their home-screen words join the lists above -------------------------------
+for (const p of EXTRA_PACKS) {
+  const w = p.words;
+  const join = (target: Set<string>, list: string) => {
+    for (const t of words(list)) target.add(t);
+  };
+  join(MEETING, w.meeting);
+  join(START, w.home.start);
+  join(NEW_WORD, w.home.newWord);
+  join(ADD_WORD, w.home.add);
+  join(MEMBER, w.home.member);
+  join(PASSBOOK, w.home.passbook);
+  join(SCORE, w.home.score);
+  join(REGISTER, w.home.register);
+  join(LOANS, w.loan);
+  join(NAME_END, w.home.nameEnd);
+  join(FILLER, w.home.filler);
+  join(HOWMUCH, w.home.howMuch);
+  join(TODAY, w.home.today);
+  join(TOTAL, w.home.total);
+  join(COLLECT, w.home.collect);
+  join(GROUP, w.home.group);
+  join(BALANCE, w.home.balance);
+  join(BAKI, w.home.remaining);
+  join(WHO, w.home.who);
+  join(ENTRY, w.home.entry);
+}
 
 const SKIP_FOR_NAME = [HOWMUCH, TODAY, TOTAL, COLLECT, GROUP, BALANCE, BAKI, WHO, ENTRY, SCORE, REGISTER, LOANS, MEETING, START];
 
@@ -271,7 +300,7 @@ function parseAddMember(raw: string): HomeIntent {
     }
   }
 
-  const script: Lang = hasKannada(name) ? 'kn' : hasBengali(name) ? 'bn' : 'hi';
+  const script: Lang = localScriptLang(name) ?? 'hi';
   const out: Extract<HomeIntent, { type: 'add_member' }> = {
     type: 'add_member',
     nameEn: name ? romanizeName(name) : '',
@@ -280,7 +309,7 @@ function parseAddMember(raw: string): HomeIntent {
   };
   if (name) {
     if (hasDevanagari(name)) out.nameHi = name;
-    else if (hasBengali(name) || hasKannada(name)) {
+    else if (hasLocalScript(name)) {
       out.nameLocal = name;
       out.nameHi = toDevanagari(name);
     }
