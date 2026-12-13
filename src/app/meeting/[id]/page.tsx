@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { MeetingScreen } from "@/components/meeting/MeetingScreen";
+import { OfflineMeeting } from "@/components/meeting/OfflineMeeting";
 import { dbForMeeting } from "@/lib/scope";
 import { meetingState, ServiceError } from "@/lib/service";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = { title: "मीटिंग / Meeting" };
 
 export default async function MeetingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // a meeting started with no network: rendered on the phone from its saved copy (OfflineMeeting)
+  if (id === "offline") return <OfflineMeeting />;
   const n = Number(id);
   if (!Number.isInteger(n) || n <= 0) notFound();
   let s;

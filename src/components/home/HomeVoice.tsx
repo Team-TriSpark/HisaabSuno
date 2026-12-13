@@ -124,7 +124,8 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
       setLine({ hi: "मीटिंग खोल रहे हैं", en: "Opening the meeting", tone: "ok" });
       await say("मीटिंग खोल रहे हैं", "Opening the meeting");
       try {
-        router.push(`/meeting/${await startOrResume(openMeetingId)}`);
+        const id = await startOrResume(openMeetingId);
+        router.push(id > 0 ? `/meeting/${id}` : "/meeting/offline");
       } catch {
         setLine({ hi: "मीटिंग नहीं खुल पाई। ऊपर का बड़ा बटन दबाइए।", en: "Could not open the meeting. Tap the big button above.", tone: "warn" });
       }

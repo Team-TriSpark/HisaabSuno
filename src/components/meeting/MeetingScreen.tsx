@@ -14,6 +14,7 @@
  * needs a tap, or the Stop bar. Same parser, same read-back, same "हाँ" gate: only the mic taps go away.
  */
 import Link from "next/link";
+import { useOnline } from "@/components/hooks";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { onSpeechStopped } from "@/lib/voice/speech-bus";
@@ -78,6 +79,10 @@ interface Props {
 }
 
 export function MeetingScreen({ meetingId, group, members, initialEntries }: Props) {
+  /** meetingId 0 = a meeting started on this phone with no network (/meeting/offline); it gets a real id when it syncs. */
+  const onPhone = meetingId <= 0;
+  const online = useOnline();
+  const summaryHref = onPhone ? "/" : `/meeting/${meetingId}/summary`;
   const router = useRouter();
   const goneRef = useRef(false); // the server lost this demo copy (see bookGone)
   const { voice, label, fellBack, fallbackNote } = useVoice();
@@ -300,14 +305,14 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setLocalParse(true);
       return previewLocal({ group, members, entries: entriesRef.current }, input);
     };
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return local();
+    if (onPhone || (typeof navigator !== "undefined" && navigator.onLine === false)) return local();
     let r: Response;
     try {
       r = await fetch(`/api/meetings/${meetingId}/parse`, { method: "POST", body: JSON.stringify(input) });
     } catch {
       return local();
     }
-    if (r.status >= 500) return local();
+    if (r.status >= 500 || r.status === 0) return local();
     if (r.status === 404) throw new Error(GONE);
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "parse failed");
@@ -521,7 +526,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     stopSpeech();
     if (cmd === "end") {
       setAutoBoth(false);
-      router.push(`/meeting/${meetingId}/summary`);
+      router.push(summaryHref);
       return;
     }
     const n = stepIndex(members.length, idxRef.current, cmd === "next" ? 1 : -1);
@@ -568,7 +573,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       const saved = mergeQueued(entriesRef.current, [{ ...payload, meetingId, clientId, createdAt: Date.now(), status: "waiting", attempts: 0 }], meetingId) as StoredEntry[];
       afterSave(p, saved, true);
     };
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return saveOnPhone();
+    if (onPhone || (typeof navigator !== "undefined" && navigator.onLine === false)) return saveOnPhone();
     try {
       let r: Response;
       try {
@@ -645,7 +650,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
           if (n === null) {
             setAutoBoth(false);
             await sayBi("सबकी एंट्री हो गई। अब कुल हिसाब और कैश की गिनती।", "Everyone is done. Now the totals and the cash count.");
-            if (run === runRef.current) router.push(`/meeting/${meetingId}/summary`);
+            if (run === runRef.current) router.push(summaryHref);
             return;
           }
           await autoTurn(run, true);
@@ -793,7 +798,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             </span>
           </div>
         </div>
-        <Link href={`/meeting/${meetingId}/summary`} data-tour="m-summary" className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
+        <Link href={summaryHref} data-tour="m-summary" className={allDone ? "btn btn-primary on-dark !min-h-12 !px-4 text-sm" : "mtg-textlink text-sm"}>
           <Bi hi="कुल हिसाब" en="Summary" />
         </Link>
         <LangSwitch />
@@ -987,7 +992,23 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
 
             {/* mic */}
             <section className="mtg-mic" data-tour="m-mic">
-              {!allDone && !problem && (
+              {!online && (
+                <p className="well well--warn mb-3 w-full max-w-md text-base font-semibold" role="status">
+                  <Bi
+                    hi="नेट नहीं है: नीचे टाइप करें या कीपैड से रकम डालें। पढ़कर सुनाना, 'हाँ' और सेव, सब चलता है।"
+                    en="No internet: type below or use the keypad. Read-back, 'yes' and saving all still work."
+                  />
+                </p>
+              )}
+              {onPhone && (
+                <p className="mb-3 w-full max-w-md text-sm text-muted">
+                  <Bi
+                    hi="यह मीटिंग फ़ोन पर शुरू हुई है। नेट आते ही एंट्री सर्वर पर चली जाएँगी; हिसाब और बंद करना तब होगा।"
+                    en="This meeting was started on the phone. Entries go to the server when the net is back; the summary and closing happen then."
+                  />
+                </p>
+              )}
+              {online && !allDone && !problem && (
                 <button
                   type="button"
                   onClick={
@@ -1011,7 +1032,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                   />
                 </button>
               )}
-              <MicButton listening={phase === "listening"} working={phase === "working"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />
+              {online && <MicButton listening={phase === "listening"} working={phase === "working"} busy={phase === "readback" || phase === "saving"} onClick={onMic} disabled={phase === "saving"} />}
             </section>
           </div>
 

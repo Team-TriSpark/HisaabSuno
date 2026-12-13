@@ -9,11 +9,13 @@ import { clearQueue } from "@/lib/offline/sync";
 /** Open the meeting: resume the open one, or start today's. Returns the meeting id. Throws "offline" with no network. */
 export async function startOrResume(resume?: number): Promise<number> {
   if (resume) return resume;
+  // no network: start the meeting on the phone (/meeting/offline, meeting 0); it syncs into a real one later
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return 0;
   let r: Response;
   try {
     r = await fetch("/api/meetings", { method: "POST" });
   } catch {
-    throw new Error("offline");
+    return 0;
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error ?? "error");
@@ -30,7 +32,11 @@ export function StartMeetingButton({ resume }: { resume?: number }) {
     setBusy(true);
     setErr("");
     try {
-      router.push(`/meeting/${await startOrResume(resume)}`);
+      const id = await startOrResume(resume);
+      const to = id > 0 ? `/meeting/${id}` : "/meeting/offline";
+      // offline, a full page load: the service worker answers with the copy saved on the phone
+      if (navigator.onLine) router.push(to);
+      else window.location.assign(to);
     } catch (e) {
       setErr(e instanceof Error && e.message === "offline" ? "offline" : "error");
       setBusy(false);
