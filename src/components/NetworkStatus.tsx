@@ -14,6 +14,32 @@ import { dismiss, flushNow, subscribe } from "@/lib/offline/sync";
  *  - entries the server refused while syncing, by name, until she dismisses them
  * Also registers the service worker (production builds only).
  */
+const WARM_EVERY_MS = 5 * 60 * 1000;
+
+/**
+ * While online, ask the service worker to keep a copy of every screen a meeting needs: home, members, each passbook,
+ * registers, loans, score, the open meeting and the offline-start page. Then they all open with no network, even ones
+ * never visited. At most every 5 minutes per tab (about 20 small requests).
+ */
+async function warmOfflineCopy(): Promise<void> {
+  try {
+    if (!navigator.onLine || !("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
+    const last = Number(sessionStorage.getItem("hs-warm") || 0);
+    if (Date.now() - last < WARM_EVERY_MS) return;
+    sessionStorage.setItem("hs-warm", String(Date.now()));
+    const reg = await navigator.serviceWorker.ready;
+    const r = await fetch("/api/group");
+    if (!r.ok) return;
+    const o = (await r.json()) as { members?: { id: number }[]; openMeeting?: { id: number } | null };
+    const urls = ["/", "/group", "/members", "/meetings", "/loans", "/score", "/meeting/offline", "/api/group"];
+    if (o.openMeeting) urls.push(`/meeting/${o.openMeeting.id}`);
+    for (const m of o.members ?? []) urls.push(`/members/${m.id}`);
+    reg.active?.postMessage({ type: "warm", urls });
+  } catch {
+    /* best effort */
+  }
+}
+
 export function NetworkStatus() {
   const online = useOnline();
   const [c, setC] = useState<QueueCounts>({ waiting: 0, failed: 0 });
@@ -36,9 +62,12 @@ export function NetworkStatus() {
         /* no offline shell; the app still works online */
       });
     }
+    void warmOfflineCopy();
+    window.addEventListener("hs:synced", warmOfflineCopy);
     return () => {
       off();
       window.removeEventListener("online", go);
+      window.removeEventListener("hs:synced", warmOfflineCopy);
     };
   }, []);
 

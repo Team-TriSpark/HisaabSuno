@@ -95,9 +95,22 @@ let flushing: Promise<FlushReport> | null = null;
 
 /** Send everything waiting. Concurrent calls share one run. */
 export function flushNow(): Promise<FlushReport> {
+  // entries from a meeting started offline (meeting 0) go into today's meeting: the server resumes the open one or
+  // opens a new one, once per flush
+  let realId: number | null = null;
+  const meetingFor = async (id: number): Promise<number | null> => {
+    if (id > 0) return id;
+    if (realId) return realId;
+    const r = await fetch('/api/meetings', { method: 'POST' });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { meeting?: { id?: number } };
+    return (realId = j.meeting?.id ?? null);
+  };
   flushing ??= flush(getStore(), async (item) => {
     try {
-      const r = await fetch(`/api/meetings/${item.meetingId}/entries`, {
+      const id = await meetingFor(item.meetingId);
+      if (!id) return { status: 0 }; // try again later
+      const r = await fetch(`/api/meetings/${id}/entries`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ memberId: item.memberId, fields: item.fields, history: item.history, clientId: item.clientId }),
