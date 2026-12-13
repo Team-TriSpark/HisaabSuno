@@ -308,7 +308,7 @@ function ImportRoster({ onUse }: { onUse: (m: ListMember[]) => void }) {
           <div aria-live="polite" className="grid gap-2">
             {res.members.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm border-separate [border-spacing:8px_2px]">
                   <thead>
                     <tr className="text-left">
                       <th>#</th>
