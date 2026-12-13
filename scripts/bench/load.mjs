@@ -78,6 +78,7 @@ export async function loadApp() {
     sarvam: await load('/src/lib/sarvam.ts'),
     wispr: await load('/src/lib/voice/wispr.ts'),
     wav: await load('/src/lib/voice/wav.ts'),
+    normalize: await load('/src/lib/parse/normalize.ts'),
     // speech tags of every language, language packs included (SPEECH_TAGS, packFor)
     lang: await load('/src/lib/lang/registry.ts'),
   };

@@ -49,3 +49,4 @@ next-env.d.ts
 # voice bench audio (made by scripts/bench/make-audio.mjs, or recorded)
 /bench/audio
 /bench/audio-*
+/bench/numbers-audio
