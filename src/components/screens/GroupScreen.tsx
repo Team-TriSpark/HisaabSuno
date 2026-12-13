@@ -12,6 +12,7 @@ import { matchNewMember, type NewMemberIntent } from "@/lib/client/voice-intents
 import { LANG_OPTIONS } from "@/lib/lang-names";
 import { localScriptLang } from "@/lib/parse/normalize";
 import { formatIndian } from "@/lib/readback";
+import { parseRoster, type RosterResult } from "@/lib/roster-import";
 import type { Lang } from "@/lib/types";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
 
@@ -260,6 +261,109 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
   );
 }
 
+/** A member in the new-group list: a voice or typed one, or one imported from a roster (which may carry an English name and instalment). */
+type ListMember = NewMemberIntent & { nameEn?: string; usualInstalment?: number };
+
+/** Paste or upload an existing member list (LokOS, e-Shakti, Excel, a register); preview it, then fill the form's members. */
+function ImportRoster({ onUse }: { onUse: (m: ListMember[]) => void }) {
+  const [text, setText] = useState("");
+  const [res, setRes] = useState<RosterResult | null>(null);
+  const [used, setUsed] = useState(false);
+
+  function read(t: string) {
+    setText(t);
+    setUsed(false);
+    setRes(t.trim() ? parseRoster(t) : null);
+  }
+
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer font-semibold">
+        <Bi hi="सदस्य सूची डालें (LokOS / Excel से पेस्ट करें)" en="Import member list (paste from LokOS / Excel)" />
+      </summary>
+      <div className="mt-2 grid gap-2">
+        <textarea
+          className="mtg-input !h-auto min-h-28 w-full"
+          rows={5}
+          value={text}
+          onChange={(e) => read(e.target.value)}
+          placeholder={"नाम\tबचत\tबाकी लोन\nसुनीता देवी\t2300\t3500"}
+          aria-label="Member list: paste here / सदस्य सूची यहाँ पेस्ट करें"
+          spellCheck={false}
+        />
+        <label className="btn btn-ghost cursor-pointer justify-center">
+          <Bi hi="फ़ाइल चुनें (.csv, .txt)" en="Choose a file (.csv, .txt)" />
+          <input
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            className="visually-hidden"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f && f.size <= 500_000) read(await f.text());
+            }}
+          />
+        </label>
+        {res && (
+          <div aria-live="polite" className="grid gap-2">
+            {res.members.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left">
+                      <th>#</th>
+                      <th><Bi hi="नाम" en="Name" /></th>
+                      <th className="text-right"><Bi hi="बचत" en="Savings" /></th>
+                      <th className="text-right"><Bi hi="लोन" en="Loan" /></th>
+                      <th><Bi hi="भाषा" en="Lang" /></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {res.members.map((m, i) => (
+                      <tr key={i}>
+                        <td>{i + 1}</td>
+                        <td className="truncate">{m.nameHi}</td>
+                        <td className="text-right tabular-nums">{m.savings === undefined ? "—" : `₹${formatIndian(m.savings)}`}</td>
+                        <td className="text-right tabular-nums">{m.loanLeft === undefined ? "—" : `₹${formatIndian(m.loanLeft)}`}</td>
+                        <td>{m.lang ?? "hi"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {res.problems.length > 0 && (
+              <ul className="text-sm" role="list">
+                {res.problems.map((p, i) => (
+                  <li key={i}>
+                    <b>{`पंक्ति / Row ${p.row}: `}</b>
+                    {p.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {res.members.length === 0 ? (
+              <p className="text-sm"><Bi hi="कोई सदस्य नहीं मिला।" en="No members found." /></p>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                disabled={used}
+                onClick={() => {
+                  onUse(res.members.map((m) => ({ ...m, savings: m.savings ?? 0, loanLeft: m.loanLeft ?? 0, lang: m.lang as Lang | undefined })));
+                  setUsed(true);
+                }}
+              >
+                <CheckIcon /> <Bi hi={`ये ${res.members.length} सदस्य लें`} en={`Use these members (${res.members.length})`} />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
 function CreateTab() {
   const router = useRouter();
   const { say } = useSay();
@@ -269,7 +373,7 @@ function CreateTab() {
   // optional maker-checker: the president or treasurer approves each meeting close with her own PIN
   const [checkerPin, setCheckerPin] = useState("");
   const [checkerRole, setCheckerRole] = useState<"president" | "treasurer">("president");
-  const [list, setList] = useState<NewMemberIntent[]>([]);
+  const [list, setList] = useState<ListMember[]>([]);
   const [typed, setTyped] = useState("");
   const [lang, setLang] = useState<Lang | null>(null);
   const [busy, setBusy] = useState(false);
@@ -291,7 +395,7 @@ function CreateTab() {
       weeklySaving: Number(weekly),
       pin,
       ...(checkerPin ? { checkerPin, checkerRole } : {}),
-      members: list.map((m) => ({ nameHi: m.nameHi, nameEn: m.nameHi, lang: m.lang ?? "hi", savings: m.savings, loanLeft: m.loanLeft })),
+      members: list.map((m) => ({ nameHi: m.nameHi, nameEn: m.nameEn ?? m.nameHi, lang: m.lang ?? "hi", savings: m.savings, loanLeft: m.loanLeft, ...(m.usualInstalment ? { usualInstalment: m.usualInstalment } : {}) })),
     });
     setBusy(false);
     if (!r.ok) {
@@ -409,6 +513,7 @@ function CreateTab() {
           <Bi hi="सदस्य" en="Members" />
         </h2>
         <VoiceAddMember onConfirm={(m) => setList((l) => [...l, m])} />
+        <ImportRoster onUse={(ms) => setList(ms)} />
         <form
           className="mtg-type-row"
           onSubmit={(e) => {
