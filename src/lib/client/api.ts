@@ -94,7 +94,7 @@ export interface Health {
 export interface SharedPassbook {
   member: { nameHi: string; nameEn: string; nameLocal?: string | null; lang: string; savings: number; loanLeft: number; usualInstalment?: number };
   group: { name: string };
-  history?: Array<{ date: string; savings: number; instalment: number; absent?: boolean }>;
+  history?: Array<{ date: string; savings: number; instalment: number; absent?: boolean; receipt?: string | null }>;
   expiresAt?: string;
 }
 

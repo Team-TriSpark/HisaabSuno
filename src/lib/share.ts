@@ -64,7 +64,7 @@ export function passbookByToken(store: DB | ((real: boolean) => DB), token: stri
     member: { nameHi: member.nameHi, nameEn: member.nameEn, nameLocal: member.nameLocal ?? null, lang: member.lang, savings: member.savings, loanLeft: member.loanLeft },
     history: history.slice(0, 12).map((h) => ({
       date: h.date, savings: h.savings, instalment: h.instalment, interest: h.interest, fine: h.fine, absent: h.absent,
-      savingsAfter: h.savingsAfter, loanAfter: h.loanAfter,
+      savingsAfter: h.savingsAfter, loanAfter: h.loanAfter, receipt: h.receipt,
     })),
     expiresAt: new Date(expiresAt).toISOString(),
   };

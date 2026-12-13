@@ -6,6 +6,7 @@ import { useUiEn } from "@/components/hooks";
 import { LockIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
 import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { StateNote } from "@/components/StateNote";
+import { ReceiptNo } from "@/components/receipt/ReceiptNo";
 import { api, type SharedPassbook } from "@/lib/client/api";
 import { formatIndian, passbookSpeech, SPEECH_LANG } from "@/lib/readback";
 import type { Lang } from "@/lib/types";
@@ -132,6 +133,7 @@ export function PublicPassbook({ token }: { token: string }) {
                     )}
                   </span>
                 )}
+                {h.receipt ? <ReceiptNo code={h.receipt} /> : null}
               </li>
             ))}
           </ul>
