@@ -1,0 +1,450 @@
+{
+  "generatedAt": "2026-12-13T05:03:57.252Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "pa": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "pa-01",
+          "lang": "pa",
+          "text": "ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "transcript": "ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-02",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "transcript": "ਲਕਸ਼ਮੀ ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-03",
+          "lang": "pa",
+          "text": "ਬੱਚਤ ਸੌ ਕਿਸ਼ਤ ਪੰਜ ਸੌ",
+          "transcript": "ਬੱਚਤ ਸੌ ਕਿਸ਼ਤ ਪੰਜ ਸੌ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-04",
+          "lang": "pa",
+          "text": "ਸੌ ਰੁਪਏ ਬੱਚਤ",
+          "transcript": "ਸੌ ਰੁਪਏ ਬੱਚਤ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-05",
+          "lang": "pa",
+          "text": "ਵਿਆਜ ਪੈਂਤੀ",
+          "transcript": "ਵਿਆਜ ਪੈਂਤੀ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-06",
+          "lang": "pa",
+          "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਨੇ ਪੰਜਾਹ ਜੁਰਮਾਨਾ ਭਰਿਆ",
+          "transcript": "ਅੱਜ ਲਕਸ਼ਮੀ ਨੇ ਪੰਜਾਹ ਜੁਰਮਾਨਾ ਭਰਿਆ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-07",
+          "lang": "pa",
+          "text": "ਡੇਢ ਹਜ਼ਾਰ ਕਿਸ਼ਤ",
+          "transcript": "ਡੇਢ ਹਜ਼ਾਰ ਕਿਸ਼ਤ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-08",
+          "lang": "pa",
+          "text": "ਦੋ ਹਜ਼ਾਰ ਬੱਚਤ",
+          "transcript": "ਦੋ ਹਜ਼ਾਰ ਬੱਚਤ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-09",
+          "lang": "pa",
+          "text": "ਸੌ ਬੱਚਤ ਪੰਜਾਹ ਵਿਆਜ ਵੀਹ ਜੁਰਮਾਨਾ",
+          "transcript": "ਸੌ ਬੱਚਤ ਪੰਜਾਹ ਵਿਆਜ ਵੀਹ ਜੁਰਮਾਨਾ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-10",
+          "lang": "pa",
+          "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਗੈਰਹਾਜ਼ਰ",
+          "transcript": "ਅੱਜ ਲਕਸ਼ਮੀ ਗੈਰਹਾਜ਼ਰ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-11",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਨੂੰ ਪੰਜ ਹਜ਼ਾਰ ਕਰਜ਼ਾ ਚਾਹੀਦਾ",
+          "transcript": "ਲਕਸ਼ਮੀ ਨੂੰ ਪੰਜ ਹਜ਼ਾਰ ਕਰਜ਼ਾ ਚਾਹੀਦਾ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-12",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਜੀ ਨੇ ਪੰਜ ਸੌ ਕਿਸ਼ਤ ਭਰੀ",
+          "transcript": "ਲਕਸ਼ਮੀ ਜੀ ਨੇ ਪੰਜ ਸੌ ਕਿਸ਼ਤ ਭਰੀ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "sarvam",
+      "note": "12 of 12 phrases had audio",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0.7166666666666668,
+        "cer": 0.5614270925532646,
+        "fieldAccuracy": 0.9166666666666666,
+        "p50": 268,
+        "p95": 667,
+        "byLang": {
+          "pa": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.7166666666666668,
+            "cer": 0.5614270925532646,
+            "fieldAccuracy": 0.9166666666666666
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "pa-01",
+          "lang": "pa",
+          "text": "ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "transcript": "100 बचत, 500 किश्त।",
+          "wer": 1,
+          "cer": 0.9,
+          "ms": 359,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-02",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ",
+          "transcript": "ਲਕਸ਼ਮੀ 100, ਬਚਤ 500 ਕਿਸ਼ਤ।",
+          "wer": 0.6666666666666666,
+          "cer": 0.37037037037037035,
+          "ms": 288,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-03",
+          "lang": "pa",
+          "text": "ਬੱਚਤ ਸੌ ਕਿਸ਼ਤ ਪੰਜ ਸੌ",
+          "transcript": "ਬੱਚਤ 100, ਕਿਸ਼ਤ 500।",
+          "wer": 0.6,
+          "cer": 0.45,
+          "ms": 268,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-04",
+          "lang": "pa",
+          "text": "ਸੌ ਰੁਪਏ ਬੱਚਤ",
+          "transcript": "₹100 बचत।",
+          "wer": 1,
+          "cer": 0.9166666666666666,
+          "ms": 208,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-05",
+          "lang": "pa",
+          "text": "ਵਿਆਜ ਪੈਂਤੀ",
+          "transcript": "ਵਿਆਜ 35।",
+          "wer": 0.5,
+          "cer": 0.5,
+          "ms": 221,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-06",
+          "lang": "pa",
+          "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਨੇ ਪੰਜਾਹ ਜੁਰਮਾਨਾ ਭਰਿਆ",
+          "transcript": "ਅੱਜ ਲਕਸ਼ਮੀ ਨੇ 50 ਜੁਰਮਾਨਾ ਭਰਿਆ।",
+          "wer": 0.16666666666666666,
+          "cer": 0.15625,
+          "ms": 320,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-07",
+          "lang": "pa",
+          "text": "ਡੇਢ ਹਜ਼ਾਰ ਕਿਸ਼ਤ",
+          "transcript": "1500 किश्त।",
+          "wer": 1,
+          "cer": 0.9333333333333333,
+          "ms": 246,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-08",
+          "lang": "pa",
+          "text": "ਦੋ ਹਜ਼ਾਰ ਬੱਚਤ",
+          "transcript": "2000 बचत।",
+          "wer": 1,
+          "cer": 0.9230769230769231,
+          "ms": 243,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-09",
+          "lang": "pa",
+          "text": "ਸੌ ਬੱਚਤ ਪੰਜਾਹ ਵਿਆਜ ਵੀਹ ਜੁਰਮਾਨਾ",
+          "transcript": "100 ਬਚਤ, 50 ਵਿਆਜ, 20 ਜੁਰਮਾਨਾ।",
+          "wer": 0.6666666666666666,
+          "cer": 0.4,
+          "ms": 311,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-10",
+          "lang": "pa",
+          "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਗੈਰਹਾਜ਼ਰ",
+          "transcript": "ਅੱਜ ਲਕਸ਼ਮੀ ਗੈਰ ਹਾਜ਼ਰ।",
+          "wer": 0.6666666666666666,
+          "cer": 0.05263157894736842,
+          "ms": 190,
+          "ok": false,
+          "intent": "unknown",
+          "memberId": 9,
+          "fields": {},
+          "asked": false
+        },
+        {
+          "id": "pa-11",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਨੂੰ ਪੰਜ ਹਜ਼ਾਰ ਕਰਜ਼ਾ ਚਾਹੀਦਾ",
+          "transcript": "ਲਕਸ਼ਮੀ ਨੂੰ 5000 ਕਰਜ਼ਾ ਚਾਹੀਦਾ।",
+          "wer": 0.3333333333333333,
+          "cer": 0.2727272727272727,
+          "ms": 667,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "pa-12",
+          "lang": "pa",
+          "text": "ਲਕਸ਼ਮੀ ਜੀ ਨੇ ਪੰਜ ਸੌ ਕਿਸ਼ਤ ਭਰੀ",
+          "transcript": "लक्ष्मी जी ने 500 किश्त भरी।",
+          "wer": 1,
+          "cer": 0.8620689655172413,
+          "ms": 298,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

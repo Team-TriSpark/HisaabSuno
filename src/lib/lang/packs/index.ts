@@ -15,7 +15,7 @@ import { ml } from './ml';
 // --
 import { gu } from './gu';
 // --
-// slot: pa
+import { pa } from './pa';
 // --
 // slot: od
 // --
@@ -29,7 +29,7 @@ export const EXTRA_PACKS: LangPack[] = [
   // --
   gu,
   // --
-  // slot: pa
+  pa,
   // --
   // slot: od
   // --

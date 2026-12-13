@@ -1,0 +1,18 @@
+{
+  "_note": "Punjabi (Gurmukhi) reference phrases for the voice bench (language pack src/lib/lang/packs/pa.ts). Same twelve situations as the Telugu set. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. No edgeVoice: Microsoft Edge has no Punjabi voice, so the Edge voice set is skipped.",
+  "lang": "pa",
+  "phrases": [
+    { "id": "pa-01", "lang": "pa", "current": 9, "text": "ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "pa-02", "lang": "pa", "current": 9, "text": "ਲਕਸ਼ਮੀ ਸੌ ਬੱਚਤ ਪੰਜ ਸੌ ਕਿਸ਼ਤ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "pa-03", "lang": "pa", "current": 9, "text": "ਬੱਚਤ ਸੌ ਕਿਸ਼ਤ ਪੰਜ ਸੌ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "pa-04", "lang": "pa", "current": 9, "text": "ਸੌ ਰੁਪਏ ਬੱਚਤ", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "pa-05", "lang": "pa", "current": 9, "text": "ਵਿਆਜ ਪੈਂਤੀ", "expect": { "memberId": 9, "fields": { "interest": 35 } } },
+    { "id": "pa-06", "lang": "pa", "current": 9, "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਨੇ ਪੰਜਾਹ ਜੁਰਮਾਨਾ ਭਰਿਆ", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "pa-07", "lang": "pa", "current": 9, "text": "ਡੇਢ ਹਜ਼ਾਰ ਕਿਸ਼ਤ", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "pa-08", "lang": "pa", "current": 9, "text": "ਦੋ ਹਜ਼ਾਰ ਬੱਚਤ", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "pa-09", "lang": "pa", "current": 9, "text": "ਸੌ ਬੱਚਤ ਪੰਜਾਹ ਵਿਆਜ ਵੀਹ ਜੁਰਮਾਨਾ", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "pa-10", "lang": "pa", "current": 9, "text": "ਅੱਜ ਲਕਸ਼ਮੀ ਗੈਰਹਾਜ਼ਰ", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "pa-11", "lang": "pa", "current": 9, "text": "ਲਕਸ਼ਮੀ ਨੂੰ ਪੰਜ ਹਜ਼ਾਰ ਕਰਜ਼ਾ ਚਾਹੀਦਾ", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "pa-12", "lang": "pa", "current": 9, "text": "ਲਕਸ਼ਮੀ ਜੀ ਨੇ ਪੰਜ ਸੌ ਕਿਸ਼ਤ ਭਰੀ", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}
