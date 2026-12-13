@@ -34,7 +34,9 @@ export function CheckerApproval({
     <form
       role="alertdialog"
       aria-label="Checker approval"
-      className="well well--warn block"
+      className="well well--warn"
+      // .well is an unlayered `display: flex` row, which beats Tailwind's `block`; stack the parts instead
+      style={{ display: "block" }}
       onSubmit={(e) => {
         e.preventDefault();
         if (/^\d{4}$/.test(pin)) onSubmit(pin);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bi } from "@/components/Bi";
-import styles from "./receipt.module.css";
+import "./receipt.css";
 
 type Out = { ok: boolean; reason: string; entry?: { savings: number; instalment: number } } | { error: string };
 
@@ -29,11 +29,11 @@ export function CheckReceipt({ memberId, meetings }: { memberId: number; meeting
 
   if (meetings.length === 0) return null;
   return (
-    <form className={styles.box} onSubmit={check} aria-label="Check a receipt">
+    <form className="rc-box" onSubmit={check} aria-label="Check a receipt">
       <h2>
         <Bi hi="रसीद जाँचिए" en="Check a receipt" />
       </h2>
-      <div className={styles.row}>
+      <div className="rc-row">
         <select value={meetingId} onChange={(e) => setMeetingId(Number(e.target.value))} aria-label="Meeting">
           {meetings.map((m) => (
             <option key={m.id} value={m.id}>
@@ -47,8 +47,8 @@ export function CheckReceipt({ memberId, meetings }: { memberId: number; meeting
         </button>
       </div>
       {out && (
-        <p role="status" className={"error" in out ? styles.bad : out.ok ? styles.ok : styles.bad}>
-          {"error" in out ? out.error : out.ok ? <Bi hi="सही: रसीद इस एंट्री से मिलती है" en="Valid: the receipt matches this entry" /> : out.reason}
+        <p role="status" className={"error" in out ? "rc-bad" : out.ok ? "rc-ok" : "rc-bad"}>
+          {"error" in out ? out.error : out.ok ? <Bi hi="सही: रसीद इस एंट्री से मिलती है" en="Valid: the receipt matches this entry" /> : <Bi hi="यह रसीद मेल नहीं खाती" en={out.reason} />}
         </p>
       )}
     </form>

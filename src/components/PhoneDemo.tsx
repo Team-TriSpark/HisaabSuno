@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bi } from "./Bi";
-import styles from "./PhoneDemo.module.css";
+import "./phone-demo.css";
 import { api } from "@/lib/client/api";
 import { backspace, callScript, dialDigit, inCallKey, type PhoneMember, type SpeechPart } from "@/lib/phonecall";
 import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
@@ -95,32 +95,32 @@ export function PhoneDemo() {
   const calling = phase === "ringing" || phase === "incall";
   return (
     <>
-      <p className={`${styles.note} text-sm font-semibold text-warn`} role="note">
+      <p className="pd-note text-sm font-semibold text-warn" role="note">
         <Bi
           hi="डेमो: नकली कॉल। असली रोलआउट में कॉल फोन लाइन से आती है और कॉल करने वाले का दर्ज नंबर मिलाया जाता है।"
-          en="Demo: simulated call. Simulated. In a real rollout the call comes from a phone line and matches the caller's registered number."
+          en="Demo: simulated call. In a real rollout the call comes from a phone line and matches the caller's registered number."
         />
       </p>
-      <div className={styles.phone} aria-label="Simulated keypad phone">
-        <div className={styles.screen} aria-live="polite">
-          <div className={styles.number} aria-label="Number dialled">{digits || "\u00a0"}</div>
-          <div className={styles.status}>
+      <div className="pd-phone" aria-label="Simulated keypad phone">
+        <div className="pd-screen" aria-live="polite">
+          <div className="pd-number" aria-label="Number dialled">{digits || "\u00a0"}</div>
+          <div className="pd-status">
             {members === null ? <Bi hi="सदस्य खुल रहे हैं…" en="Loading members…" /> : line ? <Bi hi={line.hi} en={line.en} /> : <Bi hi="अपना क्रमांक डायल करें" en="Dial your roll number" />}
           </div>
         </div>
-        <div className={styles.keys}>
+        <div className="pd-keys">
           {KEYS.map((k) => (
-            <button key={k} type="button" className={styles.key} onClick={() => press(k)} disabled={phase === "ringing"}>
+            <button key={k} type="button" className="pd-key" onClick={() => press(k)} disabled={phase === "ringing"}>
               {k}
-              {k === "1" && calling && <span className={styles.label}><Bi hi="दोबारा" en="repeat" /></span>}
-              {k === "9" && calling && <span className={styles.label}><Bi hi="रखें" en="hang up" /></span>}
+              {k === "1" && calling && <span className="pd-label"><Bi hi="दोबारा" en="repeat" /></span>}
+              {k === "9" && calling && <span className="pd-label"><Bi hi="रखें" en="hang up" /></span>}
             </button>
           ))}
-          <button type="button" className={styles.key} onClick={() => setDigits(backspace)} disabled={calling} aria-label="Delete digit">⌫</button>
-          <button type="button" className={`${styles.key} ${styles.call}`} onClick={() => void dial()} disabled={calling || !digits || members === null} aria-label="Call">
+          <button type="button" className="pd-key" onClick={() => setDigits(backspace)} disabled={calling} aria-label="Delete digit">⌫</button>
+          <button type="button" className="pd-key pd-call" onClick={() => void dial()} disabled={calling || !digits || members === null} aria-label="Call">
             <span aria-hidden="true">✆</span>
           </button>
-          <button type="button" className={`${styles.key} ${styles.hang}`} onClick={hangUp} disabled={!calling} aria-label="Hang up">
+          <button type="button" className="pd-key pd-hang" onClick={hangUp} disabled={!calling} aria-label="Hang up">
             <span aria-hidden="true">✕</span>
           </button>
         </div>
