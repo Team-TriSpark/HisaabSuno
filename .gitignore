@@ -50,3 +50,6 @@ next-env.d.ts
 /bench/audio
 /bench/audio-*
 /bench/numbers-audio
+
+# Playwright MCP browser-check output (screenshots, logs, snapshots)
+.playwright-mcp/
