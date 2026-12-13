@@ -1,0 +1,235 @@
+{
+  "generatedAt": "2026-12-13T05:15:50.047Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "ml": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "ml-01",
+          "lang": "ml",
+          "text": "നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ",
+          "transcript": "നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-02",
+          "lang": "ml",
+          "text": "ലക്ഷ്മി നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ",
+          "transcript": "ലക്ഷ്മി നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-03",
+          "lang": "ml",
+          "text": "സമ്പാദ്യം നൂറ് തവണ അഞ്ഞൂറ്",
+          "transcript": "സമ്പാദ്യം നൂറ് തവണ അഞ്ഞൂറ്",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-04",
+          "lang": "ml",
+          "text": "നൂറ് രൂപ സമ്പാദ്യം",
+          "transcript": "നൂറ് രൂപ സമ്പാദ്യം",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-05",
+          "lang": "ml",
+          "text": "പലിശ മുപ്പത്തിയഞ്ച്",
+          "transcript": "പലിശ മുപ്പത്തിയഞ്ച്",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-06",
+          "lang": "ml",
+          "text": "ഇന്ന് ലക്ഷ്മി അമ്പത് പിഴ അടച്ചു",
+          "transcript": "ഇന്ന് ലക്ഷ്മി അമ്പത് പിഴ അടച്ചു",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-07",
+          "lang": "ml",
+          "text": "ഒന്നര ആയിരം തവണ",
+          "transcript": "ഒന്നര ആയിരം തവണ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-08",
+          "lang": "ml",
+          "text": "രണ്ട് ആയിരം സമ്പാദ്യം",
+          "transcript": "രണ്ട് ആയിരം സമ്പാദ്യം",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-09",
+          "lang": "ml",
+          "text": "നൂറ് സമ്പാദ്യം അമ്പത് പലിശ ഇരുപത് പിഴ",
+          "transcript": "നൂറ് സമ്പാദ്യം അമ്പത് പലിശ ഇരുപത് പിഴ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-10",
+          "lang": "ml",
+          "text": "ഇന്ന് ലക്ഷ്മി വന്നില്ല",
+          "transcript": "ഇന്ന് ലക്ഷ്മി വന്നില്ല",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-11",
+          "lang": "ml",
+          "text": "ലക്ഷ്മിക്ക് അഞ്ച് ആയിരം വായ്പ വേണം",
+          "transcript": "ലക്ഷ്മിക്ക് അഞ്ച് ആയിരം വായ്പ വേണം",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "ml-12",
+          "lang": "ml",
+          "text": "ലക്ഷ്മി ചേച്ചി അഞ്ഞൂറ് തവണ അടച്ചു",
+          "transcript": "ലക്ഷ്മി ചേച്ചി അഞ്ഞൂറ് തവണ അടച്ചു",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "engine": "none",
+      "reason": "no saved transcripts at bench\\transcripts\\none-ml.json"
+    }
+  ]
+}
