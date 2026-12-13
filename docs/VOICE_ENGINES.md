@@ -39,6 +39,27 @@ wrong** = wrong amounts that the app would read back without asking again. That 
 
 Spend for this whole bench: about 2,800 characters of Bulbul and about 7 minutes of Saaras, roughly Rs 10.
 
+## Language packs: Telugu (2026-12-13)
+
+Telugu is the first language added as a pack (`src/lib/lang/packs/te.ts`, `docs/ADDING_A_LANGUAGE.md`). It has its own
+12 phrases (`scripts/bench/phrases-te.json`, the same situations as the Kannada set), kept apart from the 70 above.
+
+| Engine | Voice set | Field accuracy | Confident wrong | Median time per clip |
+| --- | --- | ---: | ---: | ---: |
+| Sarvam Saaras v4 | Sarvam (`kavitha_te_conversation`) | 12/12 | 0 | 194 ms |
+| Sarvam Saaras v4 | Microsoft (`te-IN-ShrutiNeural`) | 12/12 | 0 | 199 ms |
+| Sarvam Saaras v4 | Sarvam, babble 10 dB under | 12/12 | 0 | 214 ms |
+| Sarvam Saaras v4 | Sarvam, babble 5 dB under | 11/12 | 0 | 276 ms |
+
+- The one miss asked back: under 5 dB babble "రెండు వేలు పొదుపు" came back as "2000 పొదుపు 115." (a stray number).
+- Saaras wrote most amounts as digits ("ఒకటిన్నర వేలు" came back as "1,500"), and every Telugu money word in the
+  spelling the pack already had. No spelling had to be changed.
+- **Limits:** 12 phrases, synthetic voices, no native Telugu speaker has reviewed the wording. The babble here is
+  made of the other Telugu clips only (this run had no other audio in the folder), not the mixed-language babble of
+  the 70-phrase noise test, so the two noise numbers are not the same test.
+- Results: `bench/results-te.md`, `bench/results-te@audio-edge.md`, `bench/results-te@audio-noisy10.md`,
+  `bench/results-te@audio-noisy5.md`. Spend: about 300 characters of Bulbul and about 2 minutes of Saaras.
+
 ## Other engines (researched, not run)
 
 Published Indic WER from the "Voice of India" benchmark (https://arxiv.org/html/2604.19151, lower is better):

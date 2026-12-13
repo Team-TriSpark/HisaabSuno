@@ -51,6 +51,13 @@ different model names (below), which is why the code reads from this file and no
   Hindi `ritu_hi_conversation`, Marathi `ishita_mr_conversational`, Bengali `roopa_bn_conversational`, Kannada
   `chaitra_kn_conversation`, English `simran_en_conversation`.
 - 200: `{ request_id, audios: [<base64>] }`; WAV unless `output_audio_codec` is set. Errors 400, 403, 422, 429, 500.
+- Language packs (checked against the API's own speaker list in a 400 answer, 2026-12-13): `bulbul:v4-flash` has
+  `kavitha_te_conversation` (Telugu), `pooja_gu_conversational` (Gujarati) and `harpreet_pa_narration` (Punjabi). Tamil
+  has only male v4 voices, and Malayalam and Odia have none, so those three speak with `bulbul:v3` `priya`. A pack
+  names its speaker in `voice.v4Speaker` (`src/lib/lang/packs/<code>.ts`). Telugu was verified with real calls: 12
+  clips spoken by `kavitha_te_conversation` and read back by `saaras:v4` (`bench/results-te.md`).
+- `language_code` matters for STT: told `hi-IN`, Saaras writes Telugu speech as Hindi words; told `unknown` it writes
+  the same Telugu text as with `te-IN` (four clips, 2026-12-13).
 - What we send: `{ text, language_code, model, speaker, output_audio_codec: "mp3", enable_preprocessing: true }`.
   **Plan: Bulbul v4 Flash with the language's speaker first; if Sarvam refuses the model or speaker (400, 404, 422) the
   same request is repeated with `bulbul:v3` and speaker `priya`.** Other errors (401, 429, 5xx) are not retried: the
