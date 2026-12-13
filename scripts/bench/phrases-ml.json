@@ -1,0 +1,19 @@
+{
+  "_note": "Malayalam reference phrases for the voice bench (language pack src/lib/lang/packs/ml.ts). Same twelve situations as the Telugu set. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. edgeVoice = the Microsoft Edge neural voice for the second voice set (make-audio-edge.py skips the language when it is missing or unknown).",
+  "lang": "ml",
+  "edgeVoice": "ml-IN-SobhanaNeural",
+  "phrases": [
+    { "id": "ml-01", "lang": "ml", "current": 9, "text": "നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ml-02", "lang": "ml", "current": 9, "text": "ലക്ഷ്മി നൂറ് സമ്പാദ്യം അഞ്ഞൂറ് തവണ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ml-03", "lang": "ml", "current": 9, "text": "സമ്പാദ്യം നൂറ് തവണ അഞ്ഞൂറ്", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "ml-04", "lang": "ml", "current": 9, "text": "നൂറ് രൂപ സമ്പാദ്യം", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "ml-05", "lang": "ml", "current": 9, "text": "പലിശ മുപ്പത്തിയഞ്ച്", "expect": { "memberId": 9, "fields": { "interest": 35 } } },
+    { "id": "ml-06", "lang": "ml", "current": 9, "text": "ഇന്ന് ലക്ഷ്മി അമ്പത് പിഴ അടച്ചു", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "ml-07", "lang": "ml", "current": 9, "text": "ഒന്നര ആയിരം തവണ", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "ml-08", "lang": "ml", "current": 9, "text": "രണ്ട് ആയിരം സമ്പാദ്യം", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "ml-09", "lang": "ml", "current": 9, "text": "നൂറ് സമ്പാദ്യം അമ്പത് പലിശ ഇരുപത് പിഴ", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "ml-10", "lang": "ml", "current": 9, "text": "ഇന്ന് ലക്ഷ്മി വന്നില്ല", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "ml-11", "lang": "ml", "current": 9, "text": "ലക്ഷ്മിക്ക് അഞ്ച് ആയിരം വായ്പ വേണം", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "ml-12", "lang": "ml", "current": 9, "text": "ലക്ഷ്മി ചേച്ചി അഞ്ഞൂറ് തവണ അടച്ചു", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}
