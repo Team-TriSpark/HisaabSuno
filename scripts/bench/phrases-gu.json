@@ -1,0 +1,19 @@
+{
+  "_note": "Gujarati reference phrases for the voice bench (language pack src/lib/lang/packs/gu.ts). Same twelve situations as the Telugu set. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. edgeVoice = the Microsoft Edge neural voice for the second voice set.",
+  "lang": "gu",
+  "edgeVoice": "gu-IN-DhwaniNeural",
+  "phrases": [
+    { "id": "gu-01", "lang": "gu", "current": 9, "text": "સો બચત પાંચસો હપ્તો", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "gu-02", "lang": "gu", "current": 9, "text": "લક્ષ્મી સો બચત પાંચસો હપ્તો", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "gu-03", "lang": "gu", "current": 9, "text": "બચત સો હપ્તો પાંચસો", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "gu-04", "lang": "gu", "current": 9, "text": "સો રૂપિયા બચત", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "gu-05", "lang": "gu", "current": 9, "text": "વ્યાજ પાંત્રીસ", "expect": { "memberId": 9, "fields": { "interest": 35 } } },
+    { "id": "gu-06", "lang": "gu", "current": 9, "text": "આજે લક્ષ્મી પચાસ દંડ ભર્યો", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "gu-07", "lang": "gu", "current": 9, "text": "દોઢ હજાર હપ્તો", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "gu-08", "lang": "gu", "current": 9, "text": "બે હજાર બચત", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "gu-09", "lang": "gu", "current": 9, "text": "સો બચત પચાસ વ્યાજ વીસ દંડ", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "gu-10", "lang": "gu", "current": 9, "text": "આજે લક્ષ્મી ગેરહાજર", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "gu-11", "lang": "gu", "current": 9, "text": "લક્ષ્મીને પાંચ હજાર લોન જોઈએ", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "gu-12", "lang": "gu", "current": 9, "text": "લક્ષ્મી બેન પાંચસો હપ્તો ભર્યો", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}
