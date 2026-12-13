@@ -131,8 +131,8 @@ const results = {
 };
 const outDir = path.join(ROOT, 'bench');
 mkdirSync(outDir, { recursive: true });
-writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2) + '\n');
-writeFileSync(path.join(outDir, 'results.md'), toMarkdown(results));
+writeFileSync(path.join(outDir, `results${audioTag}.json`), JSON.stringify(results, null, 2) + '\n');
+writeFileSync(path.join(outDir, `results${audioTag}.md`), toMarkdown(results));
 
 function toMarkdown(r) {
   const L = [];
@@ -172,4 +172,4 @@ for (const e of results.engines) {
   console.log(`${e.engine.padEnd(9)} n=${s.n} failed=${s.failed} WER=${pct(s.wer)} CER=${pct(s.cer)} fields=${pct(s.fieldAccuracy)} confidentWrong=${s.confidentWrong} p50=${ms(s.p50)} p95=${ms(s.p95)}`);
 }
 for (const s of skipped) console.log(`skipped ${s.engine}: ${s.reason}`);
-console.log('wrote bench/results.json and bench/results.md');
+console.log(`wrote bench/results${audioTag}.json and .md`);
