@@ -13,6 +13,7 @@ const R = rosterWithLakshmi();
 const PHRASES = [
   'हमेशा जैसा', 'पहले जैसा', 'हर बार जैसा', 'रोज़ जैसा',
   'hamesha jaisa', 'same as usual', 'usual', 'pehle jaisa',
+  'हमेशा जैसे', 'हमेशा जैसे।', 'हमेशा जैसी', 'पहले जैसे', 'हमेशा वाला', 'humesha jaise', 'hamesha jaise',
   'नेहमीप्रमाणे',
   'আগের মতো', 'প্রতিবারের মতো',
   'ಯಾವಾಗಲೂ ಹಾಗೆ', 'ಎಂದಿನಂತೆ',

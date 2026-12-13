@@ -70,6 +70,8 @@ const CATEGORY_LABEL: Record<string, { hi: string; en: string }> = {
 };
 
 const MSG_UNCLEAR = { hi: "आवाज़ साफ़ नहीं आई, दोबारा बोलिए", en: "Could not hear clearly, please say it again" };
+/** Heard words, but no name, amount or command in them: the voice was fine, so do not blame it. */
+const MSG_NOT_UNDERSTOOD = { hi: "सुन लिया, पर समझ नहीं आया। रकम के साथ दोबारा बोलिए", en: "Heard you, but did not understand. Say it again with the amount" };
 
 interface Props {
   meetingId: number;
@@ -340,14 +342,15 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setUnclear(heard);
     failuresRef.current += 1;
     setPhaseBoth(previewRef.current ? "awaiting" : "idle");
-    announce(MSG_UNCLEAR.hi, MSG_UNCLEAR.en, "warn");
+    const msg = heard.trim() ? MSG_NOT_UNDERSTOOD : MSG_UNCLEAR;
+    announce(msg.hi, msg.en, "warn");
     if (failuresRef.current >= 2) {
       if (autoRef.current) pauseAuto();
       setKeypad(true);
       announce("कीपैड खुल गया है, रकम भरिए", "Keypad opened: type the amounts", "warn");
     }
     const run = runRef.current;
-    await sayBi(MSG_UNCLEAR.hi, MSG_UNCLEAR.en);
+    await sayBi(msg.hi, msg.en);
     // hands-free: she was just asked to say it again, so listen again (the 2nd failure paused above)
     if (autoRef.current && run === runRef.current) await autoTurn(run, false);
   }

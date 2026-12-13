@@ -148,7 +148,10 @@ export type CategoryField = Extract<MoneyField, 'savings' | 'instalment' | 'inte
  */
 const USUAL_SOURCES = [
   'हमेशा जैसा', 'पहले जैसा', 'हर बार जैसा', 'रोज़ जैसा', 'रोज जैसा', 'हमेशा की तरह', 'पहले की तरह',
-  'hamesha jaisa', 'hamesha jaise', 'har bar jaisa', 'pehle jaisa', 'roz jaisa', 'same as usual', 'as usual', 'usual',
+  // the -e / -i forms ("हमेशा जैसे") are how people often say it, and how Saaras writes it (13 Dec, live)
+  'हमेशा जैसे', 'हमेशा जैसी', 'पहले जैसे', 'पहले जैसी', 'हर बार जैसे', 'रोज़ जैसे', 'रोज जैसे', 'हमेशा वाला', 'हमेशा वाले',
+  'hamesha jaisa', 'hamesha jaise', 'hamesha jaisi', 'humesha jaisa', 'humesha jaise', 'hamesha wala', 'hamesha wale',
+  'har bar jaisa', 'har baar jaisa', 'pehle jaisa', 'pehle jaise', 'roz jaisa', 'same as usual', 'as usual', 'usual',
   'नेहमीप्रमाणे', 'नेहमी प्रमाणे',
   'আগের মতো', 'আগের মত', 'প্রতিবারের মতো', 'প্রতিবারের মত',
   'ಯಾವಾಗಲೂ ಹಾಗೆ', 'ಎಂದಿನಂತೆ',
