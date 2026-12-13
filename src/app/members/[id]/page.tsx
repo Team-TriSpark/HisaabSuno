@@ -89,7 +89,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
           </section>
 
           <div className="page-action">
-            <ListenButton text={speech} lang={speechLang} />
+            <ListenButton text={speech} lang={speechLang} nameHi={m.nameHi.trim().split(/\s+/)[0]} nameEn={m.nameEn.trim().split(/\s+/)[0]} />
             <ShareButton memberId={m.id} name={{ hi: m.nameHi, en: m.nameEn }} />
             <SmsSlipButton member={m} opts={{ date: p.history[0]?.date }} />
             <p className="slip-readback mt-4">
