@@ -236,6 +236,9 @@ function CreateTab() {
   const [name, setName] = useState("");
   const [weekly, setWeekly] = useState("100");
   const [pin, setPin] = useState("");
+  // optional maker-checker: the president or treasurer approves each meeting close with her own PIN
+  const [checkerPin, setCheckerPin] = useState("");
+  const [checkerRole, setCheckerRole] = useState<"president" | "treasurer">("president");
   const [list, setList] = useState<NewMemberIntent[]>([]);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -243,7 +246,8 @@ function CreateTab() {
   const [made, setMade] = useState<{ code: string } | null>(null);
 
   const pinOk = /^\d{4}$/.test(pin);
-  const canCreate = name.trim().length > 1 && pinOk && list.length > 0 && Number(weekly) > 0;
+  const checkerOk = checkerPin === "" || (/^\d{4}$/.test(checkerPin) && checkerPin !== pin);
+  const canCreate = name.trim().length > 1 && pinOk && checkerOk && list.length > 0 && Number(weekly) > 0;
 
   async function create() {
     if (!canCreate) {
@@ -255,6 +259,7 @@ function CreateTab() {
       name: name.trim(),
       weeklySaving: Number(weekly),
       pin,
+      ...(checkerPin ? { checkerPin, checkerRole } : {}),
       members: list.map((m) => ({ nameHi: m.nameHi, nameEn: m.nameHi, lang: "hi", savings: m.savings, loanLeft: m.loanLeft })),
     });
     setBusy(false);
@@ -329,6 +334,35 @@ function CreateTab() {
             />
           </div>
         </div>
+        <div className="form-grid form-grid--two">
+          <div className="field">
+            <label htmlFor="g-checker-role">
+              <Bi hi="मंज़ूरी देने वाली (वैकल्पिक)" en="Approver (optional)" />
+            </label>
+            <select id="g-checker-role" className="mtg-input" value={checkerRole} onChange={(e) => setCheckerRole(e.target.value as "president" | "treasurer")}>
+              <option value="president">प्रधान / President</option>
+              <option value="treasurer">कोषाध्यक्ष / Treasurer</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="g-checker-pin">
+              <Bi hi="उनका 4 अंकों का PIN" en="Approver's 4-digit PIN" />
+            </label>
+            <input
+              id="g-checker-pin"
+              className="mtg-input"
+              value={checkerPin}
+              onChange={(e) => setCheckerPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              inputMode="numeric"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={checkerPin.length > 0 && !checkerOk}
+            />
+          </div>
+        </div>
+        <p className="book-note">
+          <Bi hi="भरने पर मीटिंग बंद करने के लिए प्रधान या कोषाध्यक्ष का PIN भी चाहिए (हिसाब रखने वाली दीदी के PIN से अलग)।" en="If set, closing a meeting also needs the president's or treasurer's PIN (different from the bookkeeper's)." />
+        </p>
         <p className="book-note">
           <Bi hi="PIN सिर्फ़ हिसाब रखने वाली दीदी के पास रहे। साझा फ़ोन पर भी समूह सुरक्षित रहेगा।" en="Only the bookkeeper keeps the PIN, so the group stays safe on a shared phone." />
         </p>

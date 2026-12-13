@@ -6,6 +6,7 @@ import { buildMinutes, minutesSpeech, type MinutesInput, type MinutesLang } from
 import type { DB } from './db';
 import { resetDemo as dbResetDemo, resetGroup } from './db';
 import { ServiceError } from './errors';
+import { assertKeyNotLocked, clearKeyFailures, isPin, recordKeyFailure, verifyPin } from './auth';
 import { appendChain, entryPayload, sealMeeting, verifyChain } from './chain';
 import { receiptFromHash } from './receipt';
 import { receiptsForMeeting, receiptsForMember } from './receipt-verify';
@@ -105,6 +106,7 @@ interface MeetingRow {
   closed_at: string | null;
   hash: string | null;
   pending_at_close: number;
+  approved_by: string | null;
 }
 
 export interface MeetingInfo {
@@ -116,6 +118,8 @@ export interface MeetingInfo {
   closedAt: string | null;
   /** seal of a closed meeting (the book's hash at close); null while open */
   hash: string | null;
+  /** role that approved the close (maker-checker); null when the group has no checker */
+  approvedBy: string | null;
 }
 
 const toMeeting = (r: MeetingRow): MeetingInfo => ({
@@ -126,6 +130,7 @@ const toMeeting = (r: MeetingRow): MeetingInfo => ({
   cashCounted: r.cash_counted,
   closedAt: r.closed_at,
   hash: r.hash ?? null,
+  approvedBy: r.approved_by ?? null,
 });
 
 function getMeetingRow(db: DB, id: number): MeetingRow {
@@ -456,9 +461,14 @@ export function summary(db: DB, meetingId: number) {
   const pending = pendingMembers(members, entries);
   const absent = members.filter((m) => entries.some((e) => e.memberId === m.id && e.absent));
   const cash: CashCheck | null = meeting.cashCounted === null ? null : cashCheck(expected, meeting.cashCounted);
+  const ck = db.prepare('SELECT checker_pin_hash, checker_role, kind FROM groups WHERE id = ?').get(meeting.groupId) as
+    | { checker_pin_hash: string | null; checker_role: string | null; kind: string }
+    | undefined;
   return {
     meeting,
     group,
+    /** maker-checker: does closing need a checker's PIN, and from whom; demoHint only on the demo group */
+    approval: { required: !!ck?.checker_pin_hash, role: ck?.checker_role ?? null, demoHint: ck?.kind === 'demo' && !!ck.checker_pin_hash },
     members,
     entries,
     totals,
@@ -496,7 +506,33 @@ export function submitCash(db: DB, meetingId: number, input: { text?: string; am
   };
 }
 
-export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean } = {}) {
+/** Wrong-PIN counter key for a group's checker; distinct from the join key (`code:<code>`). */
+const checkerKey = (groupId: number) => `checker:${groupId}`;
+
+/**
+ * Maker-checker: when the group has a checker PIN, the close needs it (the bookkeeper is the maker, the president or
+ * treasurer the checker). Wrong PIN = 403; 5 wrong tries lock the checker for 10 minutes (429), stored in the database.
+ * Runs before the close transaction so a failure is recorded even though the close is refused. Returns the approving role.
+ */
+function checkApproval(db: DB, meeting: MeetingRow, checkerPin: unknown, now = Date.now()): string | null {
+  const g = db.prepare('SELECT checker_pin_hash, checker_role FROM groups WHERE id = ?').get(meeting.group_id) as
+    | { checker_pin_hash: string | null; checker_role: string | null }
+    | undefined;
+  if (!g?.checker_pin_hash) return null;
+  const key = checkerKey(meeting.group_id);
+  assertKeyNotLocked(db, key, now);
+  if (!isPin(checkerPin) || !verifyPin(checkerPin, g.checker_pin_hash)) {
+    recordKeyFailure(db, key, now);
+    throw new ServiceError(403, `the ${g.checker_role ?? 'checker'} PIN is needed to close the meeting, and it was missing or wrong`, { needsChecker: true });
+  }
+  clearKeyFailures(db, key);
+  return g.checker_role ?? 'president';
+}
+
+export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean; checkerPin?: unknown } = {}) {
+  const pre = getMeetingRow(db, meetingId);
+  // an already-closed meeting answers 409 without costing the checker a try
+  const approvedBy = pre.status === 'open' ? checkApproval(db, pre, opts.checkerPin) : null;
   const tx = db.transaction(() => {
     const meeting = getMeetingRow(db, meetingId);
     if (meeting.status !== 'open') throw new ServiceError(409, 'meeting already closed');
@@ -514,7 +550,7 @@ export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean 
       upMember.run(b.savings, b.loanLeft, b.memberId);
       upEntry.run(b.savings, b.loanLeft, meetingId, b.memberId);
     }
-    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ?, pending_at_close = ? WHERE id = ?").run(new Date().toISOString(), pending.length, meetingId);
+    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ?, pending_at_close = ?, approved_by = ? WHERE id = ?").run(new Date().toISOString(), pending.length, approvedBy, meetingId);
     sealMeeting(db, meeting.group_id, meetingId);
   });
   tx();

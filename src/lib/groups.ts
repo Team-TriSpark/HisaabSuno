@@ -20,6 +20,7 @@ export const MAX_REAL_GROUPS = 2000;
 export const MAX_MEMBERS = 60;
 const LANGS = ['hi', 'mr', 'bn', 'kn', 'en'];
 const MAX_MONEY = 10_000_000;
+export const CHECKER_ROLES = ['president', 'treasurer'];
 
 export interface NewMemberInput {
   nameHi: string;
@@ -76,6 +77,9 @@ export interface CreateGroupInput {
   members: unknown;
   interestPctMonth?: unknown;
   loanWeeks?: unknown;
+  /** optional maker-checker: the checker's own 4-digit PIN (different from the bookkeeper's) and her role */
+  checkerPin?: unknown;
+  checkerRole?: unknown;
 }
 
 export function createGroup(db: DB, input: CreateGroupInput, today: string = localIso(new Date())): { groupId: number; code: string; token: string } {
@@ -93,6 +97,19 @@ export function createGroup(db: DB, input: CreateGroupInput, today: string = loc
   const n = db.prepare("SELECT COUNT(*) AS n FROM groups WHERE kind = 'real'").get() as { n: number };
   if (n.n >= MAX_REAL_GROUPS) throw new ServiceError(503, 'this server cannot hold more groups right now');
 
+  const noChecker = input.checkerPin === undefined || input.checkerPin === null || input.checkerPin === '';
+  let checkerHash: string | null = null;
+  let checkerRole: string | null = null;
+  if (!noChecker) {
+    if (!isPin(input.checkerPin)) throw new ServiceError(400, 'checkerPin must be exactly 4 digits');
+    if (input.checkerPin === input.pin) throw new ServiceError(400, 'the checker PIN must be different from the bookkeeper PIN');
+    checkerRole = input.checkerRole === undefined || input.checkerRole === '' ? 'president' : String(input.checkerRole);
+    if (!CHECKER_ROLES.includes(checkerRole)) throw new ServiceError(400, `checkerRole must be one of ${CHECKER_ROLES.join(', ')}`);
+    checkerHash = hashPin(input.checkerPin);
+  } else if (input.checkerRole !== undefined && input.checkerRole !== '' && input.checkerRole !== null) {
+    throw new ServiceError(400, 'checkerRole needs a checkerPin');
+  }
+
   const pinHash = hashPin(input.pin);
   const token = randomBytes(16).toString('hex');
   let groupId = 0;
@@ -101,10 +118,10 @@ export function createGroup(db: DB, input: CreateGroupInput, today: string = loc
     code = newGroupCode(db);
     const r = db
       .prepare(
-        `INSERT INTO groups (name, weekly_saving, village, kind, sandbox_token, last_seen, code, pin_hash, interest_pct_month, loan_weeks)
-         VALUES (?, ?, ?, 'real', ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO groups (name, weekly_saving, village, kind, sandbox_token, last_seen, code, pin_hash, interest_pct_month, loan_weeks, checker_pin_hash, checker_role)
+         VALUES (?, ?, ?, 'real', ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(gname, weekly, village, token, new Date().toISOString(), code, pinHash, rate, weeks);
+      .run(gname, weekly, village, token, new Date().toISOString(), code, pinHash, rate, weeks, checkerHash, checkerRole);
     groupId = Number(r.lastInsertRowid);
     const ids = insertMembers(db, groupId, members);
     members.forEach((m, i) => {

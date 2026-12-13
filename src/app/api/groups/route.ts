@@ -15,6 +15,7 @@ export async function POST(req: Request) {
       const { groupId, code, token } = createGroup(db, {
         name: body.name, weeklySaving: body.weeklySaving, pin: body.pin, village: body.village,
         members: body.members, interestPctMonth: body.interestPctMonth, loanWeeks: body.loanWeeks,
+        checkerPin: body.checkerPin, checkerRole: body.checkerRole,
       });
       return { body: { groupId, code }, token };
     },
