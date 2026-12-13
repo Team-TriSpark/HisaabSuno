@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bi } from "./Bi";
-import { SpeakerIcon } from "./Icons";
+import { SpeakerIcon, StopIcon } from "./Icons";
+import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { useVoice } from "@/lib/voice/useVoice";
 
 /** "सुनिए / Listen": reads a fixed sentence aloud (passbook balances). */
 export function ListenButton({ text, lang }: { text: string; lang: string }) {
   const { voice } = useVoice();
   const [speaking, setSpeaking] = useState(false);
+  // Stop (here, on the Stop bar, or a language switch) ends it even if the engine never reports back
+  useEffect(() => onSpeechStopped(() => setSpeaking(false)), []);
   async function go() {
     setSpeaking(true);
     try {
@@ -19,8 +22,8 @@ export function ListenButton({ text, lang }: { text: string; lang: string }) {
     setSpeaking(false);
   }
   return (
-    <button type="button" onClick={go} disabled={speaking} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
-      <SpeakerIcon /> {speaking ? <Bi hi="बोल रही हूँ…" en="Speaking…" /> : <Bi hi="सुनिए" en="Listen to my balance" />}
+    <button type="button" onClick={speaking ? stopAllSpeech : go} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
+      {speaking ? <StopIcon /> : <SpeakerIcon />} {speaking ? <Bi hi="रोकें" en="Stop" /> : <Bi hi="सुनिए" en="Listen to my balance" />}
     </button>
   );
 }

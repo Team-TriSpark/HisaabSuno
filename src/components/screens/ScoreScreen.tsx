@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bi } from "@/components/Bi";
 import { useSay } from "@/components/hooks";
-import { SpeakerIcon, WarnIcon } from "@/components/Icons";
+import { SpeakerIcon, StopIcon, WarnIcon } from "@/components/Icons";
+import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { failKind, StateNote, type NoteKind } from "@/components/StateNote";
 import { api, type Score } from "@/lib/client/api";
 import { GRADE_WORD, PART_LABEL, partTone, scoreSpeech } from "@/lib/client/view";
@@ -16,6 +17,8 @@ export function ScoreScreen() {
   const [s, setS] = useState<Score | null>(null);
   const [fail, setFail] = useState<NoteKind | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  // Stop (here, on the Stop bar, or a language switch) ends it even if the engine never reports back
+  useEffect(() => onSpeechStopped(() => setSpeaking(false)), []);
   const { say } = useSay();
 
   const load = useCallback(async () => {
@@ -88,8 +91,8 @@ export function ScoreScreen() {
           </div>
         </section>
 
-        <button type="button" onClick={listen} disabled={speaking} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
-          <SpeakerIcon /> {speaking ? <Bi hi="सुना रहे हैं…" en="Speaking…" /> : <Bi hi="सुनाओ" en="Listen" />}
+        <button type="button" onClick={speaking ? stopAllSpeech : listen} className="btn btn-primary on-dark w-full !min-h-16 text-lg" aria-live="polite">
+          {speaking ? <StopIcon /> : <SpeakerIcon />} {speaking ? <Bi hi="रोकें" en="Stop" /> : <Bi hi="सुनाओ" en="Listen" />}
         </button>
       </div>
 

@@ -1202,6 +1202,10 @@ span.amt { display: inline-flex; align-items: baseline; white-space: nowrap; }
 .speaking-bar .en { color: inherit; opacity: 0.85; }
 /* the intro and the tour cards carry their own Stop button: one is enough */
 body:has(dialog.intro[open], .tour-card) .speaking-bar { display: none; }
+/* the meeting's No / Yes pair sits at the foot of a phone screen during the read-back: ride above it, never over it */
+@media (max-width: 59.99rem) {
+  body:has(.confirm) .speaking-bar { bottom: calc(4.5rem + 2 * var(--space-sm) + 1px + env(safe-area-inset-bottom, 0px) + 8px); }
+}
 .speaking-bar-stop {
   display: inline-flex; align-items: center; gap: 0.35rem; min-height: 48px; min-width: 48px; padding: 0 0.9rem;
   border-radius: var(--radius-pill); border: 0; background: var(--color-paper); color: var(--color-green-dark);

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Bi } from "@/components/Bi";
 import { useSay, useUiEn } from "@/components/hooks";
-import { PrintIcon, RegisterIcon, SpeakerIcon } from "@/components/Icons";
+import { PrintIcon, RegisterIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
 import { failKind, StateNote, type NoteKind } from "@/components/StateNote";
 import { api, type Minutes } from "@/lib/client/api";
-import { onSpeechStopped } from "@/lib/voice/speech-bus";
+import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
 
 /**
  * Meeting minutes (कार्यवाही), generated from the meeting's data by the server (no AI): read on screen, printed
@@ -106,8 +106,8 @@ export function MinutesScreen({ meetingId, groupName, date }: { meetingId: numbe
         </div>
       </div>
       <div className="row-actions no-print mt-6">
-        <button type="button" className="btn btn-primary on-dark" onClick={() => void listen()} aria-live="polite">
-          <SpeakerIcon /> {line !== null ? <Bi hi="सुना रहे हैं…" en="Speaking…" /> : <Bi hi="सुनाओ" en="Listen" />}
+        <button type="button" className="btn btn-primary on-dark" onClick={() => (line !== null ? stopAllSpeech() : void listen())} aria-live="polite">
+          {line !== null ? <StopIcon /> : <SpeakerIcon />} {line !== null ? <Bi hi="रोकें" en="Stop" /> : <Bi hi="सुनाओ" en="Listen" />}
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => window.print()}>
           <PrintIcon /> <Bi hi="प्रिंट करें" en="Print" />

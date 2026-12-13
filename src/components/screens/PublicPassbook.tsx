@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Bi, Rupees } from "@/components/Bi";
 import { useUiEn } from "@/components/hooks";
-import { LockIcon, SpeakerIcon } from "@/components/Icons";
+import { LockIcon, SpeakerIcon, StopIcon } from "@/components/Icons";
+import { onSpeechStopped, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { StateNote } from "@/components/StateNote";
 import { api, type SharedPassbook } from "@/lib/client/api";
 import { formatIndian, passbookSpeech, SPEECH_LANG } from "@/lib/readback";
@@ -21,6 +22,8 @@ const tagFor = (lang: string) => (SPEECH_LANG as Record<string, string>)[lang] ?
 export function PublicPassbook({ token }: { token: string }) {
   const [st, setSt] = useState<Load>({ kind: "loading" });
   const [speaking, setSpeaking] = useState(false);
+  // Stop (here, on the Stop bar, or a language switch) ends it even if the engine never reports back
+  useEffect(() => onSpeechStopped(() => setSpeaking(false)), []);
   const { voice } = useVoice();
   const en = useUiEn();
 
@@ -98,8 +101,8 @@ export function PublicPassbook({ token }: { token: string }) {
           </dd>
         </div>
       </dl>
-      <button type="button" onClick={() => void listen()} disabled={speaking} className="btn btn-primary on-dark w-full !min-h-20 text-xl" aria-live="polite">
-        <SpeakerIcon size={30} /> {speaking ? <Bi hi="सुना रहे हैं…" en="Speaking…" /> : <Bi hi="सुनिए" en="Listen" />}
+      <button type="button" onClick={() => (speaking ? stopAllSpeech() : void listen())} className="btn btn-primary on-dark w-full !min-h-20 text-xl" aria-live="polite">
+        {speaking ? <StopIcon size={30} /> : <SpeakerIcon size={30} />} {speaking ? <Bi hi="रोकें" en="Stop" /> : <Bi hi="सुनिए" en="Listen" />}
       </button>
       <p className="slip-readback mt-4">
         <SpeakerIcon />
