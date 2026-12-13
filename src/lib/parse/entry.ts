@@ -24,6 +24,7 @@ import {
   REJECT_WORDS,
   REQUEST_WORDS,
   STOPWORDS,
+  USUAL_PHRASES,
   isComeForm,
 } from './lexicon';
 import { judgeName } from './names';
@@ -57,6 +58,8 @@ export interface ParseResult {
   command?: Command;
   cashAmount?: number;
   ambiguousAmount?: AmbiguousAmount;
+  /** She said "same as usual": the service layer fills savings / instalment from the group and the member. */
+  usual?: boolean;
   warnings: Warning[];
 }
 
@@ -78,10 +81,12 @@ function blank(transcript: string, memberId: number | null, intent: Intent): Par
 }
 
 export function parseUtterance(transcript: string, ctx: ParseContext): ParseResult {
-  const tokens = dropStutter(tokenize(transcript));
+  const stripped = stripUsual(dropStutter(tokenize(transcript)));
+  const tokens = stripped.tokens;
+  const usual = stripped.usual;
   const current = ctx.roster.find((m) => m.id === ctx.currentMemberId);
 
-  if (tokens.length === 0) return blank(transcript, ctx.currentMemberId, 'empty');
+  if (tokens.length === 0 && !usual) return blank(transcript, ctx.currentMemberId, 'empty');
 
   if (ctx.mode === 'cash') {
     const spans = findNumbers(tokens);
@@ -192,7 +197,8 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
   }
 
   extractFields(scopeTokens, target, res);
-  if (res.intent === 'entry' && !Object.keys(res.fields).length && !res.ambiguousAmount) {
+  if (usual && res.intent === 'entry') res.usual = true;
+  if (res.intent === 'entry' && !Object.keys(res.fields).length && !res.ambiguousAmount && !res.usual) {
     res.intent = res.nameMatch.status === 'ambiguous' ? 'entry' : 'unknown';
   }
   return res;
@@ -204,6 +210,20 @@ export function parseUtterance(transcript: string, ctx: ParseContext): ParseResu
  */
 function dropStutter(tokens: string[]): string[] {
   return tokens.filter((t, i) => !(i > 0 && t === tokens[i - 1] && isNumberToken(t) && !/^\d/.test(t)));
+}
+
+/** Remove "same as usual" phrases from the tokens and report whether one was there. */
+function stripUsual(tokens: string[]): { tokens: string[]; usual: boolean } {
+  const out: string[] = [];
+  let usual = false;
+  for (let i = 0; i < tokens.length; ) {
+    const seq = USUAL_PHRASES.find((p) => p.every((t, k) => tokens[i + k] === t));
+    if (seq) {
+      usual = true;
+      i += seq.length;
+    } else out.push(tokens[i++]);
+  }
+  return { tokens: out, usual };
 }
 
 function detectCommand(rest: string[]): Command | null {

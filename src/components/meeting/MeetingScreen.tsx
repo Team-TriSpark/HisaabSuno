@@ -34,6 +34,8 @@ import { receiptLang, receiptSpeech } from "@/lib/receipt";
 import { cancelTracked, speakTracked, trackedSupported } from "@/lib/client/speak-tracked";
 import { estimateSpeechMs } from "@/lib/client/view";
 import { previewLocal } from "@/lib/offline/preview";
+import { WhyAsked } from "@/components/meeting/WhyAsked";
+import { whyAsked, whyUnclear } from "@/lib/why-asked";
 import { mergeQueued } from "@/lib/offline/queue";
 import { flushNow, newClientId, queueSave, queuedFor } from "@/lib/offline/sync";
 import { OfflineIcon } from "@/components/Icons";
@@ -89,6 +91,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [transcript, setTranscript] = useState("");
+  /** what the last unclear turn heard ("" = silence); null when the last turn was understood */
+  const [unclear, setUnclear] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<Status>({
     hi: "सदस्य का नाम बोलना ज़रूरी नहीं",
@@ -327,7 +331,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     setTimeout(() => router.replace("/"), 2500);
   }
 
-  async function registerFailure() {
+  async function registerFailure(heard = "") {
+    setUnclear(heard);
     failuresRef.current += 1;
     setPhaseBoth(previewRef.current ? "awaiting" : "idle");
     announce(MSG_UNCLEAR.hi, MSG_UNCLEAR.en, "warn");
@@ -473,6 +478,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     const text = raw.trim();
     const run = runRef.current;
     usedVoiceRef.current = source === "voice";
+    setUnclear(null);
     if (!text) return registerFailure();
     setTranscript(text);
     const cur = members[idxRef.current];
@@ -504,7 +510,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       if (autoRef.current) return autoTurn(run, true);
       return;
     }
-    if (!res.fields && !res.needs) return registerFailure(); // empty / unknown / confirm-less chatter
+    if (!res.fields && !res.needs) return registerFailure(text); // empty / unknown / confirm-less chatter
 
     void source;
     await presentDraft(res, { transcript: text, fields: res.parse?.fields, kind: source === "voice" ? "spoken" : "typed" }, run);
@@ -954,8 +960,10 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
                     </div>
                   </>
                 )}
+                {preview && <WhyAsked lines={whyAsked(preview, members)} />}
               </section>
             )}
+            {unclear !== null && <WhyAsked lines={[whyUnclear(unclear)]} />}
 
             {/* one live region, never remounted: CSS moves it under the mic when no draft shows */}
             <div className="mtg-heard" data-tour="m-readback">{voiceLines}</div>

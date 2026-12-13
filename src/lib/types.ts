@@ -66,7 +66,8 @@ export type WarningCode =
   | 'non_integer'
   | 'duplicate_field'
   | 'loan_request_no_amount'
-  | 'extra_amount';
+  | 'extra_amount'
+  | 'usual_no_saving';
 
 export interface Warning {
   code: WarningCode;

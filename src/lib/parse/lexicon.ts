@@ -141,3 +141,18 @@ for (const p of EXTRA_PACKS) {
 export const BIG_AMOUNT = 50000;
 
 export type CategoryField = Extract<MoneyField, 'savings' | 'instalment' | 'interest' | 'fine'>;
+
+/**
+ * "Same as usual": she paid what she always pays. Each phrase is a token sequence; longest first, so
+ * "same as usual" goes before "usual". The parser removes the phrase and flags `usual`; it never sets amounts.
+ */
+const USUAL_SOURCES = [
+  'हमेशा जैसा', 'पहले जैसा', 'हर बार जैसा', 'रोज़ जैसा', 'रोज जैसा', 'हमेशा की तरह', 'पहले की तरह',
+  'hamesha jaisa', 'hamesha jaise', 'har bar jaisa', 'pehle jaisa', 'roz jaisa', 'same as usual', 'as usual', 'usual',
+  'नेहमीप्रमाणे', 'नेहमी प्रमाणे',
+  'আগের মতো', 'আগের মত', 'প্রতিবারের মতো', 'প্রতিবারের মত',
+  'ಯಾವಾಗಲೂ ಹಾಗೆ', 'ಎಂದಿನಂತೆ',
+];
+export const USUAL_PHRASES: string[][] = USUAL_SOURCES.map((p) => tokenize(p))
+  .filter((s) => s.length > 0)
+  .sort((a, b) => b.length - a.length);

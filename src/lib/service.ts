@@ -26,6 +26,7 @@ import {
   type StoredEntry,
 } from './ledger';
 import { mergeFields, parseUtterance, type ParseResult } from './parse/entry';
+import { applyUsual } from './parse/usual';
 import {
   buildReadback,
   cashDifferenceText,
@@ -301,6 +302,12 @@ export function previewEntry(db: DB, meetingId: number, input: PreviewInput): Pr
     extraWarnings.push(...parse.warnings);
     if (parse.nameMatch.status === 'ambiguous') needs = 'name';
     else if (parse.ambiguousAmount) needs = 'amount-category';
+    // "same as usual": the parser only flags it; the group's weekly saving and her usual instalment are filled here
+    if (parse.usual && parse.intent === 'entry' && !needs && targetId !== null) {
+      const u = applyUsual(spoken, members.find((m) => m.id === targetId) ?? current, group);
+      if (!u.ok) return { ...emptyPreview(parse, current), warnings: [...extraWarnings, u.warning], warningTexts: warningTexts([...extraWarnings, u.warning]) };
+      spoken = u.fields;
+    }
     // a draft only carries over when the entry is still about the same member
     if (targetId !== current.id) base = undefined;
     if (parse.intent === 'reject' && !Object.keys(spoken).length) return emptyPreview(parse, current);
