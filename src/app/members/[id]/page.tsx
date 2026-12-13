@@ -5,6 +5,7 @@ import { SpeakerIcon } from "@/components/Icons";
 import { ListenButton } from "@/components/ListenButton";
 import { Shell } from "@/components/Shell";
 import { ShareButton } from "@/components/ShareButton";
+import { SmsSlipButton } from "@/components/SmsSlipButton";
 import { dbForMember } from "@/lib/scope";
 import { formatIndian, passbookSpeech, SPEECH_LANG } from "@/lib/readback";
 import { uiLang } from "@/lib/ui-lang-server";
@@ -88,6 +89,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
           <div className="page-action">
             <ListenButton text={speech} lang={speechLang} />
             <ShareButton memberId={m.id} name={{ hi: m.nameHi, en: m.nameEn }} />
+            <SmsSlipButton member={m} opts={{ date: p.history[0]?.date }} />
             <p className="slip-readback mt-4">
               <SpeakerIcon />
               <span lang={en ? "en" : m.lang}>{en ? englishSpeech(true) : passbookSpeech(m, true)}</span>
