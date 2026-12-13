@@ -1,6 +1,8 @@
 import { Bi, Rupees } from "@/components/Bi";
 import { SpeakerIcon, WarnIcon } from "@/components/Icons";
+import { WhyAsked } from "@/components/meeting/WhyAsked";
 import type { PreviewResult } from "@/lib/service";
+import { whyWarnings } from "@/lib/why-asked";
 
 const FIELD_LABELS = [
   { key: "savings", hi: "बचत", en: "Savings" },
@@ -65,6 +67,7 @@ export function EntryCard({ preview, readbackSlot }: { preview: PreviewResult; r
           ))}
         </ul>
       )}
+      <WhyAsked lines={whyWarnings(preview.needs ? [] : preview.warnings)} />
 
       {preview.readback && readbackSlot ? (
         <div className="mt-4">{readbackSlot}</div>
