@@ -13,6 +13,15 @@ import { SmsSlipList } from "@/components/SmsSlipButton";
 import { LoanVote } from "@/components/loans/LoanVote";
 import { CheckerApproval } from "./CheckerApproval";
 import { api, type Loan } from "@/lib/client/api";
+import {
+  CASH_HINT_LEAD_EN,
+  CASH_HINT_LEAD_HI,
+  cashHintBodyEn,
+  cashHintBodyHi,
+  cashHintSpeechEn,
+  cashHintSpeechHi,
+  cashHints,
+} from "@/lib/cash-hints";
 
 type Summary = ReturnType<typeof summaryFn>;
 
@@ -75,6 +84,14 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
       await refresh();
       const en = getUiLang() === "en";
       await voice.current.output.speak(en ? cashSpeechEn(j.check) : j.speech, en ? "en-IN" : "hi-IN").catch(() => {});
+      // after the "कम है" line, point at the most likely entry (only the first hint is spoken)
+      const first = cashHints(s.entries, s.members, j.check.difference, s.group.weeklySaving)[0];
+      const who = first && s.members.find((m) => m.id === first.memberId);
+      if (first && who) {
+        await voice.current.output
+          .speak(en ? cashHintSpeechEn(first, who) : cashHintSpeechHi(first, who), en ? "en-IN" : "hi-IN")
+          .catch(() => {});
+      }
     } catch {
       setNote({ hi: "इंटरनेट नहीं है या सेव नहीं हुआ, दोबारा कोशिश कीजिए", en: "No internet, or it was not saved. Try again." });
     } finally {
@@ -166,6 +183,8 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
       alive = false;
     };
   }, [open, id]);
+
+  const hints = s.cash ? cashHints(s.entries, s.members, s.cash.difference, s.group.weeklySaving) : [];
 
   const tiles = [
     { hi: "बचत", en: "Savings", v: s.totals.savings },
@@ -346,6 +365,31 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
                 <p className="cash-verdict">
                   <Bi hi={s.cashTextHi} en={s.cashTextEn} />
                 </p>
+                {hints.length > 0 && (
+                  <div className="mt-3 text-sm text-ink" aria-label="Cash hints">
+                    <p className="font-semibold">
+                      <Bi hi={CASH_HINT_LEAD_HI} en={CASH_HINT_LEAD_EN} />
+                    </p>
+                    <ul className="mt-1 grid gap-1">
+                      {hints.map((h) => {
+                        const m = s.members.find((x) => x.id === h.memberId);
+                        if (!m) return null;
+                        const body = <Bi hi={cashHintBodyHi(h, m)} en={cashHintBodyEn(h, m)} />;
+                        return (
+                          <li key={`${h.memberId}-${h.field}`} className="break-words">
+                            {open ? (
+                              <Link href={`/meeting/${id}`} className="underline underline-offset-2">
+                                {body}
+                              </Link>
+                            ) : (
+                              body
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
           </section>
