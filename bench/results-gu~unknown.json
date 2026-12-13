@@ -1,0 +1,451 @@
+{
+  "generatedAt": "2026-12-13T05:03:27.274Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "gu": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "gu-01",
+          "lang": "gu",
+          "text": "સો બચત પાંચસો હપ્તો",
+          "transcript": "સો બચત પાંચસો હપ્તો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-02",
+          "lang": "gu",
+          "text": "લક્ષ્મી સો બચત પાંચસો હપ્તો",
+          "transcript": "લક્ષ્મી સો બચત પાંચસો હપ્તો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-03",
+          "lang": "gu",
+          "text": "બચત સો હપ્તો પાંચસો",
+          "transcript": "બચત સો હપ્તો પાંચસો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-04",
+          "lang": "gu",
+          "text": "સો રૂપિયા બચત",
+          "transcript": "સો રૂપિયા બચત",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-05",
+          "lang": "gu",
+          "text": "વ્યાજ પાંત્રીસ",
+          "transcript": "વ્યાજ પાંત્રીસ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-06",
+          "lang": "gu",
+          "text": "આજે લક્ષ્મી પચાસ દંડ ભર્યો",
+          "transcript": "આજે લક્ષ્મી પચાસ દંડ ભર્યો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-07",
+          "lang": "gu",
+          "text": "દોઢ હજાર હપ્તો",
+          "transcript": "દોઢ હજાર હપ્તો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-08",
+          "lang": "gu",
+          "text": "બે હજાર બચત",
+          "transcript": "બે હજાર બચત",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-09",
+          "lang": "gu",
+          "text": "સો બચત પચાસ વ્યાજ વીસ દંડ",
+          "transcript": "સો બચત પચાસ વ્યાજ વીસ દંડ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-10",
+          "lang": "gu",
+          "text": "આજે લક્ષ્મી ગેરહાજર",
+          "transcript": "આજે લક્ષ્મી ગેરહાજર",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-11",
+          "lang": "gu",
+          "text": "લક્ષ્મીને પાંચ હજાર લોન જોઈએ",
+          "transcript": "લક્ષ્મીને પાંચ હજાર લોન જોઈએ",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-12",
+          "lang": "gu",
+          "text": "લક્ષ્મી બેન પાંચસો હપ્તો ભર્યો",
+          "transcript": "લક્ષ્મી બેન પાંચસો હપ્તો ભર્યો",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "sarvam",
+      "note": "12 of 12 phrases had audio",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0.48055555555555557,
+        "cer": 0.4016960378802484,
+        "fieldAccuracy": 0.9166666666666666,
+        "p50": 226,
+        "p95": 1268,
+        "byLang": {
+          "gu": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.48055555555555557,
+            "cer": 0.4016960378802484,
+            "fieldAccuracy": 0.9166666666666666
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "gu-01",
+          "lang": "gu",
+          "text": "સો બચત પાંચસો હપ્તો",
+          "transcript": "100 બચત, 500 હપ્તો.",
+          "wer": 0.5,
+          "cer": 0.47368421052631576,
+          "ms": 277,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-02",
+          "lang": "gu",
+          "text": "લક્ષ્મી સો બચત પાંચસો હપ્તો",
+          "transcript": "લક્ષ્મી 100 બચત 500 હપ્તો.",
+          "wer": 0.4,
+          "cer": 0.3333333333333333,
+          "ms": 369,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-03",
+          "lang": "gu",
+          "text": "બચત સો હપ્તો પાંચસો",
+          "transcript": "बचत 100 हप्तो 500।",
+          "wer": 1,
+          "cer": 0.8947368421052632,
+          "ms": 1268,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": true
+        },
+        {
+          "id": "gu-04",
+          "lang": "gu",
+          "text": "સો રૂપિયા બચત",
+          "transcript": "100 રૂપિયા બચત.",
+          "wer": 0.3333333333333333,
+          "cer": 0.23076923076923078,
+          "ms": 424,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-05",
+          "lang": "gu",
+          "text": "વ્યાજ પાંત્રીસ",
+          "transcript": "વ્યાજ 35.",
+          "wer": 0.5,
+          "cer": 0.5714285714285714,
+          "ms": 199,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-06",
+          "lang": "gu",
+          "text": "આજે લક્ષ્મી પચાસ દંડ ભર્યો",
+          "transcript": "આજે લક્ષ્મી 50 દંડ ભર્યો.",
+          "wer": 0.2,
+          "cer": 0.15384615384615385,
+          "ms": 198,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-07",
+          "lang": "gu",
+          "text": "દોઢ હજાર હપ્તો",
+          "transcript": "1500 હપ્તો.",
+          "wer": 0.6666666666666666,
+          "cer": 0.5714285714285714,
+          "ms": 213,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-08",
+          "lang": "gu",
+          "text": "બે હજાર બચત",
+          "transcript": "2000 બચત.",
+          "wer": 0.6666666666666666,
+          "cer": 0.6363636363636364,
+          "ms": 184,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-09",
+          "lang": "gu",
+          "text": "સો બચત પચાસ વ્યાજ વીસ દંડ",
+          "transcript": "100 બચત, 50 વ્યાજ, 20 દંડ.",
+          "wer": 0.5,
+          "cer": 0.4,
+          "ms": 304,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-10",
+          "lang": "gu",
+          "text": "આજે લક્ષ્મી ગેરહાજર",
+          "transcript": "આજે લક્ષ્મી ગેરહાજર.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 183,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-11",
+          "lang": "gu",
+          "text": "લક્ષ્મીને પાંચ હજાર લોન જોઈએ",
+          "transcript": "લક્ષ્મીને 5000 લોન જોઈએ.",
+          "wer": 0.4,
+          "cer": 0.32142857142857145,
+          "ms": 226,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "gu-12",
+          "lang": "gu",
+          "text": "લક્ષ્મી બેન પાંચસો હપ્તો ભર્યો",
+          "transcript": "લક્ષ્મીબેન 500 હપ્તો ભર્યો.",
+          "wer": 0.6,
+          "cer": 0.23333333333333334,
+          "ms": 233,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}
