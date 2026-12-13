@@ -9,6 +9,7 @@ import { MicButton } from "@/components/meeting/MicButton";
 import type { summary as summaryFn } from "@/lib/service";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
 import { useVoice } from "@/lib/voice/useVoice";
+import { SmsSlipList } from "@/components/SmsSlipButton";
 import { LoanVote } from "@/components/loans/LoanVote";
 import { api, type Loan } from "@/lib/client/api";
 
@@ -162,6 +163,8 @@ export function SummaryScreen({ initial }: { initial: Summary }) {
           </span>
         </div>
       )}
+
+      {!open && <SmsSlipList members={s.members} groupName={s.group.name} date={s.meeting.date} entries={s.entries} />}
 
       <div className="page-cols">
         <div className="page-main">

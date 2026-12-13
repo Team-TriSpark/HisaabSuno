@@ -1,0 +1,12 @@
+.phone { max-width: 20rem; margin: 1rem auto; padding: 1rem; border: 2px solid var(--color-ink); border-radius: 1.25rem; background: var(--color-paper-2); }
+.screen { min-height: 5.5rem; padding: 0.6rem 0.75rem; border-radius: 6px; background: var(--color-green-soft); color: var(--color-green-dark); font-variant-numeric: tabular-nums; }
+.number { font-size: 2rem; font-weight: 600; letter-spacing: 0.15em; min-height: 2.6rem; }
+.status { font-size: 0.875rem; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 0.9rem; }
+.key { min-height: 3.6rem; border: 2px solid var(--color-rule); border-radius: 0.6rem; background: var(--color-paper); font-size: 1.6rem; font-weight: 600; color: var(--color-ink); }
+.key:active { transform: translateY(1px); }
+.key:disabled { opacity: 0.45; }
+.call { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.hang { background: var(--color-danger); color: #fff; border-color: var(--color-danger); }
+.label { display: block; font-size: 0.7rem; font-weight: 400; }
+.note { max-width: 20rem; margin: 0.75rem auto; text-align: center; }
