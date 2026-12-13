@@ -9,7 +9,10 @@ import { CheckIcon, CrossIcon, GroupIcon, LockIcon, PlusIcon } from "@/component
 import { MicButton } from "@/components/meeting/MicButton";
 import { api, type NewMember } from "@/lib/client/api";
 import { matchNewMember, type NewMemberIntent } from "@/lib/client/voice-intents";
+import { LANG_OPTIONS } from "@/lib/lang-names";
+import { localScriptLang } from "@/lib/parse/normalize";
 import { formatIndian } from "@/lib/readback";
+import type { Lang } from "@/lib/types";
 import { getUiLang, listenLang } from "@/lib/ui-lang";
 
 type Tab = "members" | "create" | "join";
@@ -125,6 +128,30 @@ function VoiceAddMember({ onConfirm, busy }: { onConfirm: (m: NewMemberIntent) =
   );
 }
 
+/**
+ * The language a member is read back in. Lists only languages that are really registered (the core five and the
+ * language packs). Until she picks one, it follows the script of the typed name: a Telugu name selects Telugu.
+ */
+function LangPicker({ id, value, onChange }: { id: string; value: Lang; onChange: (l: Lang) => void }) {
+  return (
+    <div className="field mt-3">
+      <label htmlFor={id}>
+        <Bi hi="पढ़कर सुनाने की भाषा" en="Read-back language" />
+      </label>
+      <select id={id} className="mtg-input" value={value} onChange={(e) => onChange(e.target.value as Lang)}>
+        {LANG_OPTIONS.map((o) => (
+          <option key={o.code} value={o.code} lang={o.code}>
+            {o.native === o.en ? o.en : `${o.native} (${o.en})`}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** The picked language, else the one the name's script points to, else Hindi. */
+const langFor = (picked: Lang | null, name: string): Lang => picked ?? localScriptLang(name) ?? "hi";
+
 function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
   const router = useRouter();
   const { say } = useSay();
@@ -132,6 +159,7 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
   const [line, setLine] = useState<Line | null>(null);
   const [name, setName] = useState("");
   const [savings, setSavings] = useState("");
+  const [lang, setLang] = useState<Lang | null>(null);
 
   async function add(m: NewMember) {
     setBusy(true);
@@ -179,17 +207,18 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
             <Bi hi="इस फ़ोन से समूह बंद करें (डेमो पर लौटें)" en="Close this group on this phone (back to the demo)" />
           </button>
         )}
-        <VoiceAddMember onConfirm={(m) => add({ nameHi: m.nameHi, savings: m.savings, loanLeft: m.loanLeft })} busy={busy} />
+        <VoiceAddMember onConfirm={(m) => add({ nameHi: m.nameHi, savings: m.savings, loanLeft: m.loanLeft, ...(m.lang ? { lang: m.lang } : {}) })} busy={busy} />
         <form
           className="mtg-type"
           onSubmit={async (e) => {
             e.preventDefault();
             const n = name.trim();
             if (!n) return;
-            const ok = await add({ nameHi: n, savings: Number(savings) || 0 });
+            const ok = await add({ nameHi: n, savings: Number(savings) || 0, lang: langFor(lang, n) });
             if (ok) {
               setName("");
               setSavings("");
+              setLang(null);
             }
           }}
         >
@@ -203,6 +232,7 @@ function MembersTab({ members, demo }: { members: Member[]; demo: boolean }) {
               <PlusIcon /> <Bi hi="जोड़ें" en="Add" />
             </button>
           </div>
+          <LangPicker id="m-lang" value={langFor(lang, name)} onChange={setLang} />
         </form>
         <p role="status" aria-live="polite" className="mtg-status" data-tone={line?.tone ?? "info"}>
           {line ? <Bi hi={line.hi} en={line.en} /> : " "}
@@ -238,6 +268,7 @@ function CreateTab() {
   const [pin, setPin] = useState("");
   const [list, setList] = useState<NewMemberIntent[]>([]);
   const [typed, setTyped] = useState("");
+  const [lang, setLang] = useState<Lang | null>(null);
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState<Line | null>(null);
   const [made, setMade] = useState<{ code: string } | null>(null);
@@ -255,7 +286,7 @@ function CreateTab() {
       name: name.trim(),
       weeklySaving: Number(weekly),
       pin,
-      members: list.map((m) => ({ nameHi: m.nameHi, nameEn: m.nameHi, lang: "hi", savings: m.savings, loanLeft: m.loanLeft })),
+      members: list.map((m) => ({ nameHi: m.nameHi, nameEn: m.nameHi, lang: m.lang ?? "hi", savings: m.savings, loanLeft: m.loanLeft })),
     });
     setBusy(false);
     if (!r.ok) {
@@ -349,8 +380,10 @@ function CreateTab() {
           onSubmit={(e) => {
             e.preventDefault();
             const m = matchNewMember(typed) ?? (typed.trim() ? { nameHi: typed.trim(), savings: 0, loanLeft: 0 } : null);
-            if (m) setList((l) => [...l, m]);
+            // the picked language wins; otherwise the script of the typed name decides (a Telugu name -> Telugu)
+            if (m) setList((l) => [...l, { ...m, lang: langFor(lang, m.nameHi) }]);
             setTyped("");
+            setLang(null);
           }}
         >
           <input className="mtg-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="पूजा शर्मा 500" aria-label="Member name and savings / नाम और बचत" autoComplete="off" />
@@ -358,6 +391,7 @@ function CreateTab() {
             <PlusIcon /> <span className="visually-hidden">Add</span>
           </button>
         </form>
+        <LangPicker id="g-lang" value={langFor(lang, typed)} onChange={setLang} />
         {list.length > 0 && (
           <ol className="new-list">
             {list.map((m, i) => (

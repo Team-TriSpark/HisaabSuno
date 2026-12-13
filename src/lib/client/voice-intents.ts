@@ -106,6 +106,8 @@ export interface NewMemberIntent {
   nameHi: string;
   savings: number;
   loanLeft: number;
+  /** set when the name was heard in a regional script (Kannada, Telugu ...): the language she is read back in */
+  lang?: Lang;
 }
 
 /**
@@ -117,7 +119,11 @@ export function matchNewMember(text: string): NewMemberIntent | null {
   if (real.type !== 'add_member') real = parseHomeCommand(`नया सदस्य ${text}`);
   if (real.type === 'add_member' && !real.missingName) {
     const nameHi = (real.nameHi ?? real.nameLocal ?? '').trim();
-    if (nameHi) return { nameHi, savings: real.savings ?? real.unpairedAmount ?? 0, loanLeft: real.loanLeft ?? 0 };
+    if (nameHi) {
+      const out: NewMemberIntent = { nameHi, savings: real.savings ?? real.unpairedAmount ?? 0, loanLeft: real.loanLeft ?? 0 };
+      if (real.lang !== 'hi') out.lang = real.lang;
+      return out;
+    }
   }
   return localNewMember(text);
 }
