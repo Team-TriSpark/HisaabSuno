@@ -63,7 +63,9 @@ async function callEngine(engine, blob, tag) {
 
 const cacheDir = path.join(ROOT, 'bench/transcripts');
 // transcripts of another audio set are kept apart: sarvam.json (bench/audio), sarvam@audio-edge.json, ...
-const audioTag = path.basename(audioDir) === 'audio' ? '' : `@${path.basename(audioDir)}`;
+// --stt-lang hi-IN|unknown: send one listening language for every clip (what the app does) instead of each phrase's own
+const sttOverride = typeof args['stt-lang'] === 'string' ? args['stt-lang'] : null;
+const audioTag = (path.basename(audioDir) === 'audio' ? '' : `@${path.basename(audioDir)}`) + (sttOverride ? `~${sttOverride}` : '');
 /** Where one language's transcripts live: the shared file for the five core languages, its own file for a pack language. */
 const cacheFileFor = (engine, lang) => path.join(cacheDir, `${engine}${all.packLangs.includes(lang) ? `-${lang}` : ''}${audioTag}.json`);
 const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {});
@@ -103,7 +105,7 @@ for (const engine of wantEngines) {
     const blob = new Blob([readFileSync(path.join(audioDir, `${p.id}.wav`))], { type: 'audio/wav' });
     const t0 = performance.now();
     try {
-      const transcript = await callEngine(engine, blob, app.lang.SPEECH_TAGS[p.lang]);
+      const transcript = await callEngine(engine, blob, sttOverride ?? app.lang.SPEECH_TAGS[p.lang]);
       const ms = Math.round(performance.now() - t0);
       rows.push({ id: p.id, lang: p.lang, text: p.text, transcript, wer: wer(p.text, transcript), cer: cer(p.text, transcript), ms, ...read(transcript, p) });
     } catch (e) {
