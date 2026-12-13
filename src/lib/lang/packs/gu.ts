@@ -33,7 +33,6 @@ const TABLE: NumberRow[] = [
   [14, 'ચૌદ'],
   [15, 'પંદર'],
   [16, 'સોળ'],
-  [17, 'સત્તર'],
   [18, 'અઢાર'],
   [19, 'ઓગણીસ'],
   [20, 'વીસ'],
@@ -89,7 +88,6 @@ const TABLE: NumberRow[] = [
   [70, 'સિત્તેર સિતેર'],
   [71, 'એકોતેર'],
   [72, 'બોતેર'],
-  [73, 'તોતેર'],
   [74, 'ચુમોતેર'],
   [75, 'પંચોતેર'],
   [76, 'છોતેર'],
@@ -130,6 +128,9 @@ export const gu: LangPack = {
   },
   numbers: {
     table: TABLE,
+    // 17 સત્તર: Bulbul-to-Saaras heard it as 70 (Hindi सत्तर is 70, so a Hindi speaker or auto-detect could mean 70).
+    // 73 તોતેર: Saaras heard it as "તો 13". Both left out on purpose: a missing word only asks again.
+    missing: [17, 73],
     multipliers: [
       [100, 'સો'],
       [1000, 'હજાર'],
