@@ -24,6 +24,8 @@ import { VoiceError } from "@/lib/voice/types";
 import { useVoice } from "@/lib/voice/useVoice";
 import { EntryCard } from "./EntryCard";
 import { ReadbackLine, SavedFlash } from "./Feedback";
+import { ReceiptBanner } from "@/components/receipt/ReceiptBanner";
+import { receiptSpeech } from "@/lib/receipt";
 import { cancelTracked, speakTracked, trackedSupported } from "@/lib/client/speak-tracked";
 import { estimateSpeechMs } from "@/lib/client/view";
 import { previewLocal } from "@/lib/offline/preview";
@@ -102,6 +104,9 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
   const [flash, setFlash] = useState<{ name: { hi: string; en: string }; from: number; to: number; key: number } | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flashSeq = useRef(0);
+  /** receipt of the entry just confirmed; code null = saved on the phone, number comes after sync */
+  const [receipt, setReceipt] = useState<{ code: string | null; name: { hi: string; en: string }; key: number } | null>(null);
+  const receiptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // the parse ran in the browser (no network): say so beside the slip
   const [localParse, setLocalParse] = useState(false);
 
@@ -502,14 +507,14 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       }
       // anything saved on this phone earlier goes now too, while the network is up
       void flushNow();
-      afterSave(p, j.entries as StoredEntry[], false);
+      afterSave(p, j.entries as StoredEntry[], false, typeof j.receipt === "string" ? j.receipt : null);
     } catch {
       setPhaseBoth("awaiting");
       announce("सेव नहीं हो पाया, दोबारा दबाइए", "Could not save, tap again", "warn");
     }
   }
 
-  function afterSave(p: PreviewResult, saved: StoredEntry[], onPhone: boolean) {
+  function afterSave(p: PreviewResult, saved: StoredEntry[], onPhone: boolean, receiptCode: string | null = null) {
     {
       entriesRef.current = saved;
       setEntries(saved);
@@ -519,6 +524,11 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setPhaseBoth("idle");
       if (onPhone) announce(`${who.nameHi}: फ़ोन में सेव, इंटरनेट आने पर भेज देंगे`, `${who.nameEn}: saved on this phone, will sync when online`, "ok");
       else announce(`${who.nameHi} की एंट्री सेव हो गई`, `${who.nameEn}: saved`, "ok");
+      if (receiptTimer.current) clearTimeout(receiptTimer.current);
+      setReceipt({ code: receiptCode, name: { hi: who.nameHi, en: who.nameEn }, key: ++flashSeq.current });
+      receiptTimer.current = setTimeout(() => setReceipt(null), receiptCode ? 12000 : 6000);
+      // the receipt is spoken in her own language after the confirmation (digits in groups of three)
+      if (receiptCode) void say(receiptSpeech(receiptCode, who.lang), SPEECH_LANG[who.lang]);
       if (!p.fields?.absent) {
         if (flashTimer.current) clearTimeout(flashTimer.current);
         setFlash({ name: { hi: who.nameHi, en: who.nameEn }, from: who.savings, to: p.projected?.savings ?? who.savings, key: ++flashSeq.current });
@@ -650,6 +660,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       <p role="status" aria-live="polite" className="mtg-status" data-tone={status.tone}>
         <Bi hi={status.hi} en={status.en} />
       </p>
+      {receipt && <ReceiptBanner code={receipt.code} name={receipt.name} />}
       {flash && <SavedFlash name={flash.name} from={flash.from} to={flash.to} flashKey={flash.key} />}
       {undoIdx !== null && (
         <button type="button" className="mtg-undo" onClick={() => selectMember(undoIdx)}>

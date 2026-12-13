@@ -162,7 +162,7 @@ describe('loan lifecycle', () => {
     for (const m of members) {
       if (m.id !== rekha) saveEntry(db, meetingId, { memberId: m.id, fields: { savings: 100 } });
     }
-    const out = closeMeeting(db, meetingId);
+    const out = closeMeeting(db, meetingId, { checkerPin: '2468' });
     expect(out.meeting.status).toBe('closed');
     expect(listMembers(db, GROUP)[1].loanLeft).toBe(6000);
     expect(verifyChain(db, GROUP).ok).toBe(true);
@@ -172,7 +172,7 @@ describe('loan lifecycle', () => {
     const m2 = startMeeting(db, undefined, GROUP).meeting.id;
     saveEntry(db, m2, { memberId: rekha, fields: { savings: 100, instalment: 240, interest: 12 } });
     for (const m of listMembers(db, GROUP)) if (m.id !== rekha) saveEntry(db, m2, { memberId: m.id, fields: { absent: true } });
-    closeMeeting(db, m2);
+    closeMeeting(db, m2, { checkerPin: '2468' });
     const d = getLoan(db, GROUP, loanId);
     expect(d.loan.outstanding).toBe(5760);
     expect(d.payments).toEqual([{ meetingId: m2, date: expect.any(String), amount: 240, interest: 12 }]);
@@ -185,7 +185,7 @@ describe('loan lifecycle', () => {
     const m3 = startMeeting(db, undefined, GROUP).meeting.id;
     saveEntry(db, m3, { memberId: rekha, fields: { instalment: 5760 } });
     for (const m of listMembers(db, GROUP)) if (m.id !== rekha) saveEntry(db, m3, { memberId: m.id, fields: { absent: true } });
-    closeMeeting(db, m3);
+    closeMeeting(db, m3, { checkerPin: '2468' });
     const d = getLoan(db, GROUP, loanId);
     expect(d.loan.status).toBe('closed');
     expect(d.loan.outstanding).toBe(0);

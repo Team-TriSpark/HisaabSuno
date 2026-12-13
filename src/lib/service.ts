@@ -6,7 +6,10 @@ import { buildMinutes, minutesSpeech, type MinutesInput, type MinutesLang } from
 import type { DB } from './db';
 import { resetDemo as dbResetDemo, resetGroup } from './db';
 import { ServiceError } from './errors';
+import { assertKeyNotLocked, clearKeyFailures, isPin, recordKeyFailure, verifyPin } from './auth';
 import { appendChain, entryPayload, sealMeeting, verifyChain } from './chain';
+import { receiptFromHash } from './receipt';
+import { receiptsForMeeting, receiptsForMember } from './receipt-verify';
 import { applyInstalments, disbursedIn, loansRequestedIn, syncLoanRequest } from './loans';
 import { localIso } from './dates';
 import {
@@ -103,6 +106,7 @@ interface MeetingRow {
   closed_at: string | null;
   hash: string | null;
   pending_at_close: number;
+  approved_by: string | null;
 }
 
 export interface MeetingInfo {
@@ -114,6 +118,8 @@ export interface MeetingInfo {
   closedAt: string | null;
   /** seal of a closed meeting (the book's hash at close); null while open */
   hash: string | null;
+  /** role that approved the close (maker-checker); null when the group has no checker */
+  approvedBy: string | null;
 }
 
 const toMeeting = (r: MeetingRow): MeetingInfo => ({
@@ -124,6 +130,7 @@ const toMeeting = (r: MeetingRow): MeetingInfo => ({
   cashCounted: r.cash_counted,
   closedAt: r.closed_at,
   hash: r.hash ?? null,
+  approvedBy: r.approved_by ?? null,
 });
 
 function getMeetingRow(db: DB, id: number): MeetingRow {
@@ -158,7 +165,10 @@ const toEntry = (r: EntryRow): StoredEntry & { savingsAfter: number | null; loan
 
 export function listEntries(db: DB, meetingId: number) {
   const rows = db.prepare('SELECT * FROM entries WHERE meeting_id = ? ORDER BY member_id').all(meetingId) as EntryRow[];
-  return rows.map(toEntry);
+  if (rows.length === 0) return [];
+  const g = db.prepare('SELECT group_id FROM meetings WHERE id = ?').get(meetingId) as { group_id: number } | undefined;
+  const receipts = g ? receiptsForMeeting(db, g.group_id, meetingId) : new Map<number, string>();
+  return rows.map((r) => ({ ...toEntry(r), receipt: receipts.get(r.member_id) ?? null }));
 }
 
 const today = () => localIso(new Date());
@@ -379,7 +389,13 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
       if (seen.group_id !== meeting.group_id || seen.meeting_id !== meetingId || seen.member_id !== input.memberId) {
         throw new ServiceError(409, 'this clientId was already used for a different entry');
       }
-      return { entry: JSON.parse(seen.entry_json), entries: listEntries(db, meetingId), duplicate: true };
+      const first = JSON.parse(seen.entry_json) as { receipt?: string };
+      const entries = listEntries(db, meetingId);
+      // the receipt of the first save (kept with the replay record); older rows fall back to the latest one
+      const receipt = first.receipt ?? entries.find((e) => e.memberId === input.memberId)?.receipt ?? null;
+      const { receipt: _r, ...entry } = first;
+      void _r;
+      return { entry, receipt, entries, duplicate: true };
     }
   }
   if (meeting.status !== 'open') throw new ServiceError(409, 'meeting is closed');
@@ -400,6 +416,7 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
     throw new ServiceError(400, `instalment ${f.instalment} is more than the loan left ${member.loan_left}`);
   }
   const now = new Date().toISOString();
+  let receipt = '';
   const tx = db.transaction(() => {
     db.prepare(
       `INSERT INTO entries (meeting_id, member_id, savings, instalment, interest, fine, loan_request, absent, updated_at)
@@ -416,16 +433,16 @@ export function saveEntry(db: DB, meetingId: number, input: SaveInput) {
     }
     ins.run(meetingId, input.memberId, ++seq, 'saved', null, JSON.stringify(f), now);
     // the book: this save is chained, and a loan request becomes a loan waiting for the group's vote
-    appendChain(db, meeting.group_id, 'entry', meetingId, input.memberId, entryPayload(meetingId, input.memberId, f));
+    receipt = receiptFromHash(appendChain(db, meeting.group_id, 'entry', meetingId, input.memberId, entryPayload(meetingId, input.memberId, f)));
     syncLoanRequest(db, meeting.group_id, meetingId, input.memberId, f.absent ? 0 : f.loanRequest);
     if (input.clientId !== undefined) {
       db.prepare('INSERT INTO client_saves (client_id, group_id, meeting_id, member_id, entry_json, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
-        input.clientId, meeting.group_id, meetingId, input.memberId, JSON.stringify({ memberId: input.memberId, ...f }), now,
+        input.clientId, meeting.group_id, meetingId, input.memberId, JSON.stringify({ memberId: input.memberId, ...f, receipt }), now,
       );
     }
   });
   tx();
-  return { entry: { memberId: input.memberId, ...f }, entries: listEntries(db, meetingId) };
+  return { entry: { memberId: input.memberId, ...f }, receipt, entries: listEntries(db, meetingId) };
 }
 
 export function entryHistory(db: DB, meetingId: number, memberId: number) {
@@ -444,9 +461,14 @@ export function summary(db: DB, meetingId: number) {
   const pending = pendingMembers(members, entries);
   const absent = members.filter((m) => entries.some((e) => e.memberId === m.id && e.absent));
   const cash: CashCheck | null = meeting.cashCounted === null ? null : cashCheck(expected, meeting.cashCounted);
+  const ck = db.prepare('SELECT checker_pin_hash, checker_role, kind FROM groups WHERE id = ?').get(meeting.groupId) as
+    | { checker_pin_hash: string | null; checker_role: string | null; kind: string }
+    | undefined;
   return {
     meeting,
     group,
+    /** maker-checker: does closing need a checker's PIN, and from whom; demoHint only on the demo group */
+    approval: { required: !!ck?.checker_pin_hash, role: ck?.checker_role ?? null, demoHint: ck?.kind === 'demo' && !!ck.checker_pin_hash },
     members,
     entries,
     totals,
@@ -484,7 +506,33 @@ export function submitCash(db: DB, meetingId: number, input: { text?: string; am
   };
 }
 
-export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean } = {}) {
+/** Wrong-PIN counter key for a group's checker; distinct from the join key (`code:<code>`). */
+const checkerKey = (groupId: number) => `checker:${groupId}`;
+
+/**
+ * Maker-checker: when the group has a checker PIN, the close needs it (the bookkeeper is the maker, the president or
+ * treasurer the checker). Wrong PIN = 403; 5 wrong tries lock the checker for 10 minutes (429), stored in the database.
+ * Runs before the close transaction so a failure is recorded even though the close is refused. Returns the approving role.
+ */
+function checkApproval(db: DB, meeting: MeetingRow, checkerPin: unknown, now = Date.now()): string | null {
+  const g = db.prepare('SELECT checker_pin_hash, checker_role FROM groups WHERE id = ?').get(meeting.group_id) as
+    | { checker_pin_hash: string | null; checker_role: string | null }
+    | undefined;
+  if (!g?.checker_pin_hash) return null;
+  const key = checkerKey(meeting.group_id);
+  assertKeyNotLocked(db, key, now);
+  if (!isPin(checkerPin) || !verifyPin(checkerPin, g.checker_pin_hash)) {
+    recordKeyFailure(db, key, now);
+    throw new ServiceError(403, `the ${g.checker_role ?? 'checker'} PIN is needed to close the meeting, and it was missing or wrong`, { needsChecker: true });
+  }
+  clearKeyFailures(db, key);
+  return g.checker_role ?? 'president';
+}
+
+export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean; checkerPin?: unknown } = {}) {
+  const pre = getMeetingRow(db, meetingId);
+  // an already-closed meeting answers 409 without costing the checker a try
+  const approvedBy = pre.status === 'open' ? checkApproval(db, pre, opts.checkerPin) : null;
   const tx = db.transaction(() => {
     const meeting = getMeetingRow(db, meetingId);
     if (meeting.status !== 'open') throw new ServiceError(409, 'meeting already closed');
@@ -502,7 +550,7 @@ export function closeMeeting(db: DB, meetingId: number, opts: { force?: boolean 
       upMember.run(b.savings, b.loanLeft, b.memberId);
       upEntry.run(b.savings, b.loanLeft, meetingId, b.memberId);
     }
-    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ?, pending_at_close = ? WHERE id = ?").run(new Date().toISOString(), pending.length, meetingId);
+    db.prepare("UPDATE meetings SET status = 'closed', closed_at = ?, pending_at_close = ?, approved_by = ? WHERE id = ?").run(new Date().toISOString(), pending.length, approvedBy, meetingId);
     sealMeeting(db, meeting.group_id, meetingId);
   });
   tx();
@@ -549,6 +597,8 @@ export function register(db: DB, meetingId: number) {
   };
 }
 
+const memberGroupId = (db: DB, memberId: number): number => (db.prepare('SELECT group_id FROM members WHERE id = ?').get(memberId) as { group_id: number }).group_id;
+
 export function passbook(db: DB, memberId: number) {
   const row = db.prepare('SELECT * FROM members WHERE id = ?').get(memberId) as MemberRow | undefined;
   if (!row) throw new ServiceError(404, 'member not found');
@@ -559,9 +609,10 @@ export function passbook(db: DB, memberId: number) {
        WHERE e.member_id = ? AND m.status = 'closed' ORDER BY m.id DESC`,
     )
     .all(memberId) as Array<EntryRow & { date: string; meeting_id: number }>;
+  const receipts = receiptsForMember(db, memberGroupId(db, memberId), memberId);
   return {
     member,
-    history: hist.map((h) => ({ meetingId: h.meeting_id, date: h.date, ...toEntry(h) })),
+    history: hist.map((h) => ({ meetingId: h.meeting_id, date: h.date, ...toEntry(h), receipt: receipts.get(h.meeting_id) ?? null })),
   };
 }
 

@@ -94,7 +94,7 @@ export interface Health {
 export interface SharedPassbook {
   member: { nameHi: string; nameEn: string; nameLocal?: string | null; lang: string; savings: number; loanLeft: number; usualInstalment?: number };
   group: { name: string };
-  history?: Array<{ date: string; savings: number; instalment: number; absent?: boolean }>;
+  history?: Array<{ date: string; savings: number; instalment: number; absent?: boolean; receipt?: string | null }>;
   expiresAt?: string;
 }
 
@@ -143,7 +143,7 @@ export const api = {
   decideLoan: (id: number, decision: 'approve' | 'reject', meetingId: number | null) =>
     call<{ loan: Loan; schedule?: ScheduleRow[] }>(`/api/loans/${id}/decide`, post({ decision, meetingId })),
   verify: () => call<Verify>('/api/group/verify'),
-  createGroup: (body: { name: string; weeklySaving: number; pin: string; members: NewMember[] }) => call<{ groupId: number; code: string }>('/api/groups', post(body)),
+  createGroup: (body: { name: string; weeklySaving: number; pin: string; members: NewMember[]; checkerPin?: string; checkerRole?: 'president' | 'treasurer' }) => call<{ groupId: number; code: string }>('/api/groups', post(body)),
   joinGroup: (code: string, pin: string) => call<{ groupId: number }>('/api/groups/join', post({ code, pin })),
   leaveGroup: () => call<{ ok: true }>('/api/groups/join', { method: 'DELETE' }),
   addMember: (m: NewMember) => call<{ member: { id: number; nameHi: string; nameEn: string } }>('/api/members', post(m)),

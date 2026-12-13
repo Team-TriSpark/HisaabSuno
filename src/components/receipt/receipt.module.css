@@ -1,0 +1,12 @@
+.no { display: inline-flex; align-items: baseline; gap: 0.4rem; font-size: 0.85rem; color: var(--muted, #5b5b5b); margin-inline-start: 0.5rem; }
+.no b { font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: var(--ink, #111); font-size: 1rem; }
+.box { margin-top: 1.25rem; padding: 1rem; border: 1px solid #c9c4b8; border-radius: 0.75rem; display: grid; gap: 0.6rem; }
+.box h2 { font-size: 1.05rem; font-weight: 700; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.row select, .row input { min-height: 3rem; padding: 0 0.75rem; border: 1px solid #8a8577; border-radius: 0.5rem; font-size: 1.1rem; background: #fff; }
+.row input { width: 9rem; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+.ok { color: #14532d; font-weight: 700; }
+.bad { color: #991b1b; font-weight: 700; }
+.banner { position: fixed; inset-inline: 0.75rem; top: 4.5rem; z-index: 40; margin-inline: auto; max-width: 28rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: baseline; justify-content: center; padding: 0.75rem 1rem; border-radius: 0.75rem; background: #fffdf5; border: 2px solid #14532d; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.bannerWho { font-weight: 700; }
+.bannerNo { font-size: 1.75rem; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; color: #14532d; }

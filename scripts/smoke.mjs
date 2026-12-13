@@ -115,7 +115,9 @@ const expected = sum.data.expected;
 ok('summary', sum.status === 200 && sum.data.pending.length === 0, `expected cash ₹${expected}`);
 const cash = await a(`/api/meetings/${mid}/cash`, { method: 'POST', body: { amount: expected - 100 } });
 ok('cash short by 100 detected', cash.status === 200 && cash.data.check?.difference === -100, cash.data.textEn);
-{ const cl = await a(`/api/meetings/${mid}/close`, { method: 'POST', body: {} }); ok('close meeting', cl.status === 200, cl.status === 200 ? '' : `${cl.status} ${JSON.stringify(cl.data).slice(0, 200)}`); }
+ok('maker-checker: close without the checker PIN is refused (403)', (await a(`/api/meetings/${mid}/close`, { method: 'POST', body: {} })).status === 403);
+ok('maker-checker: wrong checker PIN is refused (403)', (await a(`/api/meetings/${mid}/close`, { method: 'POST', body: { checkerPin: '1111' } })).status === 403);
+{ const cl = await a(`/api/meetings/${mid}/close`, { method: 'POST', body: { checkerPin: '2468' } }); ok('close meeting', cl.status === 200, cl.status === 200 ? '' : `${cl.status} ${JSON.stringify(cl.data).slice(0, 200)}`); }
 const reg = await a(`/meetings/${mid}/register`);
 ok('register page', reg.status === 200);
 ok('passbook page', (await a(`/members/${members[0].id}`)).status === 200);
@@ -167,7 +169,7 @@ ok('A5 book still verifies after a live meeting', (await a('/api/group/verify'))
   ok('A2 loan detail has schedule and payments', one.status === 200 && one.data.schedule?.length === 25 && Array.isArray(one.data.payments));
   // leave the meeting closed with everyone entered (absent is a valid entry)
   for (const m of members) if (m.id !== sunaina && m.id !== lakshmi) await a(`/api/meetings/${m2}/entries`, { method: 'POST', body: { memberId: m.id, fields: { absent: true } } });
-  const cl = await a(`/api/meetings/${m2}/close`, { method: 'POST', body: {} });
+  const cl = await a(`/api/meetings/${m2}/close`, { method: 'POST', body: { checkerPin: '2468' } });
   ok('A2 meeting with a loan closes', cl.status === 200);
   ok('A5 book verifies after a loan was paid out', (await a('/api/group/verify')).data.ok === true);
 }

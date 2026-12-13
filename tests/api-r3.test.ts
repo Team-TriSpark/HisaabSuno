@@ -148,7 +148,7 @@ describe('A2 loans through the API', () => {
   it('closing the meeting with the loan keeps the book verified', async () => {
     const members = (await j(await R.meeting.GET(get(), ctx(mid)))).body.members;
     for (const m of members) await R.entries.POST(post({ memberId: m.id, fields: { absent: true } }), ctx(mid));
-    const c = await j(await R.close.POST(post({}), ctx(mid)));
+    const c = await j(await R.close.POST(post({ checkerPin: '2468' }), ctx(mid)));
     expect(c.status).toBe(200);
     expect((await j(await R.verify.GET())).body.ok).toBe(true);
   });
@@ -446,7 +446,7 @@ describe('A7 CRP cluster: read-only', () => {
         await R.entries.POST(post({ memberId: mem.id, fields: { savings: 1 } }), c),
         await R.entries.GET(get(`http://t/x?memberId=${mem.id}`), c),
         await R.cash.POST(post({ amount: 5 }), c),
-        await R.close.POST(post({ force: true }), c),
+        await R.close.POST(post({ force: true, checkerPin: '2468' }), c),
         await R.mexport.GET(get(), c),
       ];
       expect(results.map((r) => r.status)).toEqual(results.map(() => 404));
@@ -548,7 +548,7 @@ describe('A8 idempotent saves', () => {
 
   it('the replay is accepted even after the meeting closed (the offline queue is late)', async () => {
     for (const id of ids) await save(id, { absent: true }, id === ids[0] ? undefined : `client-close-${id}`);
-    expect((await j(await R.close.POST(post({}), ctx(mid)))).status).toBe(200);
+    expect((await j(await R.close.POST(post({ checkerPin: '2468' }), ctx(mid)))).status).toBe(200);
     const again = await save(ids[5], { absent: true }, `client-close-${ids[5]}`);
     expect(again.status).toBe(201);
     expect(again.body.duplicate).toBe(true);

@@ -10,7 +10,8 @@ import Database from 'better-sqlite3';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CLUSTER_GROUPS, DEMO_GROUP, DEMO_MEMBERS, DEMO_PLAN } from './demo';
+import { hashPin } from './auth';
+import { CLUSTER_GROUPS, DEMO_CHECKER, DEMO_GROUP, DEMO_MEMBERS, DEMO_PLAN } from './demo';
 import { backfillChain } from './chain';
 import { buildHistory, clusterFixture, insertHistory } from './history';
 
@@ -157,6 +158,10 @@ function migrate(db: DB): void {
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_groups_code ON groups(code)');
   add('meetings', 'hash', 'TEXT');
   add('meetings', 'pending_at_close', 'INTEGER NOT NULL DEFAULT 0');
+  // maker-checker close: the checker (president or treasurer) has her own PIN; the meeting records which role approved
+  add('groups', 'checker_pin_hash', 'TEXT');
+  add('groups', 'checker_role', 'TEXT');
+  add('meetings', 'approved_by', 'TEXT');
 }
 
 /**
@@ -225,9 +230,17 @@ export function seedDemo(db: DB, sandboxToken: string | null = null, now: Date =
       .run(DEMO_GROUP.name, DEMO_GROUP.weeklySaving, DEMO_GROUP.village, sandboxToken, now.toISOString());
     id = Number(g.lastInsertRowid);
     seedDemoBook(db, id, now);
+    seedDemoChecker(db, id);
   });
   tx();
   return id;
+}
+
+let demoCheckerHash: string | null = null;
+/** The demo group's checker PIN (fixed salt, hashed once per process: tests open many databases). */
+function seedDemoChecker(db: DB, groupId: number): void {
+  demoCheckerHash ??= hashPin(DEMO_CHECKER.pin, Buffer.alloc(16, 3));
+  db.prepare('UPDATE groups SET checker_pin_hash = ?, checker_role = ? WHERE id = ?').run(demoCheckerHash, DEMO_CHECKER.role, groupId);
 }
 
 /** Members and past meetings of the demo group (caller's transaction). */
@@ -297,6 +310,7 @@ export function resetGroup(db: DB, groupId: number, now: Date = new Date()): voi
     clearGroup(db, groupId, false);
     db.prepare('UPDATE groups SET name = ?, weekly_saving = ?, village = ? WHERE id = ?').run(DEMO_GROUP.name, DEMO_GROUP.weeklySaving, DEMO_GROUP.village, groupId);
     seedDemoBook(db, groupId, now);
+    seedDemoChecker(db, groupId);
   });
   tx();
 }

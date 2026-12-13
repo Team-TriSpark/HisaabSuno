@@ -26,7 +26,7 @@ describe('lokosSheet', () => {
   it('takes every amount from the book and the totals add up', () => {
     const { db, h, meeting, a, b, c } = fixture();
     submitCash(db, meeting.id, { amount: 750 });
-    closeMeeting(db, meeting.id, { force: true });
+    closeMeeting(db, meeting.id, { force: true, checkerPin: '2468' });
     const s = lokosSheet(db, meeting.id);
     const step = (n: string) => s.steps.find((x) => x.screen === n)!;
     expect(step('Attendance').lines.find((l) => l.memberNo === c.rollNo)?.note).toBe('Absent');

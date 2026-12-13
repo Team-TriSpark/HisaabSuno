@@ -5,6 +5,9 @@ import type { ClusterSpec, HistoryPlan } from './history';
 
 export const DEMO_GROUP = { name: 'Jai Maa Durga SHG', weeklySaving: 100, village: 'Rampur' };
 
+/** The demo group's checker (maker-checker close): the pradhan, PIN shown on stage in the close dialog. */
+export const DEMO_CHECKER = { role: 'president', pin: '2468' } as const;
+
 /**
  * The demo group's twelve past weekly meetings (week 0 = oldest, 11 = newest; member index = position in
  * DEMO_MEMBERS). The book is built backwards from the balances below, so it always ends on exactly those numbers.

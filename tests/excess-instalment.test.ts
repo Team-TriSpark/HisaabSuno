@@ -60,7 +60,7 @@ describe('instalment above the loan left', () => {
   it('cash expected equals what the books gain after close', () => {
     const s = summary(db, meetingId);
     const before = listMembers(db, 1);
-    closeMeeting(db, meetingId, { force: true });
+    closeMeeting(db, meetingId, { force: true, checkerPin: '2468' });
     const after = listMembers(db, 1);
     const gained = after.reduce((t, m, i) => t + (m.savings - before[i].savings) + (before[i].loanLeft - m.loanLeft), 0);
     // interest and fines are income, not member balances; none were spoken here

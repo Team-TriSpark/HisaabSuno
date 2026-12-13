@@ -165,7 +165,7 @@ describe('full meeting', () => {
     const s = (await read(await routes.summary.GET(new Request('http://test'), ctx(meetingId)))).body;
     expect(s.pending.map((m: Json) => m.id)).toEqual([ids[7], ids[8]]);
     expect(s.absent.map((m: Json) => m.id)).toEqual([ids[2]]);
-    const c = await read(await routes.close.POST(post({}), ctx(meetingId)));
+    const c = await read(await routes.close.POST(post({ checkerPin: '2468' }), ctx(meetingId)));
     expect(c.status).toBe(409);
     expect(c.body.pending).toHaveLength(2);
   });
@@ -207,7 +207,7 @@ describe('full meeting', () => {
   });
 
   it('close: balances update, meeting locks', async () => {
-    const c = await read(await routes.close.POST(post({}), ctx(meetingId)));
+    const c = await read(await routes.close.POST(post({ checkerPin: '2468' }), ctx(meetingId)));
     expect(c.status).toBe(200);
     expect(c.body.meeting.status).toBe('closed');
     expect(c.body.cash).toMatchObject({ difference: -50 });
@@ -234,7 +234,7 @@ describe('full meeting', () => {
 
   it('a closed meeting is locked', async () => {
     expect((await save(ids[0], { savings: 100 })).status).toBe(409);
-    expect((await read(await routes.close.POST(post({}), ctx(meetingId)))).status).toBe(409);
+    expect((await read(await routes.close.POST(post({ checkerPin: '2468' }), ctx(meetingId)))).status).toBe(409);
     expect((await read(await routes.cash.POST(post({ amount: 1 }), ctx(meetingId)))).status).toBe(409);
     expect((await read(await routes.parse.POST(post({ memberId: ids[0], text: '100 bachat' }), ctx(meetingId)))).status).toBe(409);
   });
