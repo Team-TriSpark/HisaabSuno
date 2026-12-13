@@ -8,6 +8,11 @@
  */
 export type ReceiptLang = 'hi' | 'mr' | 'bn' | 'kn' | 'en';
 
+/** Pack languages (te, ta, ...) have no reviewed receipt word yet: they hear the English label, with an English voice. */
+export function receiptLang(lang: string): ReceiptLang {
+  return (['hi', 'mr', 'bn', 'kn', 'en'] as string[]).includes(lang) ? (lang as ReceiptLang) : 'en';
+}
+
 /** 6 decimal digits from a chain hash (first 48 bits mod 1e6), zero-padded. */
 export function receiptFromHash(hash: string): string {
   const n = parseInt(hash.slice(0, 12), 16) % 1_000_000;

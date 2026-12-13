@@ -8,7 +8,8 @@
  * this meeting's deposit, then the date, then the group name is shortened and finally dropped.
  */
 import { callName, formatIndian } from './readback';
-import type { Lang, RosterMember } from './types';
+import { isCoreLang } from './lang/registry';
+import type { CoreLang, Lang, RosterMember } from './types';
 
 export const SMS_MAX_INDIC = 134;
 export const SMS_MAX_EN = 160;
@@ -33,7 +34,7 @@ interface Words {
 }
 
 // Words are the ones the read-back and passbook already use (savings, loan left, rupee).
-const WORDS: Record<Lang, Words> = {
+const WORDS: Record<CoreLang, Words> = {
   hi: { rs: 'रु', deposit: 'आज जमा', savings: 'कुल बचत', loan: 'बाकी लोन', noLoan: 'लोन नहीं' },
   // needs native review: short forms for SMS
   mr: { rs: 'रु', deposit: 'आज जमा', savings: 'एकूण बचत', loan: 'उरलेले कर्ज', noLoan: 'कर्ज नाही' },
@@ -62,7 +63,8 @@ function name(member: SlipMember, lang: Lang): string {
 
 /** The slip text in the member's language (or the one asked for). Never longer than the SMS limit for that language. */
 export function smsSlip(member: SlipMember, lang: Lang = member.lang, opts: SlipOptions = {}): string {
-  const w = WORDS[lang];
+  // pack languages (te, ta, ...) have no reviewed SMS words yet: English words, her name in her script
+  const w = isCoreLang(lang) ? WORDS[lang] : WORDS.en;
   const max = smsLimit(lang);
   const amt = (n: number) => `${w.rs} ${formatIndian(n)}`;
   const who = name(member, lang);

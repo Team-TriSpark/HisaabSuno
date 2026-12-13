@@ -25,7 +25,7 @@ import { useVoice } from "@/lib/voice/useVoice";
 import { EntryCard } from "./EntryCard";
 import { ReadbackLine, SavedFlash } from "./Feedback";
 import { ReceiptBanner } from "@/components/receipt/ReceiptBanner";
-import { receiptSpeech } from "@/lib/receipt";
+import { receiptLang, receiptSpeech } from "@/lib/receipt";
 import { cancelTracked, speakTracked, trackedSupported } from "@/lib/client/speak-tracked";
 import { estimateSpeechMs } from "@/lib/client/view";
 import { previewLocal } from "@/lib/offline/preview";
@@ -528,7 +528,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       setReceipt({ code: receiptCode, name: { hi: who.nameHi, en: who.nameEn }, key: ++flashSeq.current });
       receiptTimer.current = setTimeout(() => setReceipt(null), receiptCode ? 12000 : 6000);
       // the receipt is spoken in her own language after the confirmation (digits in groups of three)
-      if (receiptCode) void say(receiptSpeech(receiptCode, who.lang), SPEECH_LANG[who.lang]);
+      if (receiptCode) void say(receiptSpeech(receiptCode, receiptLang(who.lang)), SPEECH_LANG[receiptLang(who.lang)]);
       if (!p.fields?.absent) {
         if (flashTimer.current) clearTimeout(flashTimer.current);
         setFlash({ name: { hi: who.nameHi, en: who.nameEn }, from: who.savings, to: p.projected?.savings ?? who.savings, key: ++flashSeq.current });

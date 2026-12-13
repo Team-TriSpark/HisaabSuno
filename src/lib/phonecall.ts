@@ -4,7 +4,8 @@
  * registered number instead of a dialled roll number.
  */
 import { passbookSpeech, SPEECH_LANG } from './readback';
-import type { Lang, RosterMember } from './types';
+import { isCoreLang } from './lang/registry';
+import type { CoreLang, Lang, RosterMember } from './types';
 
 export type PhoneMember = Pick<RosterMember, 'id' | 'rollNo' | 'nameHi' | 'nameEn' | 'savings' | 'loanLeft'> &
   Partial<Pick<RosterMember, 'nameLocal' | 'lang'>>;
@@ -37,7 +38,7 @@ export interface SpeechPart {
   lang: string;
 }
 
-const GREETING: Record<Lang, string> = {
+const GREETING: Record<CoreLang, string> = {
   hi: 'नमस्ते। हिसाब सुनो में आपका स्वागत है।',
   mr: 'नमस्कार. हिसाब सुनो मध्ये आपले स्वागत आहे.', // needs native review
   bn: 'নমস্কার। হিসাব সুনো-তে আপনাকে স্বাগত।', // needs native review
@@ -45,7 +46,7 @@ const GREETING: Record<Lang, string> = {
   en: 'Hello. Welcome to HisaabSuno.',
 };
 
-const HOWTO: Record<Lang, string> = {
+const HOWTO: Record<CoreLang, string> = {
   hi: 'दोबारा सुनने के लिए 1 दबाइए, फोन रखने के लिए 9।',
   mr: 'पुन्हा ऐकण्यासाठी 1 दाबा, फोन ठेवण्यासाठी 9.', // needs native review
   bn: 'আবার শুনতে 1 চাপুন, ফোন রাখতে 9।', // needs native review
@@ -69,9 +70,10 @@ export function callScript(members: PhoneMember[], digits: string): { found: boo
     found: true,
     member,
     parts: [
-      { text: GREETING[lang], lang: tag },
+      // pack languages (te, ta, ...) have no reviewed greeting yet: English words with an English voice
+      isCoreLang(lang) ? { text: GREETING[lang], lang: tag } : { text: GREETING.en, lang: 'en-IN' },
       { text: passbookSpeech({ nameHi: member.nameHi, nameEn: member.nameEn, nameLocal: member.nameLocal ?? null, lang, savings: member.savings, loanLeft: member.loanLeft } as RosterMember, true), lang: tag },
-      { text: HOWTO[lang], lang: tag },
+      isCoreLang(lang) ? { text: HOWTO[lang], lang: tag } : { text: HOWTO.en, lang: 'en-IN' },
     ],
   };
 }
