@@ -17,7 +17,7 @@ import { te } from './te';
 // --
 // slot: pa
 // --
-// slot: od
+import { od } from './od';
 // --
 
 export const EXTRA_PACKS: LangPack[] = [
@@ -31,6 +31,6 @@ export const EXTRA_PACKS: LangPack[] = [
   // --
   // slot: pa
   // --
-  // slot: od
+  od,
   // --
 ];
