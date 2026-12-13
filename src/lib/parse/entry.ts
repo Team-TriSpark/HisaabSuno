@@ -11,6 +11,7 @@
 import { findEntryNumbers, findNumbers, isNumberToken, type NumberSpan } from './numbers';
 import { tokenize } from './normalize';
 import {
+  ABSENT_PHRASES,
   ABSENT_WORDS,
   CATEGORY,
   COMMAND_BACK,
@@ -226,6 +227,7 @@ function detectAbsent(tokens: string[]): boolean {
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
     if (ABSENT_WORDS.has(t)) return true;
+    if (ABSENT_PHRASES.some((seq) => seq.every((s, k) => tokens[i + k] === s))) return true;
     if (REJECT_WORDS.has(t)) {
       // "nahi aayi", "nahi aa payi", "nahin aaye"
       for (let k = 1; k <= 2; k++) {

@@ -199,9 +199,23 @@ Known limits of the plumbing. Do not work around them by editing shared files; r
   into the Devanagari block and comparing sounds. Tamil writes क/ग and त/द with one letter, so a Tamil-script
   `கீதா` does not match a member stored only as `गीता`. A member added with a Tamil-script name matches (both sides
   shift the same way). Test it and report what you see.
-- **"Did not come" as two words.** Only one-word `absent` markers are supported for a pack. The Hindi pair
+- **"Did not come" as two words.** Put one-word markers in `absent` and multi-word ones in `absentPhrases` (e.g. `['આવ્યા નથી', 'ਗੈਰ ਹਾਜ਼ਰ']`); the words must come in that order.
   "नहीं आई" is special-cased in the parser.
 - **The meeting listens in the screen language.** The meeting screen sends `hi-IN` (or `en-IN`) to the speech
   engine whatever the member's language is. A pack makes the language parse and read back; it does not change what
   the microphone is told to expect. This is a product decision outside a pack.
 - **Fonts.** Devanagari, Bengali and Kannada fonts are bundled. A pack language is drawn with the device's own font.
+
+## Check every number word by ear (required)
+
+The pack tests cannot catch a well-formed word with the wrong value (500 written as 600). Run:
+
+    node scripts/bench/numbers-roundtrip.mjs --lang <code>
+
+Sarvam Bulbul speaks each spelling and Saaras writes it down; the digits must equal the pack value. It must end with
+**0 WRONG**: fix or delete each WRONG spelling and list the number in `numbers.missing` (the app then asks again).
+`unverified` means Saaras wrote words, which proves nothing either way.
+
+**Budget it.** About 110 clips per language with the first spelling, 130-200 with `--all-spellings`. Run one language
+at a time: on 13 Dec five agents running it in parallel hit Sarvam's rate limit (429) and then used up the account's
+credit (402), which also took the live app's voice down. Check the credit first.

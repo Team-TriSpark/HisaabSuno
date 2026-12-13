@@ -89,6 +89,8 @@ export interface PackWords {
   commandFillers: string;
   /** one-word "did not come" / "absent" */
   absent: string;
+  /** "did not come" said as two or more words ("આવ્યા નથી", "ਗੈਰ ਹਾਜ਼ਰ"): each phrase must appear in this order */
+  absentPhrases?: string[];
   /** Words that never carry meaning and are never a name: rupees, today, paid, gave, and, honorifics, pronouns. */
   stop: string;
   // ---- loan vote -------------------------------------------------------------------------------------------------

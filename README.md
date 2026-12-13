@@ -11,7 +11,7 @@
 | **Tests** | `npm test`: 1401 tests in 27 files |
 
 **The pitch.** At the weekly meeting the SHG bookkeeper speaks each member's entry ("सौ बचत पाँच सौ किस्त"). The app
-reads it back, and each member hears her own entry in her own language (Hindi, Marathi, Bengali, Kannada, Telugu or English)
+reads it back, and each member hears her own entry in her own language (11 languages: Hindi, English, Marathi, Bengali, Kannada, Telugu, Tamil, Malayalam, Gujarati, Punjabi, Odia)
 with her new balance, so a woman who cannot read can still check her money before it is saved. She says "haan" to
 confirm or corrects it. **No AI touches the money**: amounts come from a rule-based parser we wrote, all maths is plain
 TypeScript, and the read-back is built from the stored numbers. The book is sealed with a hash chain, so an edited
@@ -78,7 +78,7 @@ The Register page shows a **book is sealed** mark. `GET /api/group/verify` re-co
 
 | Feature | Notes |
 |---|---|
-| Read-back in six languages | Hindi, Marathi, Bengali, Kannada, English, and Telugu (synthetic voices only, no native review yet). Each member hears her own language. A language is one pack file: `docs/ADDING_A_LANGUAGE.md` |
+| Read-back in 11 languages | Hindi, English, Marathi, Bengali, Kannada, plus Telugu, Tamil, Malayalam, Gujarati, Punjabi and Odia as language packs (synthetic voices only, no native review yet; see Limits). Each member hears her own language. A language is one pack file: `docs/ADDING_A_LANGUAGE.md` |
 | CRP cluster view | groups with last meeting, score and grade, cash mismatches in the last 4 meetings, members with overdue loans |
 | WhatsApp share | signed link, 30 days, read-only page that speaks one member's passbook |
 | Minutes | Hindi and English, template-built, printable |
@@ -129,7 +129,7 @@ is saved. Design decisions are in [`docs/DECISIONS.md`](docs/DECISIONS.md), the 
 |---|---|---|
 | App, SQLite, demo data with 12 past meetings | works | same |
 | Parser, ledger, loans, score, sealed book, exports, minutes, share links, CRP view, real groups | works | same |
-| Read-back text in six languages | works | same |
+| Read-back text in 11 languages | works | same |
 | Typed box, number keypad, offline queue, PWA | works | same |
 | Speech to text | browser Web Speech (Chrome or Edge) | Wispr Flow and Sarvam first, browser last |
 | Read-back voice | browser `speechSynthesis` if the device has a voice for the language, text always shown | Sarvam Bulbul when the browser has no voice |
@@ -185,8 +185,8 @@ at `/bench` where a person reads phrases aloud and compares engines.
 src/app/            pages (home, meeting, summary, register, passbook, loans, score, group, cluster, minutes, bench, /p/<token>)
 src/app/api/        route handlers (meetings, entries, loans, group, export, verify, cluster, share, stt, tts, voice, health)
 src/components/     meeting screen, summary and loan vote, home voice, screens, shared UI
-src/lib/parse/      numbers, lexicon, names, transliteration, entry parser, vote parser (five languages)
-src/lib/lang/       language packs: one file per added language (Telugu), read by the parser and the read-back
+src/lib/parse/      numbers, lexicon, names, transliteration, entry parser, vote parser (five core languages; packs add the rest)
+src/lib/lang/       language packs: one file per added language (te, ta, ml, gu, pa, od), read by the parser and the read-back
 src/lib/voice/      engine chain, browser engines, Wispr and Sarvam clients, engine order, health record
 src/lib/offline/    IndexedDB queue, sync, in-browser parse preview
 src/lib/            ledger, loans, score, chain (hash chain), history (seed), groups, auth, export, minutes, share,
@@ -210,8 +210,8 @@ docs/               SPEC (Round 2), R3_SPEC, DECISIONS, PLAN, SARVAM_FACTS, WISP
 
 ## Honest limits
 
-- **Six languages work today, not eleven.** Hindi, English, Marathi, Bengali and Kannada are measured on the 70-phrase bench (`docs/VOICE_ENGINES.md`). Telugu is a language pack (`src/lib/lang/packs/te.ts`): 12 of 12 phrases read correctly from Sarvam's and from Microsoft's synthetic Telugu voices, 12 of 12 under 10 dB of babble and 11 of 12 under 5 dB, with no confidently wrong amount (`bench/results-te*.md`). That is 12 phrases of synthetic speech, and no native Telugu speaker has reviewed the wording. Tamil, Malayalam, Gujarati, Punjabi and Odia have a code reserved and no pack: they are not offered anywhere in the app.
-- **The meeting listens in the screen language (Hindi or English).** The speech engine is told `hi-IN` or `en-IN` whatever the member's language is. Told `hi-IN`, Sarvam writes Telugu speech in Hindi words ("100 बचत, 500 वायदा"), which the parser cannot be trusted to read; told `te-IN` or `unknown` it writes Telugu, which the parser reads. So a regional language is read back today, and parsed when typed or when the engine returns its script, but a Telugu-speaking bookkeeper needs a listening-language choice that does not exist yet. Kannada and Bengali members get the same listening tag; what Sarvam does with their speech under `hi-IN` has not been measured.
+- **11 languages, at three levels of evidence.** Measured on the 70-phrase bench: Hindi, English, Marathi, Bengali, Kannada (`docs/VOICE_ENGINES.md`). Language packs, each with its own tests and 12 bench phrases, and every number word checked by ear (Sarvam Bulbul speaks it, Saaras writes it down, the digits must match, `scripts/bench/numbers-roundtrip.mjs`): **Telugu** (phrases 12/12 clean and at 10 dB babble; numbers 109 ok, 0 wrong), **Gujarati** (phrases 11/12 clean, 12/12 Microsoft voice; numbers 0 wrong after 2 spellings were dropped), **Punjabi** (phrases 11/12; numbers 0 wrong after 4 dropped). Built and unit-tested but the voice checks were cut short when the Sarvam credit ran out: **Tamil, Malayalam, Odia** (number check partly done, phrase bench not run). Spellings that the ear check heard as a different number were removed, so those numbers make the app ask again rather than risk a wrong amount. No native speaker has reviewed any of the six packs.
+- **Listening language.** The screen is only Hindi or English, and the app used to tell Sarvam `hi-IN` for every clip. Measured on 82 clips in 6 languages, that gave 62.2% fields right with 11 confidently wrong amounts (Marathi 5/12, Kannada 5/12, Telugu 3/12). Sarvam now detects the language (`unknown`): 95.1% with 1 confidently wrong (`bench/results~unknown.md`). `SARVAM_STT_LANG=request` restores the old behaviour. The browser fallback still needs a tag and uses the screen language.
 - **Kannada wording needs native review.** The templates and number words are ours; a native Kannada speaker has not signed them off. Same care is due for Marathi and Bengali.
 - **Wispr and Sarvam paths are tested with fakes.** No Wispr key existed when this was written and the Sarvam keyed path has not been verified with a real call. Request shapes come from the official docs (`docs/WISPR_FACTS.md`, `docs/SARVAM_FACTS.md`). No engine accuracy or latency number exists yet; `scripts/bench` produces them once keys are added.
 - **Wispr's docs do not name Hindi, Marathi, Bengali or Kannada.** Its quality for them is unknown until the bench runs.

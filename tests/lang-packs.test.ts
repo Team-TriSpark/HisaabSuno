@@ -277,7 +277,7 @@ for (const p of EXTRA_PACKS) {
   describe(`pack ${p.code}: words`, () => {
     const w = p.words;
     const flat: Array<[string, string]> = [
-      ...(Object.entries(w).filter(([k]) => k !== 'home') as Array<[string, string]>),
+      ...(Object.entries(w).filter(([k]) => k !== 'home' && k !== 'absentPhrases') as Array<[string, string]>),
       ...Object.entries(w.home).map(([k, v]): [string, string] => [`home.${k}`, v]),
     ];
     /** lists whose words each mean exactly one thing to the entry parser */
@@ -290,6 +290,13 @@ for (const p of EXTRA_PACKS) {
           expect(tok, `${name}: "${word}" must be one word`).toHaveLength(1);
           expect([...tok[0]].some((ch) => inRange(ch, p)), `${name}: "${word}" is not in ${p.script.name} script`).toBe(true);
         }
+      }
+    });
+    it('absent phrases are two or more words in the pack script', () => {
+      for (const phrase of w.absentPhrases ?? []) {
+        const parts = phrase.split(/\s+/).filter(Boolean);
+        expect(parts.length, `"${phrase}" should be two or more words (one word goes in absent)`).toBeGreaterThan(1);
+        for (const part of parts) expect([...part].some((ch) => inRange(ch, p)), `"${phrase}" is not in ${p.script.name} script`).toBe(true);
       }
     });
     it('no word is also a number word', () => {

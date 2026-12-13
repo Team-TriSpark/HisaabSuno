@@ -27,7 +27,7 @@ export const CATEGORY = map({
     'সঞ্চয় সঞ্চয়ের সঞ্চয়ে সেভিংস সেভিংস সেভিং ' +
     'ಉಳಿತಾಯ ಉಳಿತಾಯದ ಉಳಿತಾಯಕ್ಕೆ ಸೇವಿಂಗ್ಸ್ ಸೇವಿಂಗ್ ಸೇವಿಂಗ್ಸ',
   instalment:
-    'किस्त किश्त किस्ते किश्ते कीस्त kisht kist kisth kishth kisst kiste kishte kishat installment installments instalment instalments emi ईएमआई ईएमआइ इंस्टॉलमेंट इंस्टालमेंट हप्ता हप्ते हप्त्याचा हप्त्याचे ' +
+    'किस्त किश्त किस्ते किश्ते कीस्त हप्तो kisht kist kisth kishth kisst kiste kishte kishat installment installments instalment instalments emi ईएमआई ईएमआइ इंस्टॉलमेंट इंस्टालमेंट हप्ता हप्ते हप्त्याचा हप्त्याचे ' +
     'কিস্তি কিস্তির কিস্তিতে কিস্তী কিসতি ইএমআই ' +
     'ಕಂತು ಕಂತಿನ ಕಂತಿನಲ್ಲಿ ಕಂತ ಕಿಸ್ತು ಕಿಸ್ತ ಇಎಂಐ',
   interest:
@@ -103,6 +103,9 @@ export function isComeForm(tok: string): boolean {
   return /^आ(ई|यी|ए|ये|या|ईं|यीं|ईन|ली|ले|ला)?$/.test(tok);
 }
 
+/** Multi-word absent markers from language packs (each a token sequence), filled where the packs are joined in. */
+export const ABSENT_PHRASES: string[][] = [];
+
 /** Single-token absent markers. */
 export const ABSENT_WORDS = set('absent एब्सेंट अबसेंट गैरहाज़िर गैरहाजिर gairhajir gairhaazir anupasthit अनुपस्थित गैरहजर ' +
     'আসেনি আসেননি অনুপস্থিত গরহাজির অ্যাবসেন্ট ' +
@@ -129,6 +132,10 @@ for (const p of EXTRA_PACKS) {
   join(STOPWORDS, w.stop);
   join(COMMAND_FILLERS, w.commandFillers);
   join(ABSENT_WORDS, w.absent);
+  for (const p of w.absentPhrases ?? []) {
+    const seq = p.split(/\s+/).filter(Boolean).flatMap((x) => tokenize(x));
+    if (seq.length > 1) ABSENT_PHRASES.push(seq);
+  }
 }
 
 export const BIG_AMOUNT = 50000;
