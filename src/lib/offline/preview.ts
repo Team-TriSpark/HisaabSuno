@@ -7,6 +7,7 @@
  */
 import { completeFields, entryWarnings, projectBalances } from '../ledger';
 import { mergeFields, parseUtterance, type ParseResult } from '../parse/entry';
+import { applyUsual } from '../parse/usual';
 import { buildReadback, warningText, warningTextEn } from '../readback';
 import type { EntryFields, GroupInfo, RosterMember, Warning } from '../types';
 import type { PreviewInput, PreviewResult } from '../service';
@@ -60,6 +61,11 @@ export function previewLocal(state: LocalState, input: PreviewInput): PreviewRes
     extraWarnings.push(...parse.warnings);
     if (parse.nameMatch.status === 'ambiguous') needs = 'name';
     else if (parse.ambiguousAmount) needs = 'amount-category';
+    if (parse.usual && parse.intent === 'entry' && !needs && targetId !== null) {
+      const u = applyUsual(spoken, members.find((m) => m.id === targetId) ?? current, group);
+      if (!u.ok) return { ...emptyPreview(parse, current), warnings: [...extraWarnings, u.warning], warningTexts: texts([...extraWarnings, u.warning]) };
+      spoken = u.fields;
+    }
     if (targetId !== current.id) base = undefined;
     if (parse.intent === 'reject' && !Object.keys(spoken).length) return emptyPreview(parse, current);
     if (parse.intent === 'entry' && !Object.keys(spoken).length && !needs) return emptyPreview(parse, current);

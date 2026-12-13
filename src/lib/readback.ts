@@ -60,6 +60,7 @@ const HI: Templates = {
     duplicate_field: () => 'एक ही चीज़ दो बार सुनाई दी, आख़िरी रकम ली गई।',
     loan_request_no_amount: () => 'लोन की रकम नहीं सुनाई दी।',
     extra_amount: (p) => `${p.amount} रुपये की रकम किसी चीज़ से नहीं जुड़ी, उसे छोड़ दिया गया।`,
+    usual_no_saving: () => 'ग्रुप की हफ्ते की बचत तय नहीं है, इसलिए "हमेशा जैसा" नहीं लिखा। रकम बोलिए।',
   },
 };
 
@@ -293,6 +294,7 @@ const WARNING_EN: Record<Warning['code'], (p: Record<string, number | string>) =
   duplicate_field: () => 'Same item heard twice; last amount used',
   loan_request_no_amount: () => 'Loan amount not heard',
   extra_amount: (p) => `Amount ${p.amount} was not attached to anything and was ignored`,
+  usual_no_saving: () => 'The group weekly saving is not set, so "same as usual" was not used. Please say the amounts',
 };
 
 export function warningTextEn(w: Warning): string {
