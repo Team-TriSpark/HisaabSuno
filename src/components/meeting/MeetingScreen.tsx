@@ -37,6 +37,9 @@ import { LangChip } from "@/components/LangChip";
 import { Tour } from "@/components/Tour";
 
 type StoredEntry = EntryFields & { memberId: number };
+/** callParse throws this when the server no longer has the meeting for this browser (see bookGone). */
+const GONE = "meeting gone";
+
 type Phase = "idle" | "working" | "listening" | "parsed" | "readback" | "awaiting" | "choose" | "saving";
 type VoiceProblem = null | "unsupported" | "denied" | "nomic" | "network";
 type Choice =
@@ -66,6 +69,7 @@ interface Props {
 
 export function MeetingScreen({ meetingId, group, members, initialEntries }: Props) {
   const router = useRouter();
+  const goneRef = useRef(false); // the server lost this demo copy (see bookGone)
   const { voice, label, fellBack, fallbackNote } = useVoice();
 
   const [entries, setEntries] = useState<StoredEntry[]>(initialEntries);
@@ -281,10 +285,27 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       return local();
     }
     if (r.status >= 500) return local();
+    if (r.status === 404) throw new Error(GONE);
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "parse failed");
     setLocalParse(false);
     return j as PreviewResult;
+  }
+
+  /**
+   * The server no longer has this meeting for this browser. Demo copies live on the free server's disk, so a restart
+   * (a deploy, or waking from sleep) wipes them; home makes a fresh copy. Say so plainly and go there, instead of a
+   * vague "something went wrong" on every try. Real groups are in Turso and do not vanish.
+   */
+  function bookGone() {
+    if (goneRef.current) return;
+    goneRef.current = true;
+    announce(
+      "यह डेमो कॉपी सर्वर रीस्टार्ट होने से मिट गई। नई कॉपी खोल रहे हैं…",
+      "This demo copy was cleared when the server restarted. Opening a fresh copy…",
+      "warn",
+    );
+    setTimeout(() => router.replace("/"), 2500);
   }
 
   async function registerFailure() {
@@ -374,7 +395,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     let res: PreviewResult;
     try {
       res = await callParse({ memberId: cur.id, text, base: draft && draft.memberId === cur.id ? draft.fields ?? undefined : undefined });
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.message === GONE) return bookGone();
       announce("कुछ गड़बड़ हुई, दोबारा कोशिश कीजिए", "Something went wrong, try again", "warn");
       setPhaseBoth(previewRef.current ? "awaiting" : "idle");
       return;
@@ -462,6 +484,10 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
         return saveOnPhone();
       }
       if (r.status >= 500) return saveOnPhone();
+      if (r.status === 404) {
+        setPhaseBoth("awaiting");
+        return bookGone();
+      }
       const j = await r.json();
       if (!r.ok) {
         const overLoan = r.status === 400 && /instalment/i.test(String(j.error ?? ""));
@@ -557,7 +583,8 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       } else {
         res = await callParse({ memberId: members[idxRef.current].id, fields: { ...p.fields, [pick as string]: choice.amount } });
       }
-    } catch {
+    } catch (e) {
+      if (e instanceof Error && e.message === GONE) return bookGone();
       announce("कुछ गड़बड़ हुई", "Something went wrong", "warn");
       return;
     }
@@ -574,7 +601,12 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
     let res: PreviewResult;
     try {
       res = await callParse({ memberId: members[idxRef.current].id, fields });
-    } catch {
+    } catch (e) {
+      setKeypadBusy(false);
+      if (e instanceof Error && e.message === GONE) {
+        setKeypad(false);
+        return bookGone();
+      }
       setKeypadError(true);
       announce("कुछ गड़बड़ हुई", "Something went wrong", "warn");
       setKeypadBusy(false);

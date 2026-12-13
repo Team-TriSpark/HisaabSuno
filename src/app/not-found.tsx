@@ -14,7 +14,10 @@ export default function NotFound() {
           <Bi hi="यह पन्ना नहीं मिला" en="This page could not be found" />
         </h1>
         <p className="book-note">
-          <Bi hi="हो सकता है मीटिंग या सदस्य का नंबर गलत हो।" en="The meeting or member number may be wrong." />
+          <Bi
+            hi="हो सकता है मीटिंग या सदस्य का नंबर गलत हो, या सर्वर रीस्टार्ट होने से डेमो कॉपी नई बन गई हो। होम से फिर शुरू कीजिए।"
+            en="The meeting or member number may be wrong, or the server restarted and made a fresh demo copy. Start again from home."
+          />
         </p>
       </section>
       <div className="page-action mt-6">

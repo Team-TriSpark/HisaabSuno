@@ -1187,21 +1187,26 @@ span.amt { display: inline-flex; align-items: baseline; white-space: nowrap; }
 .lokos-done input:focus-visible { outline: 3px solid var(--color-green-dark); outline-offset: 2px; }
 .lokos-table { margin-top: 0.5rem; }
 
-/* Speaking bar: shown on every page while the app talks; Stop cuts all speech (src/components/SpeakingBar.tsx) */
+/* Speaking bar: shown on every page while the app talks; Stop cuts all speech (src/components/SpeakingBar.tsx).
+   At the bottom: at the top it covered the language switch and the back arrow. */
 .speaking-bar {
-  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); transform: translateX(-50%);
   z-index: var(--z-toast); display: inline-flex; align-items: center; gap: 0.6rem;
   padding: 0.35rem 0.4rem 0.35rem 0.9rem; border-radius: var(--radius-pill);
-  background: var(--color-green-dark); color: var(--color-paper); box-shadow: 0 4px 16px oklch(0% 0 0 / 0.18);
+  background: var(--color-green-dark); color: var(--color-paper); box-shadow: 0 0 0 2px var(--color-paper);
   max-width: calc(100vw - 16px); font-size: 0.95rem;
   animation: speaking-in 160ms ease-out;
 }
 .speaking-bar-icon { flex: none; }
+.speaking-bar > .bi { white-space: nowrap; }
+.speaking-bar .en { color: inherit; opacity: 0.85; }
+/* the intro and the tour cards carry their own Stop button: one is enough */
+body:has(dialog.intro[open], .tour-card) .speaking-bar { display: none; }
 .speaking-bar-stop {
-  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; min-width: 48px; padding: 0 0.9rem;
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 48px; min-width: 48px; padding: 0 0.9rem;
   border-radius: var(--radius-pill); border: 0; background: var(--color-paper); color: var(--color-green-dark);
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .speaking-bar-stop:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 2px; }
-@keyframes speaking-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes speaking-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .speaking-bar { animation: none; } }
