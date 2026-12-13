@@ -1,0 +1,18 @@
+{
+  "_note": "Odia reference phrases for the voice bench (language pack src/lib/lang/packs/od.ts). Same twelve situations as the Telugu set. expect = what our parser must produce from this exact text (checked by tests/lang-packs.test.ts). current = member highlighted on screen; member 9 is Lakshmi in the demo roster. No edgeVoice: Edge has no Odia voice, so make-audio-edge.py skips the language.",
+  "lang": "od",
+  "phrases": [
+    { "id": "od-01", "lang": "od", "current": 9, "text": "ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "od-02", "lang": "od", "current": 9, "text": "ଲକ୍ଷ୍ମୀ ଶହେ ସଞ୍ଚୟ ପାଞ୍ଚଶହ କିସ୍ତି", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "od-03", "lang": "od", "current": 9, "text": "ସଞ୍ଚୟ ଶହେ କିସ୍ତି ପାଞ୍ଚଶହ", "expect": { "memberId": 9, "fields": { "savings": 100, "instalment": 500 } } },
+    { "id": "od-04", "lang": "od", "current": 9, "text": "ଶହେ ଟଙ୍କା ସଞ୍ଚୟ", "expect": { "memberId": 9, "fields": { "savings": 100 } } },
+    { "id": "od-05", "lang": "od", "current": 9, "text": "ସୁଧ ପଚିଶି", "expect": { "memberId": 9, "fields": { "interest": 25 } } },
+    { "id": "od-06", "lang": "od", "current": 9, "text": "ଆଜି ଲକ୍ଷ୍ମୀ ପଚାଶ ଜରିମାନା ଦେଇଛନ୍ତି", "expect": { "memberId": 9, "fields": { "fine": 50 } } },
+    { "id": "od-07", "lang": "od", "current": 9, "text": "ଦେଢ଼ ହଜାର କିସ୍ତି", "expect": { "memberId": 9, "fields": { "instalment": 1500 } } },
+    { "id": "od-08", "lang": "od", "current": 9, "text": "ଦୁଇ ହଜାର ସଞ୍ଚୟ", "expect": { "memberId": 9, "fields": { "savings": 2000 } } },
+    { "id": "od-09", "lang": "od", "current": 9, "text": "ଶହେ ସଞ୍ଚୟ ପଚାଶ ସୁଧ କୋଡ଼ିଏ ଜରିମାନା", "expect": { "memberId": 9, "fields": { "savings": 100, "interest": 50, "fine": 20 } } },
+    { "id": "od-10", "lang": "od", "current": 9, "text": "ଆଜି ଲକ୍ଷ୍ମୀ ଅନୁପସ୍ଥିତ", "expect": { "memberId": 9, "fields": { "absent": true } } },
+    { "id": "od-11", "lang": "od", "current": 9, "text": "ଲକ୍ଷ୍ମୀ ପାଞ୍ଚ ହଜାର ଋଣ ଦରକାର", "expect": { "memberId": 9, "fields": { "loanRequest": 5000 } } },
+    { "id": "od-12", "lang": "od", "current": 9, "text": "ଲକ୍ଷ୍ମୀ ଦିଦି ପାଞ୍ଚଶହ କିସ୍ତି ଦେଇଛନ୍ତି", "expect": { "memberId": 9, "fields": { "instalment": 500 } } }
+  ]
+}
