@@ -27,6 +27,8 @@ export interface RosterProblem {
   /** 1-based line of the pasted text (the header line counts) */
   row: number;
   message: string;
+  /** the same note in Hindi, for the Hindi screen */
+  messageHi: string;
 }
 
 export interface RosterResult {
@@ -102,18 +104,18 @@ const DEVANAGARI_DIGITS = '०१२३४५६७८९';
 const EMPTY_MARKS = new Set(['', '-', '–', '—', 'nil', 'na', 'n/a', 'none']);
 
 /** ok:undefined means "no value" (empty cell); err is a reason; never rounds. */
-function parseAmount(raw: string): { ok?: number; err?: string } {
+function parseAmount(raw: string): { ok?: number; err?: string; errHi?: string } {
   let t = raw.trim();
   if (EMPTY_MARKS.has(t.toLowerCase())) return {};
   t = t.replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)));
   t = t.replace(/₹|rs\.?|inr|रु\.?|रुपये|\/-|\/=/gi, '').replace(/[\s,]/g, '');
-  if (t === '') return { err: `"${raw.trim()}" is not an amount` };
-  if (/^-\d/.test(t) || /^\(\d/.test(t)) return { err: `"${raw.trim()}" is negative` };
+  if (t === '') return { err: `"${raw.trim()}" is not an amount`, errHi: `"${raw.trim()}" रकम नहीं है` };
+  if (/^-\d/.test(t) || /^\(\d/.test(t)) return { err: `"${raw.trim()}" is negative`, errHi: `"${raw.trim()}" ऋण (माइनस) में है` };
   const m = /^(\d+)(?:\.(\d*))?$/.exec(t);
-  if (!m) return { err: `"${raw.trim()}" is not a clear number` };
-  if (m[2] && /[1-9]/.test(m[2])) return { err: `"${raw.trim()}" has paise; whole rupees only` };
+  if (!m) return { err: `"${raw.trim()}" is not a clear number`, errHi: `"${raw.trim()}" साफ़ संख्या नहीं है` };
+  if (m[2] && /[1-9]/.test(m[2])) return { err: `"${raw.trim()}" has paise; whole rupees only`, errHi: `"${raw.trim()}" में पैसे हैं; सिर्फ़ पूरे रुपये` };
   const n = Number(m[1]);
-  if (!Number.isSafeInteger(n) || n > MAX_MONEY) return { err: `"${raw.trim()}" is too large` };
+  if (!Number.isSafeInteger(n) || n > MAX_MONEY) return { err: `"${raw.trim()}" is too large`, errHi: `"${raw.trim()}" बहुत बड़ी रकम है` };
   return { ok: n };
 }
 
@@ -161,11 +163,11 @@ export function parseRoster(text: string): RosterResult {
     if (cols.name === undefined && cols.nameHi === undefined && cols.nameEn === undefined) {
       const free = known.findIndex((k) => k === undefined);
       if (free < 0) {
-        problems.push({ row: firstIdx + 1, message: 'no name column found in the header' });
+        problems.push({ row: firstIdx + 1, message: 'no name column found in the header', messageHi: 'हेडर में नाम का कॉलम नहीं मिला' });
         return { members, problems };
       }
       cols.name = free;
-      problems.push({ row: firstIdx + 1, message: 'no name column in the header; used the first unnamed column' });
+      problems.push({ row: firstIdx + 1, message: 'no name column in the header; used the first unnamed column', messageHi: 'हेडर में नाम का कॉलम नहीं; पहला बिना नाम वाला कॉलम लिया' });
     }
   } else {
     cols.name = 0;
@@ -180,7 +182,7 @@ export function parseRoster(text: string): RosterResult {
     if (cells.every((c) => c.trim() === '')) continue;
     const row = r + 1;
     const cell = (f: Field) => (cols[f] === undefined ? '' : (cells[cols[f]!] ?? '').replace(/\s+/g, ' ').trim());
-    const bad = (message: string) => problems.push({ row, message });
+    const bad = (message: string, messageHi: string) => problems.push({ row, message, messageHi });
 
     const nameCell = cell('name');
     const hiCell = cell('nameHi');
@@ -196,27 +198,27 @@ export function parseRoster(text: string): RosterResult {
     if (!nameHi && nameEn) nameHi = nameEn;
     if (!nameEn) nameEn = nameHi;
     if (!nameHi) {
-      bad('no name in this row; skipped');
+      bad('no name in this row; skipped', 'इस पंक्ति में नाम नहीं; छोड़ दी');
       continue;
     }
     if (nameHi.length > 60 || nameEn.length > 60 || /[\u0000-\u001f<>]/.test(nameHi + nameEn)) {
-      bad('name must be 1 to 60 characters without < or >; skipped');
+      bad('name must be 1 to 60 characters without < or >; skipped', 'नाम 1 से 60 अक्षर का हो, < या > के बिना; छोड़ दी');
       continue;
     }
     if (members.length >= ROSTER_MAX_MEMBERS) {
-      if (!capped) bad(`a group holds at most ${ROSTER_MAX_MEMBERS} members; this row and the rest were left out`);
+      if (!capped) bad(`a group holds at most ${ROSTER_MAX_MEMBERS} members; this row and the rest were left out`, `एक समूह में ज़्यादा से ज़्यादा ${ROSTER_MAX_MEMBERS} सदस्य; यह और आगे की पंक्तियाँ छोड़ दीं`);
       capped = true;
       continue;
     }
 
     const m: ParsedMember = { nameHi, nameEn };
-    for (const [f, key, label] of [
-      ['savings', 'savings', 'savings'],
-      ['loan', 'loanLeft', 'loan left'],
-      ['instalment', 'usualInstalment', 'instalment'],
+    for (const [f, key, label, labelHi] of [
+      ['savings', 'savings', 'savings', 'बचत'],
+      ['loan', 'loanLeft', 'loan left', 'बाकी लोन'],
+      ['instalment', 'usualInstalment', 'instalment', 'किस्त'],
     ] as const) {
       const a = parseAmount(cell(f));
-      if (a.err) bad(`${label}: ${a.err}; left out`);
+      if (a.err) bad(`${label}: ${a.err}; left out`, `${labelHi}: ${a.errHi}; छोड़ दी`);
       else if (a.ok !== undefined) m[key] = a.ok;
     }
 
@@ -226,7 +228,7 @@ export function parseRoster(text: string): RosterResult {
       if (code) m.lang = code;
       else {
         m.lang = 'hi';
-        bad(`language "${langCell}" is not known; Hindi used`);
+        bad(`language "${langCell}" is not known; Hindi used`, `भाषा "${langCell}" पहचानी नहीं; हिंदी रखी`);
       }
     } else {
       const byScript = localScriptLang(nameHi);
@@ -235,7 +237,7 @@ export function parseRoster(text: string): RosterResult {
 
     const key = nameHi.toLowerCase();
     const prev = seen.get(key);
-    if (prev !== undefined) bad(`same name as row ${prev}; kept, but tell them apart (add a surname)`);
+    if (prev !== undefined) bad(`same name as row ${prev}; kept, but tell them apart (add a surname)`, `पंक्ति ${prev} जैसा ही नाम; रखा है, पर उपनाम जोड़कर अलग कीजिए`);
     else seen.set(key, row);
     members.push(m);
   }

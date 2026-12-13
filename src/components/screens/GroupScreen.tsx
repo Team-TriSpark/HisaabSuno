@@ -336,8 +336,7 @@ function ImportRoster({ onUse }: { onUse: (m: ListMember[]) => void }) {
               <ul className="text-sm" role="list">
                 {res.problems.map((p, i) => (
                   <li key={i}>
-                    <b>{`पंक्ति / Row ${p.row}: `}</b>
-                    {p.message}
+                    <Bi hi={<><b>{`पंक्ति ${p.row}: `}</b>{p.messageHi}</>} en={<><b>{`Row ${p.row}: `}</b>{p.message}</>} />
                   </li>
                 ))}
               </ul>

@@ -12,7 +12,7 @@ describe('parseRoster', () => {
 
   it('reads an Excel paste (tabs) with an English header', () => {
     const r = parseRoster('Name\tSavings\tLoan outstanding\tInstalment\nSunita Devi\t2300\t3500\t250\nMeena\t1800\t\t\n');
-    expect(r.problems).toEqual([]);
+    expect(r.problems).toMatchObject([]);
     expect(r.members).toEqual([
       { nameHi: 'Sunita Devi', nameEn: 'Sunita Devi', savings: 2300, loanLeft: 3500, usualInstalment: 250 },
       { nameHi: 'Meena', nameEn: 'Meena', savings: 1800 },
@@ -21,7 +21,7 @@ describe('parseRoster', () => {
 
   it('reads a CSV with a Hindi header; Devanagari names go to nameHi', () => {
     const r = parseRoster('सदस्य का नाम,बचत,बाकी लोन,किस्त,भाषा\nसुनीता देवी,2300,3500,250,हिंदी\nलक्ष्मी,500,0,,Marathi');
-    expect(r.problems).toEqual([]);
+    expect(r.problems).toMatchObject([]);
     expect(r.members[0]).toEqual({ nameHi: 'सुनीता देवी', nameEn: 'सुनीता देवी', savings: 2300, loanLeft: 3500, usualInstalment: 250, lang: 'hi' });
     expect(r.members[1]).toMatchObject({ nameHi: 'लक्ष्मी', savings: 500, loanLeft: 0, lang: 'mr' });
   });
@@ -38,7 +38,7 @@ describe('parseRoster', () => {
     const r = parseRoster('a,₹2,300,x\n'.replace('₹2,300', '"₹2,300"'));
     expect(r.members[0].savings).toBe(2300);
     const t = parseRoster('Name\tSavings\tLoan\nA\t2,300.00\t2300/-\nB\tRs. 1,00,000\t₹ 50\nC\t०५००\t-');
-    expect(t.problems).toEqual([]);
+    expect(t.problems).toMatchObject([]);
     expect(t.members.map((m) => [m.savings, m.loanLeft])).toEqual([[2300, 2300], [100000, 50], [500, undefined]]);
   });
 
@@ -53,13 +53,13 @@ describe('parseRoster', () => {
   it('flags a duplicate name but keeps both', () => {
     const r = parseRoster('Name,Savings\nSunita,10\nSunita,20');
     expect(r.members).toHaveLength(2);
-    expect(r.problems).toEqual([{ row: 3, message: expect.stringMatching(/same name as row 2/) }]);
+    expect(r.problems).toMatchObject([{ row: 3, message: expect.stringMatching(/same name as row 2/) }]);
   });
 
   it('skips blank lines and keeps row numbers true to the paste', () => {
     const r = parseRoster('\n\nName,Savings\n\nA,1\n   ,  \nB,x\n\n');
     expect(r.members.map((m) => m.nameHi)).toEqual(['A', 'B']);
-    expect(r.problems).toEqual([{ row: 7, message: expect.stringMatching(/savings/) }]);
+    expect(r.problems).toMatchObject([{ row: 7, message: expect.stringMatching(/savings/) }]);
   });
 
   it('caps at the group limit with one note', () => {
@@ -73,7 +73,7 @@ describe('parseRoster', () => {
   it('maps language codes and names; an unknown one defaults to Hindi with a note', () => {
     const r = parseRoster('Name,Language\nA,hi\nB,Kannada\nC,ಕನ್ನಡ\nD,Telugu\nE,klingon\nF,English');
     expect(r.members.map((m) => m.lang)).toEqual(['hi', 'kn', 'kn', 'te', 'hi', 'en']);
-    expect(r.problems).toEqual([{ row: 6, message: expect.stringMatching(/klingon/) }]);
+    expect(r.problems).toMatchObject([{ row: 6, message: expect.stringMatching(/klingon/) }]);
   });
 
   it('a regional-script name with no language cell gets its script language', () => {
@@ -83,7 +83,7 @@ describe('parseRoster', () => {
   it('a row with no name is skipped and reported', () => {
     const r = parseRoster('Name,Savings\n,100\nA,5');
     expect(r.members).toHaveLength(1);
-    expect(r.problems).toEqual([{ row: 2, message: expect.stringMatching(/no name/) }]);
+    expect(r.problems).toMatchObject([{ row: 2, message: expect.stringMatching(/no name/) }]);
   });
 
   it('empty input gives nothing', () => {
@@ -104,12 +104,20 @@ describe('parseRoster', () => {
     });
     const csv = groupExport(db, groupId, 'csv').body;
     const r = parseRoster(csv);
-    expect(r.problems).toEqual([]);
+    expect(r.problems).toMatchObject([]);
     expect(r.members).toEqual([
       { nameHi: 'सुनीता देवी', nameEn: 'Sunita Devi', savings: 2300, loanLeft: 3500 },
       { nameHi: 'पूजा', nameEn: 'पूजा', savings: 100, loanLeft: 0 },
       { nameHi: 'Meena, "Didi"', nameEn: 'Meena, "Didi"', savings: 7, loanLeft: 0 },
     ]);
     for (const m of r.members) expect(() => cleanMember(m)).not.toThrow();
+  });
+});
+
+describe('parseRoster Hindi notes', () => {
+  it('gives every problem a Hindi note for the Hindi screen', () => {
+    const r = parseRoster('नाम\tबचत\tभाषा\nसुनीता\t90.5\tklingon\nसुनीता\t100\thi\n\t100\thi');
+    expect(r.problems.length).toBeGreaterThanOrEqual(3);
+    for (const p of r.problems) expect(p.messageHi).toMatch(/[ऀ-ॿ]/);
   });
 });

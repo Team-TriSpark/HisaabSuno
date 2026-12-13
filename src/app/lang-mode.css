@@ -1,0 +1,11 @@
+/*
+ * Hindi screen is pure Hindi (decided 13 Dec 2026). Before this, every label showed Hindi with a small English line
+ * under it for mentors and judges; they now tap "EN", which still shows pure English (globals.css).
+ * Loaded after globals.css, so it wins without touching that file.
+ */
+html:not([data-ui="en"]) .en,
+html:not([data-ui="en"]) .hi-only[lang="en"],
+html:not([data-ui="en"]) .mtg-name-en,
+html:not([data-ui="en"]) .choice-sub[lang="en"] {
+  display: none !important;
+}

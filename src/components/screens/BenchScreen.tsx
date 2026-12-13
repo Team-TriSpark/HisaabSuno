@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Bi } from "@/components/Bi";
 import { api, type BenchEngineResult } from "@/lib/client/api";
 import { DEMO_MEMBERS } from "@/lib/demo";
 import { parseUtterance } from "@/lib/parse/entry";
@@ -91,7 +92,7 @@ export function BenchScreen() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setNote("Microphone not available or permission denied.");
+      setNote("माइक नहीं मिला या अनुमति नहीं मिली। / Microphone not available or permission denied.");
       return;
     }
     const chunks: Blob[] = [];
@@ -143,9 +144,9 @@ export function BenchScreen() {
 
   return (
     <div className="bench">
-      <p className="book-note">Team tool. Read the phrase aloud, then stop. Each engine&apos;s transcript goes through our parser; ✓ means every amount came out exactly right.</p>
+      <p className="book-note"><Bi hi="टीम के लिए: वाक्य ज़ोर से पढ़िए, फिर रोकिए। हर इंजन का लिखा हमारे पार्सर से जाँचा जाता है; ✓ का मतलब हर रकम बिल्कुल सही आई।" en="Team tool. Read the phrase aloud, then stop. Each engine's transcript goes through our parser; ✓ means every amount came out exactly right." /></p>
       <label className="field mt-4">
-        <span>Phrase</span>
+        <span><Bi hi="वाक्य" en="Phrase" /></span>
         <select className="mtg-input" value={i} onChange={(e) => setI(Number(e.target.value))} disabled={rec || busy}>
           {PHRASES.map((ph, k) => (
             <option key={k} value={k}>
@@ -160,19 +161,19 @@ export function BenchScreen() {
       <div className="row-actions">
         {rec ? (
           <button type="button" className="btn btn-reject" onClick={stop}>
-            Stop
+            <Bi hi="रोकें" en="Stop" />
           </button>
         ) : (
           <button type="button" className="btn btn-primary on-dark" onClick={() => void start()} disabled={busy}>
-            Record
+            <Bi hi="रिकॉर्ड करें" en="Record" />
           </button>
         )}
         <button type="button" className="btn btn-ghost" onClick={() => setI((k) => (k + 1) % PHRASES.length)} disabled={rec || busy}>
-          Next phrase
+          <Bi hi="अगला वाक्य" en="Next phrase" />
         </button>
       </div>
       <p className="home-voice-heard" aria-live="polite">
-        {rec ? `live: ${live}` : busy ? "transcribing…" : " "}
+        {rec ? live : busy ? <Bi hi="लिख रहे हैं…" en="Transcribing…" /> : " "}
       </p>
       {note && <p className="well well--warn text-sm"><span>{note}</span></p>}
 
@@ -180,10 +181,10 @@ export function BenchScreen() {
         <table className="register bench-table mt-4">
           <thead>
             <tr>
-              <th>Engine</th>
-              <th className="num">Clips</th>
-              <th className="num">Fields exact</th>
-              <th className="num">Avg ms</th>
+              <th><Bi hi="इंजन" en="Engine" /></th>
+              <th className="num"><Bi hi="क्लिप" en="Clips" /></th>
+              <th className="num"><Bi hi="सब रकम सही" en="Fields exact" /></th>
+              <th className="num"><Bi hi="औसत ms" en="Avg ms" /></th>
             </tr>
           </thead>
           <tbody>
@@ -207,9 +208,9 @@ export function BenchScreen() {
             <thead>
               <tr>
                 <th className="num">#</th>
-                <th>Engine</th>
-                <th>Transcript</th>
-                <th>OK</th>
+                <th><Bi hi="इंजन" en="Engine" /></th>
+                <th><Bi hi="क्या लिखा" en="Transcript" /></th>
+                <th><Bi hi="सही" en="OK" /></th>
               </tr>
             </thead>
             <tbody>
@@ -217,7 +218,7 @@ export function BenchScreen() {
                 <tr key={k}>
                   <td className="num">{r.phrase + 1}</td>
                   <td>{r.engine}</td>
-                  <td>{r.error ? `error: ${r.error}` : r.text || "(nothing)"}</td>
+                  <td>{r.error ? `error: ${r.error}` : r.text || "—"}</td>
                   <td>{r.ok ? "✓" : "✗"}</td>
                 </tr>
               ))}

@@ -21,7 +21,7 @@ export function VoiceEngineChip() {
         className="text-right font-semibold text-green-dark"
         aria-live="polite"
       >
-        {engine === null ? "…" : engine === "sarvam" ? "Sarvam" : engine === "wispr" ? "Wispr Flow" : "Browser (free)"}
+        {engine === null ? "…" : engine === "sarvam" ? "Sarvam" : engine === "wispr" ? "Wispr Flow" : <Bi hi="ब्राउज़र (मुफ़्त)" en="Browser (free)" />}
       </span>
     </div>
   );

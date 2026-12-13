@@ -5,6 +5,7 @@ import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/noto-sans-kannada/400.css";
 import "@fontsource/mukta/700.css";
 import "./globals.css";
+import "./lang-mode.css";
 import { NetworkStatus } from "@/components/NetworkStatus";
 import { SpeakingBar } from "@/components/SpeakingBar";
 import { uiLang } from "@/lib/ui-lang-server";

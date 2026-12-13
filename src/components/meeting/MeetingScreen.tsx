@@ -815,7 +815,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
       )}
       {fellBack && (
         <div role="status" className="mtg-notice mtg-notice--quiet">
-          <Bi hi={fallbackNote ? `${fallbackNote}` : "आवाज़ सेवा उपलब्ध नहीं, दूसरी आवाज़ इस्तेमाल हो रही है"} en={fallbackNote ?? "Voice service unavailable, using another voice"} />
+          <Bi hi="आवाज़ सेवा उपलब्ध नहीं, दूसरी आवाज़ इस्तेमाल हो रही है" en={fallbackNote ?? "Voice service unavailable, using another voice"} />
         </div>
       )}
 
@@ -1061,7 +1061,7 @@ export function MeetingScreen({ meetingId, group, members, initialEntries }: Pro
             })}
           </ol>
           <p className="mtg-engine">
-            <Bi hi={<>आवाज़ इंजन: {engineName}</>} en={<>Voice engine: {engineName}</>} />
+            <Bi hi={<>आवाज़ इंजन: {engineName === "Browser (free)" ? "ब्राउज़र (मुफ़्त)" : engineName}</>} en={<>Voice engine: {engineName}</>} />
           </p>
         </section>
       </div>

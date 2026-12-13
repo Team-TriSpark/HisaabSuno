@@ -9,6 +9,25 @@ import { formatIndian } from "@/lib/readback";
 import { dbForMeeting } from "@/lib/scope";
 import { ServiceError } from "@/lib/service";
 
+const STATUS_HI: Record<string, string> = { requested: "माँगा", approved: "मंज़ूर", rejected: "नामंज़ूर", disbursed: "दिया गया", closed: "पूरा" };
+
+/** Hindi for the English notes lokosSheet() writes (the CSV keeps the English). */
+function noteHi(n: string): string {
+  if (n === "Present") return "हाज़िर";
+  if (n === "Absent") return "गैरहाज़िर";
+  if (n === "Not recorded") return "दर्ज नहीं";
+  if (n === "fine") return "जुर्माना";
+  let m = n.match(/^principal (\d+), interest (\d+)$/);
+  if (m) return `मूल ${m[1]}, ब्याज ${m[2]}`;
+  m = n.match(/^principal (\d+)$/);
+  if (m) return `मूल ${m[1]}`;
+  m = n.match(/^loan outstanding (\d+)$/);
+  if (m) return `बाकी लोन ${m[1]}`;
+  m = n.match(/^(\w+), (\d+) weeks at ([\d.]+)%\/month$/);
+  if (m) return `${STATUS_HI[m[1]] ?? m[1]}, ${m[2]} हफ़्ते, ${m[3]}% महीना`;
+  return n;
+}
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "LokOS शीट / LokOS sheet" };
 
@@ -58,7 +77,7 @@ export default async function LokosPage({ params }: { params: Promise<{ id: stri
         </header>
         <p className="text-sm">
           <Bi
-            hi="LokOS ऐप में 'SHG Transaction' की इन्हीं स्क्रीनों में, इसी क्रम में भरें। हर संख्या मीटिंग में बोलकर और सदस्य के 'हाँ' से पक्की हुई है।"
+            hi="LokOS ऐप में SHG लेन-देन की इन्हीं स्क्रीनों में, इसी क्रम में भरें। हर संख्या मीटिंग में बोलकर और सदस्य के 'हाँ' से पक्की हुई है।"
             en="Enter these in the LokOS 'SHG Transaction' screens, in this order. Every number was spoken in the meeting and confirmed by the member's 'yes'."
           />
         </p>
@@ -68,7 +87,7 @@ export default async function LokosPage({ params }: { params: Promise<{ id: stri
             <li key={st.screen} className="lokos-step">
               <div className="lokos-step-head">
                 <h3>
-                  <span className="lokos-n">{i + 1}</span> {st.screen} <span className="text-sm font-normal">· {st.hi}</span>
+                  <span className="lokos-n">{i + 1}</span> <Bi hi={st.hi} en={st.screen} />
                 </h3>
                 <StepDone meetingId={mid} step={i + 1} />
               </div>
@@ -81,7 +100,7 @@ export default async function LokosPage({ params }: { params: Promise<{ id: stri
                   <Bi hi="इस मीटिंग में कुछ नहीं: 0 भरें।" en="Nothing in this meeting: enter 0." />
                 </p>
               ) : (
-                <table className="register lokos-table">
+                <table className="register lokos-table !min-w-0">
                   <tbody>
                     {st.lines.map((l) => (
                       <tr key={`${st.screen}-${l.memberNo}-${l.note ?? ""}`}>
@@ -89,8 +108,8 @@ export default async function LokosPage({ params }: { params: Promise<{ id: stri
                         <td className="c-name">
                           <Bi hi={l.nameHi} en={l.nameEn} />
                         </td>
-                        <td className="num">{st.screen === "Attendance" ? l.note : formatIndian(l.amount)}</td>
-                        <td className="text-sm">{st.screen === "Attendance" ? "" : l.note ?? ""}</td>
+                        <td className="num">{st.screen === "Attendance" ? <Bi hi={noteHi(l.note ?? "")} en={l.note ?? ""} /> : formatIndian(l.amount)}</td>
+                        <td className="text-sm">{st.screen === "Attendance" || !l.note ? "" : <Bi hi={noteHi(l.note)} en={l.note} />}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -111,13 +130,13 @@ export default async function LokosPage({ params }: { params: Promise<{ id: stri
           <li className="lokos-step">
             <div className="lokos-step-head">
               <h3>
-                <span className="lokos-n">{s.steps.length + 1}</span> Close and upload meeting <span className="text-sm font-normal">· मीटिंग बंद करके अपलोड</span>
+                <span className="lokos-n">{s.steps.length + 1}</span> <Bi hi="मीटिंग बंद करके अपलोड" en="Close and upload meeting" />
               </h3>
               <StepDone meetingId={mid} step={s.steps.length + 1} />
             </div>
             <p>
               <Bi
-                hi={<>हाथ में नकद होना चाहिए <b>₹{formatIndian(s.cash.expected)}</b>{s.cash.counted !== null && <>, गिना गया <b>₹{formatIndian(s.cash.counted)}</b></>}। LokOS का Cash-in-hand इससे मिलाएँ।</>}
+                hi={<>हाथ में नकद होना चाहिए <b>₹{formatIndian(s.cash.expected)}</b>{s.cash.counted !== null && <>, गिना गया <b>₹{formatIndian(s.cash.counted)}</b></>}। LokOS में हाथ का नकद इससे मिलाएँ।</>}
                 en={<>Cash in hand should be <b>₹{formatIndian(s.cash.expected)}</b>{s.cash.counted !== null && <>, counted <b>₹{formatIndian(s.cash.counted)}</b></>}. Match LokOS cash-in-hand to this before uploading.</>}
               />
             </p>
