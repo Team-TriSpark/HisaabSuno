@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LangSwitch } from "@/components/LangSwitch";
-import { MicIcon } from "@/components/Icons";
+import { LogoMark } from "@/components/Icons";
 import { PublicPassbook } from "@/components/screens/PublicPassbook";
 import { Bi } from "@/components/Bi";
 
@@ -13,7 +13,7 @@ export default async function SharedPassbookPage({ params }: { params: Promise<{
     <div className="page">
       <header className="mtg-bar page-bar">
         <span className="mark" aria-hidden>
-          <MicIcon size={24} />
+          <LogoMark size={48} />
         </span>
         <div className="font-display text-xl font-bold leading-tight text-green-dark">
           <Bi hi="हिसाब सुनो: पासबुक" en="HisaabSuno: passbook" />

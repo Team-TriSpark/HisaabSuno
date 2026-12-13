@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bi } from "./Bi";
-import { MicIcon } from "./Icons";
+import { LogoMark } from "./Icons";
 import { LangSwitch } from "./LangSwitch";
 
 export function Shell({
@@ -23,7 +23,7 @@ export function Shell({
           </Link>
         ) : (
           <Link href="/" aria-label="HisaabSuno home" className="mark">
-            <MicIcon size={24} />
+            <LogoMark size={48} />
           </Link>
         )}
         <div className="min-w-0">

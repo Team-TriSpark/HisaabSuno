@@ -4,7 +4,7 @@
  *  - API GET: network first, cached copy only when offline
  *  - API POST (and every other non-GET): never cached, never touched; the page's offline queue handles saves
  */
-const VERSION = 'hs-r3-1';
+const VERSION = 'hs-r3-2';
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const API = `${VERSION}-api`;

@@ -13,6 +13,27 @@ const base = (size: number, className?: string) => ({
   className,
 });
 
+/** The HisaabSuno logo: an open ledger with sound waves rising from its spine ("the book speaks").
+ *  Full colour, not currentColor. Source of truth: src/app/icon.svg. */
+export function LogoMark({ size = 48, className }: P) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 64 64" className={className}>
+      <rect width="64" height="64" rx="15" fill="#1d5a3a" />
+      <path d="M9 41C16 37.5 25 37.5 31 41V53C25 49.5 16 49.5 9 53Z" fill="#fbf5e6" />
+      <path d="M33 41C39 37.5 48 37.5 55 41V53C48 49.5 39 49.5 33 53Z" fill="#fbf5e6" />
+      <path
+        d="M13 45.4C18 43.6 23 43.6 27 45.4M13 49C18 47.2 23 47.2 27 49M37 45.4C41 43.6 46 43.6 51 45.4M37 49C41 47.2 46 47.2 51 49"
+        fill="none" stroke="#1d5a3a" strokeOpacity=".45" strokeWidth="1.3" strokeLinecap="round"
+      />
+      <circle cx="32" cy="37" r="2.4" fill="#e5a00d" />
+      <path
+        d="M25.11 35.21A9 9 0 0 1 38.89 35.21M20.51 31.36A15 15 0 0 1 43.49 31.36M16.09 27.5A21 21 0 0 1 47.91 27.5"
+        fill="none" stroke="#e5a00d" strokeWidth="3.4" strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function MicIcon({ size = 24, className }: P) {
   return (
     <svg aria-hidden="true" {...base(size, className)}>
