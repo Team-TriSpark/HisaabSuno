@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { isSpeaking, stopAllSpeech } from "@/lib/voice/speech-bus";
 import { Bi } from "@/components/Bi";
+import { PrivacyPrompt } from "@/components/PrivacyPrompt";
 import { useSay } from "@/components/hooks";
 import { startOrResume } from "@/components/HomeActions";
 import { MicButton } from "@/components/meeting/MicButton";
 import { answerForMember, answerQuestion, type Answer, type AnswerData } from "@/lib/answers";
 import type { AskWhat } from "@/lib/commands";
+import { isPrivateAnswer, maySpeak, parsePrivacyReply, readChoice, shouldAsk, writeChoice, type PrivacyChoice } from "@/lib/privacy";
 import { SPEECH_LANG } from "@/lib/readback";
 import { matchHomeCommand, type HomeCommand } from "@/lib/client/voice-intents";
 import type { RosterMember } from "@/lib/types";
@@ -40,11 +42,47 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
   const busy = useRef(false);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const asked = useRef<{ what: AskWhat; data: AnswerData } | null>(null);
+  // a member's balance waits here until the bookkeeper says (or taps) whether it may be read aloud
+  type Pending = { answer: Answer; nameHi: string; nameEn: string } | null;
+  const [pending, setPendingState] = useState<Pending>(null);
+  const pendingRef = useRef<Pending>(null);
+  const setPending = (v: Pending) => {
+    pendingRef.current = v;
+    setPendingState(v);
+  };
+  const store = () => (typeof window === "undefined" ? null : window.sessionStorage);
+
+  /** Show a member's balance; speak it only if this session's choice allows. Asks first when no choice yet. */
+  async function deliver(a: Answer, memberId: number | null, data: AnswerData) {
+    const priv = memberId !== null && isPrivateAnswer({ type: "ask_balance", memberId, what: "both" }, a);
+    const choice = readChoice(store());
+    if (!shouldAsk(priv, choice)) return speakAnswer(a, maySpeak(priv, choice));
+    const m = data.members.find((x) => x.id === memberId);
+    const nameHi = (m?.nameHi ?? "").trim().split(/\s+/)[0];
+    const nameEn = (m?.nameEn ?? "").trim().split(/\s+/)[0];
+    setPending({ answer: a, nameHi, nameEn });
+    setAnswer(null);
+    setLine(null);
+    try {
+      await voice.current.output.speak(`${nameHi} जी का हिसाब ज़ोर से सुनाएँ? हाँ या नहीं बोलिए।`, SPEECH_LANG.hi);
+    } catch {
+      /* the buttons are on screen */
+    }
+  }
+
+  async function resolvePrivacy(c: PrivacyChoice) {
+    const p = pendingRef.current;
+    if (!p) return;
+    writeChoice(store(), c);
+    setPending(null);
+    await speakAnswer(p.answer, c === "speak");
+  }
 
   /** Speak an answer in its own language (a member's question is answered in hers). */
-  async function speakAnswer(a: Answer) {
+  async function speakAnswer(a: Answer, speak = true) {
     setAnswer(a);
     setLine(null);
+    if (!speak) return;
     try {
       await voice.current.output.speak(a.speech, SPEECH_LANG[a.lang]);
     } catch {
@@ -66,17 +104,18 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
     const a = answerQuestion(cmd.intent, data, ui);
     asked.current = { what: cmd.intent.type === "ask_balance" ? cmd.intent.what : "both", data };
     if (a.candidates) setChoices(data.members.filter((m) => a.candidates!.includes(m.id)));
-    await speakAnswer(a);
+    await deliver(a, cmd.intent.type === "ask_balance" ? cmd.intent.memberId : null, data);
   }
 
   async function pickCandidate(m: RosterMember) {
     const ctx = asked.current;
     if (!ctx) return router.push(`/members/${m.id}`);
     setChoices([]);
-    await speakAnswer(answerForMember(m.id, ctx.what, ctx.data));
+    await deliver(answerForMember(m.id, ctx.what, ctx.data), m.id, ctx.data);
   }
 
   async function go(cmd: HomeCommand) {
+    setPending(null);
     setChoices([]);
     setAnswer(null);
     asked.current = null;
@@ -155,7 +194,10 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
       busy.current = false;
       return;
     }
-    await go(matchHomeCommand(text, members));
+    // a spoken yes/no answers the privacy question first; anything else is a new command and drops it
+    const reply = pendingRef.current ? parsePrivacyReply(text) : null;
+    if (reply) await resolvePrivacy(reply);
+    else await go(matchHomeCommand(text, members));
     busy.current = false;
   }
 
@@ -177,6 +219,7 @@ export function HomeVoice({ members, openMeetingId }: { members: RosterMember[];
             <Bi hi={answer.textHi} en={answer.textEn} />
           </p>
         )}
+        {pending && <PrivacyPrompt nameHi={pending.nameHi} nameEn={pending.nameEn} onChoose={(speak) => void resolvePrivacy(speak ? "speak" : "screen")} />}
         {choices.length > 0 && (
           <div className="choose-grid">
             {choices.map((m) => (
