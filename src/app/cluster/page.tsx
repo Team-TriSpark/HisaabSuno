@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "सीआरपी व्यू / CR
 
 export default function ClusterPage() {
   return (
-    <Shell title={{ hi: "सीआरपी व्यू: किससे मिलना है", en: "CRP view: who to visit" }} back="/">
+    <Shell wide title={{ hi: "सीआरपी व्यू: किससे मिलना है", en: "CRP view: who to visit" }} back="/">
       <ClusterScreen />
     </Shell>
   );

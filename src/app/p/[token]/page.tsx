@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "पासबुक / Passbook", robo
 export default async function SharedPassbookPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   return (
-    <div className="page">
+    <div className="page page--wide">
       <header className="mtg-bar page-bar">
         <span className="mark" aria-hidden>
           <LogoMark size={48} />

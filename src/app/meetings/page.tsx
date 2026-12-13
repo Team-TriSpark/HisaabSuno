@@ -18,8 +18,8 @@ export default async function MeetingsPage() {
   const h = homeOverview(db, groupId);
   const all = [...(h.openMeeting ? [h.openMeeting] : []), ...h.pastMeetings];
   return (
-    <Shell title={{ hi: "मीटिंग रजिस्टर", en: "Meeting registers" }} back="/">
-      <section className="ledger" aria-label="Meetings">
+    <Shell wide title={{ hi: "मीटिंग रजिस्टर", en: "Meeting registers" }} back="/">
+      <section className="ledger ledger--meetings" aria-label="Meetings">
         {all.length === 0 ? (
           <p className="ledger-empty">
             <Bi hi="अभी कोई मीटिंग नहीं हुई। होम से मीटिंग शुरू करें।" en="No meetings yet. Start one from the home page." />

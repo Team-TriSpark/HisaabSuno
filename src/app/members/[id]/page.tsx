@@ -48,7 +48,7 @@ export default async function PassbookPage({ params }: { params: Promise<{ id: s
   const speech = en ? englishSpeech(false) : passbookSpeech(m);
   const speechLang = en ? "en-IN" : SPEECH_LANG[m.lang];
   return (
-    <Shell title={{ hi: "पासबुक", en: "Passbook" }} back="/">
+    <Shell wide title={{ hi: "पासबुक", en: "Passbook" }} back="/">
       <div className="page-cols">
         <div className="page-main">
           {/* her line in the book, as on the meeting screen */}

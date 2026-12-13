@@ -76,7 +76,8 @@ export function PublicPassbook({ token }: { token: string }) {
   }
 
   return (
-    <div className="pub">
+    <div className="page-cols">
+    <div className="pub page-main">
       <p className="book-sub">{group.name}</p>
       <h1 className="pub-name">
         <span className="hi">{m.nameLocal || m.nameHi}</span>
@@ -109,29 +110,39 @@ export function PublicPassbook({ token }: { token: string }) {
         <SpeakerIcon />
         <span lang={lang}>{shown}</span>
       </p>
+    </div>
+    <div className="page-side">
       {st.p.history && st.p.history.length > 0 && (
-        <section className="ledger mt-6" aria-label="History">
+        <section className="ledger" aria-label="History">
           <h2>
             <Bi hi="पिछली मीटिंगें" en="Recent meetings" />
           </h2>
+          {/* column heads once; each row keeps its labels for screen readers */}
+          <div className="pub-hist pub-hist-head" aria-hidden>
+            <span />
+            <Bi hi="बचत" en="Savings" />
+            <Bi hi="किस्त" en="Instalment" />
+          </div>
           <ul>
             {st.p.history.slice(0, 8).map((h, i) => (
-              <li key={i} className="ledger-row">
-                <span className="ledger-date flex-1">{h.date.split("-").reverse().join("/")}</span>
+              <li key={i} className="ledger-row pub-hist">
+                <span className="ledger-date">{h.date.split("-").reverse().join("/")}</span>
                 {h.absent ? (
-                  <span className="text-sm text-muted">
+                  <span className="pub-hist-absent text-sm text-muted">
                     <Bi hi="अनुपस्थित" en="Absent" />
                   </span>
                 ) : (
-                  <span className="text-sm">
-                    <Bi hi={<>बचत <Rupees n={h.savings} /></>} en={<>Savings <span className="en-only"><Rupees n={h.savings} /></span></>} />
-                    {h.instalment > 0 && (
-                      <>
-                        {", "}
-                        <Bi hi={<>किस्त <Rupees n={h.instalment} /></>} en={<>Instalment <span className="en-only"><Rupees n={h.instalment} /></span></>} />
-                      </>
-                    )}
-                  </span>
+                  <>
+                    {/* the two figures line up under the column heads */}
+                    <span className="pub-hist-fig">
+                      <span className="sr-only">{en ? "Savings" : "बचत"}</span>
+                      <Rupees n={h.savings} className="pub-hist-amt" />
+                    </span>
+                    <span className="pub-hist-fig">
+                      <span className="sr-only">{en ? "Instalment" : "किस्त"}</span>
+                      {h.instalment > 0 ? <Rupees n={h.instalment} className="pub-hist-amt" /> : <span className="pub-hist-amt text-muted" aria-label="none">–</span>}
+                    </span>
+                  </>
                 )}
                 {h.receipt ? <ReceiptNo code={h.receipt} /> : null}
               </li>
@@ -139,12 +150,13 @@ export function PublicPassbook({ token }: { token: string }) {
           </ul>
         </section>
       )}
-      <p className="well mt-6 text-sm">
+      <p className="well text-sm">
         <LockIcon size={18} />
         <span>
           <Bi hi="यह सिर्फ़ देखने और सुनने के लिए है। कुछ बदला नहीं जा सकता।" en="View and listen only. Nothing here can be changed." />
         </span>
       </p>
+    </div>
     </div>
   );
 }

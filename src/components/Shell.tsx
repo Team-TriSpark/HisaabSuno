@@ -8,14 +8,17 @@ export function Shell({
   title,
   back,
   wide = false,
+  doc = false,
 }: {
   children: React.ReactNode;
   title?: { hi: string; en: string };
   back?: string;
   wide?: boolean;
+  /** a document page (minutes): a centred paper sheet on a laptop, narrower than `wide` so lines stay readable */
+  doc?: boolean;
 }) {
   return (
-    <div className={`page${wide ? " page--wide" : ""}`}>
+    <div className={`page${wide ? " page--wide" : ""}${doc ? " page--doc" : ""}`}>
       <header className="no-print mtg-bar page-bar">
         {back ? (
           <Link href={back} aria-label="वापस / Back" className="mtg-back">

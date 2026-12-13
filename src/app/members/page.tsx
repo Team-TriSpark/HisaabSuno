@@ -14,8 +14,8 @@ export default async function MembersPage() {
   const { db, groupId } = await scoped();
   const h = homeOverview(db, groupId);
   return (
-    <Shell title={{ hi: "किसकी पासबुक?", en: "Whose passbook?" }} back="/">
-      <section className="roll !border-t-0 !pt-0" aria-label="Members and passbooks">
+    <Shell wide title={{ hi: "किसकी पासबुक?", en: "Whose passbook?" }} back="/">
+      <section className="roll roll--grid !border-t-0 !pt-0" aria-label="Members and passbooks">
         {h.members.length === 0 ? (
           <p className="ledger-empty">
             <Bi hi="अभी कोई सदस्य नहीं। समूह में जोड़िए।" en="No members yet. Add them from Group." />

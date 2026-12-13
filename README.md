@@ -8,7 +8,7 @@
 | **Live demo** | <https://hisaabsuno.onrender.com> (Chrome, allow the microphone; each visitor gets their own demo group) |
 | **Round 2 video** | <https://www.youtube.com/watch?v=Lnw9YlxP8F8> (2:55) |
 | **Run locally** | `docker compose up` then <http://localhost:3000>. No `.env`, no keys |
-| **Tests** | `npm test`: 1401 tests in 27 files |
+| **Tests** | `npm test`: 2583 tests in 51 files |
 
 **The pitch.** At the weekly meeting the SHG bookkeeper speaks each member's entry ("सौ बचत पाँच सौ किस्त"). The app
 reads it back, and each member hears her own entry in her own language (Hindi, Marathi, Bengali, Kannada or English)
@@ -165,7 +165,7 @@ The demo group ("Jai Maa Durga SHG", 9 members) loads on first start into a name
 
 ```bash
 npm install
-npm test                          # 1401 tests in 27 files (vitest)
+npm test                          # 2583 tests in 51 files (vitest)
 npm run lint
 npm run build
 

@@ -613,6 +613,27 @@ table.register tfoot td { font-weight: 700; border-top: 3px double var(--color-i
   .page--wide .page-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: var(--space-2xl); }
 }
 
+/* laptop layouts for the list and document pages (a phone keeps the single column above) */
+@media (min-width: 60rem) {
+  /* CRP view: one card per group, still in visit order, read left to right */
+  .page--wide .cluster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: var(--space-md); padding-top: var(--space-md); }
+  .page--wide .cl-row { padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
+  .page--wide .cl-row[data-need="true"] { padding-inline: var(--space-md); background: var(--color-turmeric-soft); border-color: var(--color-turmeric-ink); }
+  .page--wide .cl-row[data-own="true"] { background: var(--color-green-soft); }
+
+  /* passbook picker: the roll in columns */
+  .page--wide .roll--grid ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); column-gap: var(--space-xl); }
+
+  /* registers: one meeting per line: date, totals, then its buttons */
+  .page--wide .ledger--meetings .ledger-row--stack { grid-template-columns: 11rem minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-lg); padding-inline: var(--space-xs); }
+  .page--wide .ledger--meetings .ledger-row--stack:hover { background: var(--color-paper-2); }
+  .page--wide .ledger--meetings .row-actions { margin-top: 0; justify-content: flex-end; }
+
+  /* minutes: a paper sheet in the middle of the screen */
+  .page--doc { max-width: 52rem; padding-inline: var(--space-xl); }
+  .page--doc .minutes { padding: var(--space-xl) var(--space-2xl); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-print-ground); }
+}
+
 .print-only { display: none; }
 .provisional { padding: var(--space-2xs) var(--space-sm); border: 2px solid var(--color-warn); color: var(--color-warn); font-weight: 700; width: fit-content; }
 .provisional .en { color: var(--color-warn); }
@@ -1167,6 +1188,13 @@ table.register.schedule { min-width: 420px; }
 .pub-figs > div + div { border-left: 1px solid var(--color-rule); padding-left: var(--space-md); }
 .pub-figs dt { font-size: var(--text-sm); }
 .pub-figs dd { margin: var(--space-2xs) 0 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* shared passbook history: date, then savings and instalment as aligned columns */
+.pub-hist { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 6.5rem; column-gap: var(--space-sm); }
+.pub-hist-absent { grid-column: 2 / -1; text-align: right; }
+.pub-hist-fig { display: grid; justify-items: end; text-align: right; }
+.pub-hist-head { margin-top: var(--space-sm); padding-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 600; text-align: right; color: var(--color-ink-2); }
+.pub-hist-head + ul { margin-top: 0; }
+.pub-hist-amt { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; line-height: 1.2; }
 
 /* ---- bench (team tool) ---- */
 .bench-phrase { margin: var(--space-md) 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1.3; }

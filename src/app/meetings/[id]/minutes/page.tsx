@@ -21,7 +21,7 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
   }
   const [y, m, d] = s.meeting.date.split("-");
   return (
-    <Shell title={{ hi: "बैठक की कार्यवाही", en: "Meeting minutes" }} back="/meetings">
+    <Shell doc title={{ hi: "बैठक की कार्यवाही", en: "Meeting minutes" }} back="/meetings">
       <MinutesScreen meetingId={n} groupName={s.group.name} date={`${d}/${m}/${y}`} />
     </Shell>
   );
