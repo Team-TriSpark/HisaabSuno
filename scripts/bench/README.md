@@ -8,10 +8,12 @@ with numbers, not with a guess. Everything here is for measuring; nothing in the
 | File | What it does |
 | --- | --- |
 | `phrases.json` | 70 reference phrases: hi 22, en 12, mr 12, bn 12, kn 12. Each has the text to read aloud, the member highlighted on screen (`current`) and what our parser must produce (`expect`). |
+| `phrases-<code>.json` | 12 phrases for one language pack (`phrases-te.json` is Telugu), with the Edge voice to use. Every script below reads `phrases.json` plus all of these. See `docs/ADDING_A_LANGUAGE.md`. |
 | `make-audio.mjs` | Speaks every phrase with Sarvam Bulbul and saves 16 kHz WAV files to `bench/audio/<id>.wav` (git-ignored). Needs `SARVAM_API_KEY`. |
 | `run.mjs` | Sends each WAV to each keyed engine and scores it. Writes `bench/results.json` and `bench/results.md`. |
 | `score.mjs` | The pure maths: WER, CER, percentiles, exact field match, roster. Tested in `tests/bench.test.ts`. |
 | `make-audio-edge.py` | Same 70 phrases in Microsoft Edge neural voices (`pip install edge-tts`, ffmpeg) to `bench/audio-edge/`, so Sarvam is not only tested on its own voice. |
+| `make-noisy.mjs` | Mixes babble (other clips from the folder) under each clip at `--snr` dB into `bench/audio-noisy<snr>/`. `--lang te` writes only that language's clips. |
 | `whisper-local.py` | Free, self-hosted baseline: faster-whisper on CPU, writes `bench/transcripts/whisper-<model>.json`. |
 | `load.mjs` | Reads `.env` (never prints it) and loads the app's own TypeScript through Vite, so the bench runs the shipped parser and clients. |
 
@@ -23,6 +25,10 @@ node scripts/bench/make-audio.mjs            # once; add --lang hi,kn --limit 10
 node scripts/bench/run.mjs                   # all keyed engines
 node scripts/bench/run.mjs --engines sarvam --lang kn
 ```
+
+A run with `--lang` is a partial report and writes `bench/results-<langs>.json` and `.md` (`results-te.md`,
+`results-te@audio-noisy10.md`), so it never replaces the full `bench/results.md`. Saved transcripts are merged, not
+replaced, and a language-pack language keeps its own file (`bench/transcripts/sarvam-te.json`).
 
 Output, per engine: transcript WER and CER against the reference text, field accuracy (our parser on the transcript
 gives exactly the expected member and amounts; a failed call counts as a miss), and p50 and p95 latency of the call

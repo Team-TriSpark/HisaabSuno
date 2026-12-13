@@ -1,6 +1,6 @@
 // Shared setup for the bench scripts: read .env without printing it, and load the app's own TypeScript modules
 // (parser, Sarvam and Wispr clients, WAV helpers) through Vite so the bench measures exactly the code the app ships.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +18,30 @@ export function loadEnv() {
       if (v && !process.env[m[1]]) process.env[m[1]] = v;
     }
   }
+}
+
+/**
+ * Every reference phrase: scripts/bench/phrases.json (hi, mr, bn, kn, en) plus one phrases-<code>.json per language
+ * pack, so a new language only adds a file. `packLangs` are the codes that came from a per-language file; their
+ * transcripts and results are saved per language too (two people benching two languages never write the same file).
+ * `edgeVoice` maps a pack language to its Edge neural voice, when its file names one.
+ */
+export function loadPhrases() {
+  const dir = path.join(ROOT, 'scripts/bench');
+  const phrases = JSON.parse(readFileSync(path.join(dir, 'phrases.json'), 'utf8')).phrases;
+  const packLangs = [];
+  const edgeVoice = {};
+  for (const name of readdirSync(dir).filter((f) => /^phrases-[a-z]{2}\.json$/.test(f)).sort()) {
+    const code = name.slice('phrases-'.length, -'.json'.length);
+    const doc = JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
+    for (const p of doc.phrases) {
+      if (p.lang !== code || !String(p.id).startsWith(`${code}-`)) throw new Error(`${name}: phrase ${p.id} must have lang "${code}" and an id starting with "${code}-"`);
+      phrases.push(p);
+    }
+    packLangs.push(code);
+    if (doc.edgeVoice) edgeVoice[code] = doc.edgeVoice;
+  }
+  return { phrases, packLangs, edgeVoice };
 }
 
 /** Minimal CLI parsing: `--flag`, `--key value`, `--key=value`. */
@@ -54,5 +78,7 @@ export async function loadApp() {
     sarvam: await load('/src/lib/sarvam.ts'),
     wispr: await load('/src/lib/voice/wispr.ts'),
     wav: await load('/src/lib/voice/wav.ts'),
+    // speech tags of every language, language packs included (SPEECH_TAGS, packFor)
+    lang: await load('/src/lib/lang/registry.ts'),
   };
 }

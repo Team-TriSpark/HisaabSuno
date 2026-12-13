@@ -3,6 +3,10 @@
 //
 //   node scripts/bench/run.mjs [--engines sarvam,wispr] [--lang hi,kn] [--limit 20] [--audio bench/audio] [--cached]
 //
+// Phrases: scripts/bench/phrases.json plus every scripts/bench/phrases-<code>.json (one per language pack).
+// A run with --lang writes bench/results-<langs>.json and .md, so benching one language never overwrites the full report.
+// Transcripts of a language-pack language are kept in their own file (bench/transcripts/<engine>-<code>.json).
+//
 // --cached scores saved transcripts (bench/transcripts/<engine>.json, {id: {text, ms}}) instead of calling the
 // engine, so a paid engine is not billed again (a set other than bench/audio uses <engine>@<folder>.json); any engine name works this way (e.g. whisper-small, written by
 // scripts/bench/whisper-local.py). A live run of sarvam or wispr also saves its transcripts there.
@@ -15,8 +19,8 @@
 // Engines without a key are skipped and the report says so. Writes bench/results.json and bench/results.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { LANG_TAG, benchRoster, cer, fieldsMatch, setFields, summarizeRows, wer } from './score.mjs';
-import { ROOT, loadApp, loadEnv, parseArgs } from './load.mjs';
+import { benchRoster, cer, fieldsMatch, setFields, summarizeRows, wer } from './score.mjs';
+import { ROOT, loadApp, loadEnv, loadPhrases, parseArgs } from './load.mjs';
 
 loadEnv();
 const args = parseArgs(process.argv.slice(2));
@@ -25,7 +29,8 @@ const CALL_TIMEOUT_MS = 15000;
 const audioDir = path.resolve(ROOT, typeof args.audio === 'string' ? args.audio : 'bench/audio');
 const wantEngines = (typeof args.engines === 'string' ? args.engines : 'sarvam,wispr').split(',').map((s) => s.trim());
 const langs = typeof args.lang === 'string' ? args.lang.split(',') : null;
-let phrases = JSON.parse(readFileSync(path.join(ROOT, 'scripts/bench/phrases.json'), 'utf8')).phrases;
+const all = loadPhrases();
+let phrases = all.phrases;
 if (langs) phrases = phrases.filter((p) => langs.includes(p.lang));
 if (args.limit) phrases = phrases.slice(0, Number(args.limit));
 
@@ -59,14 +64,18 @@ async function callEngine(engine, blob, tag) {
 const cacheDir = path.join(ROOT, 'bench/transcripts');
 // transcripts of another audio set are kept apart: sarvam.json (bench/audio), sarvam@audio-edge.json, ...
 const audioTag = path.basename(audioDir) === 'audio' ? '' : `@${path.basename(audioDir)}`;
+/** Where one language's transcripts live: the shared file for the five core languages, its own file for a pack language. */
+const cacheFileFor = (engine, lang) => path.join(cacheDir, `${engine}${all.packLangs.includes(lang) ? `-${lang}` : ''}${audioTag}.json`);
+const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {});
 for (const engine of wantEngines) {
-  const cacheFile = path.join(cacheDir, `${engine}${audioTag}.json`);
+  const cacheFiles = [...new Set(phrases.map((p) => cacheFileFor(engine, p.lang)))];
+  const cacheFile = cacheFiles[0] ?? cacheFileFor(engine, '');
   if (args.cached || (engine !== 'sarvam' && engine !== 'wispr')) {
-    if (!existsSync(cacheFile)) {
-      skipped.push({ engine, reason: `no saved transcripts at ${path.relative(ROOT, cacheFile)}` });
+    if (!cacheFiles.some((f) => existsSync(f))) {
+      skipped.push({ engine, reason: `no saved transcripts at ${cacheFiles.map((f) => path.relative(ROOT, f)).join(', ')}` });
       continue;
     }
-    const saved = JSON.parse(readFileSync(cacheFile, 'utf8'));
+    const saved = Object.assign({}, ...cacheFiles.map(readJson));
     const rows = phrases
       .filter((p) => saved[p.id])
       .map((p) => {
@@ -94,7 +103,7 @@ for (const engine of wantEngines) {
     const blob = new Blob([readFileSync(path.join(audioDir, `${p.id}.wav`))], { type: 'audio/wav' });
     const t0 = performance.now();
     try {
-      const transcript = await callEngine(engine, blob, LANG_TAG[p.lang]);
+      const transcript = await callEngine(engine, blob, app.lang.SPEECH_TAGS[p.lang]);
       const ms = Math.round(performance.now() - t0);
       rows.push({ id: p.id, lang: p.lang, text: p.text, transcript, wer: wer(p.text, transcript), cer: cer(p.text, transcript), ms, ...read(transcript, p) });
     } catch (e) {
@@ -107,7 +116,13 @@ for (const engine of wantEngines) {
   process.stdout.write('\n');
   engines.push({ engine, note: `${withAudio.length} of ${phrases.length} phrases had audio`, rows });
   mkdirSync(cacheDir, { recursive: true });
-  writeFileSync(cacheFile, JSON.stringify(Object.fromEntries(rows.filter((r) => !r.error).map((r) => [r.id, { text: r.transcript, ms: r.ms }])), null, 1) + '\n');
+  // merge into what is saved, so a run of one language (or --limit) keeps the other transcripts
+  for (const file of cacheFiles) {
+    const mine = rows.filter((r) => !r.error && cacheFileFor(engine, r.lang) === file);
+    if (!mine.length) continue;
+    const merged = { ...readJson(file), ...Object.fromEntries(mine.map((r) => [r.id, { text: r.transcript, ms: r.ms }])) };
+    writeFileSync(file, JSON.stringify(merged, null, 1) + '\n');
+  }
 }
 await app.close();
 
@@ -131,13 +146,15 @@ const results = {
 };
 const outDir = path.join(ROOT, 'bench');
 mkdirSync(outDir, { recursive: true });
-writeFileSync(path.join(outDir, `results${audioTag}.json`), JSON.stringify(results, null, 2) + '\n');
-writeFileSync(path.join(outDir, `results${audioTag}.md`), toMarkdown(results));
+// a --lang run is a partial report: results-te.json, results-te@audio-noisy10.json
+const outName = `results${langs ? `-${langs.join('+')}` : ''}${audioTag}`;
+writeFileSync(path.join(outDir, `${outName}.json`), JSON.stringify(results, null, 2) + '\n');
+writeFileSync(path.join(outDir, `${outName}.md`), toMarkdown(results));
 
 function toMarkdown(r) {
   const L = [];
   L.push('# Voice bench results', '');
-  L.push(`Run ${r.generatedAt}. ${r.phraseCount} reference phrases (hi, mr, bn, kn, en), audio from \`${r.audioDir}\`.`, '');
+  L.push(`Run ${r.generatedAt}. ${r.phraseCount} reference phrases (${[...new Set(phrases.map((p) => p.lang))].join(', ')}), audio from \`${r.audioDir}\`.`, '');
   const measured = r.engines.filter((e) => e.engine !== 'reference');
   if (measured.length === 0) L.push('**No speech engine was measured in this run.** Only the parser ceiling below is real; see "Skipped".', '');
   L.push('| Engine | Clips | Failed | WER | CER | Field accuracy | Confident wrong | p50 | p95 |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
@@ -172,4 +189,4 @@ for (const e of results.engines) {
   console.log(`${e.engine.padEnd(9)} n=${s.n} failed=${s.failed} WER=${pct(s.wer)} CER=${pct(s.cer)} fields=${pct(s.fieldAccuracy)} confidentWrong=${s.confidentWrong} p50=${ms(s.p50)} p95=${ms(s.p95)}`);
 }
 for (const s of skipped) console.log(`skipped ${s.engine}: ${s.reason}`);
-console.log(`wrote bench/results${audioTag}.json and .md`);
+console.log(`wrote bench/${outName}.json and .md`);

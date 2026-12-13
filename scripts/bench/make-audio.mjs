@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-// Make test audio for the bench: speak every phrase in phrases.json with Sarvam Bulbul and save 16 kHz WAV files to
+// Make test audio for the bench: speak every phrase in phrases.json and phrases-<code>.json with Sarvam Bulbul and save 16 kHz WAV files to
 // bench/audio/<id>.wav (git-ignored). Needs SARVAM_API_KEY.
 //
 //   node scripts/bench/make-audio.mjs [--lang hi,mr] [--limit 10] [--force] [--out bench/audio]
 //
 // Caveat: this is synthetic speech. Engines usually read it better than a real voice in a noisy room, so treat the
 // numbers as a ceiling and add real recordings (see README.md) before quoting them.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { LANG_TAG } from './score.mjs';
-import { ROOT, loadApp, loadEnv, parseArgs } from './load.mjs';
+import { ROOT, loadApp, loadEnv, loadPhrases, parseArgs } from './load.mjs';
 
 loadEnv();
 const args = parseArgs(process.argv.slice(2));
@@ -22,7 +21,7 @@ if (!key) {
 const outDir = path.resolve(ROOT, typeof args.out === 'string' ? args.out : 'bench/audio');
 mkdirSync(outDir, { recursive: true });
 const langs = typeof args.lang === 'string' ? args.lang.split(',') : null;
-let phrases = JSON.parse(readFileSync(path.join(ROOT, 'scripts/bench/phrases.json'), 'utf8')).phrases;
+let { phrases } = loadPhrases();
 if (langs) phrases = phrases.filter((p) => langs.includes(p.lang));
 if (args.limit) phrases = phrases.slice(0, Number(args.limit));
 
@@ -37,7 +36,12 @@ try {
       skipped++;
       continue;
     }
-    const tag = LANG_TAG[p.lang];
+    const tag = app.lang.SPEECH_TAGS[p.lang];
+    if (!tag) {
+      console.error(`${p.id}: no speech tag for language "${p.lang}" (is its language pack registered?)`);
+      failed++;
+      continue;
+    }
     let done = false;
     // same plan the app uses (v4 Flash, then v3), but asking for 16 kHz WAV so Wispr and Sarvam both accept it
     for (const choice of app.sarvam.ttsPlan(tag, process.env)) {

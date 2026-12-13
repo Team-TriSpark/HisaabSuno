@@ -1,0 +1,452 @@
+{
+  "generatedAt": "2026-12-13T04:26:29.140Z",
+  "phraseCount": 12,
+  "audioDir": "bench\\audio-noisy5",
+  "engines": [
+    {
+      "engine": "reference",
+      "note": "our parser on the reference text itself (no speech engine): the best any engine can score",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0,
+        "cer": 0,
+        "fieldAccuracy": 1,
+        "p50": 0,
+        "p95": 0,
+        "byLang": {
+          "te": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0,
+            "cer": 0,
+            "fieldAccuracy": 1
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "te-01",
+          "lang": "te",
+          "text": "వంద పొదుపు ఐదు వందలు వాయిదా",
+          "transcript": "వంద పొదుపు ఐదు వందలు వాయిదా",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-02",
+          "lang": "te",
+          "text": "లక్ష్మి వంద పొదుపు ఐదు వందలు వాయిదా",
+          "transcript": "లక్ష్మి వంద పొదుపు ఐదు వందలు వాయిదా",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-03",
+          "lang": "te",
+          "text": "పొదుపు వంద వాయిదా ఐదు వందలు",
+          "transcript": "పొదుపు వంద వాయిదా ఐదు వందలు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-04",
+          "lang": "te",
+          "text": "వంద రూపాయలు పొదుపు",
+          "transcript": "వంద రూపాయలు పొదుపు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "te-05",
+          "lang": "te",
+          "text": "వడ్డీ ముప్పై ఐదు",
+          "transcript": "వడ్డీ ముప్పై ఐదు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "te-06",
+          "lang": "te",
+          "text": "ఈరోజు లక్ష్మి యాభై జరిమానా కట్టారు",
+          "transcript": "ఈరోజు లక్ష్మి యాభై జరిమానా కట్టారు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "te-07",
+          "lang": "te",
+          "text": "ఒకటిన్నర వేలు వాయిదా",
+          "transcript": "ఒకటిన్నర వేలు వాయిదా",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-08",
+          "lang": "te",
+          "text": "రెండు వేలు పొదుపు",
+          "transcript": "రెండు వేలు పొదుపు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": false
+        },
+        {
+          "id": "te-09",
+          "lang": "te",
+          "text": "వంద పొదుపు యాభై వడ్డీ ఇరవై జరిమానా",
+          "transcript": "వంద పొదుపు యాభై వడ్డీ ఇరవై జరిమానా",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "te-10",
+          "lang": "te",
+          "text": "ఈరోజు లక్ష్మి రాలేదు",
+          "transcript": "ఈరోజు లక్ష్మి రాలేదు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "te-11",
+          "lang": "te",
+          "text": "లక్ష్మికి ఐదు వేలు అప్పు కావాలి",
+          "transcript": "లక్ష్మికి ఐదు వేలు అప్పు కావాలి",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "te-12",
+          "lang": "te",
+          "text": "లక్ష్మి గారు ఐదు వందలు వాయిదా కట్టారు",
+          "transcript": "లక్ష్మి గారు ఐదు వందలు వాయిదా కట్టారు",
+          "wer": 0,
+          "cer": 0,
+          "ms": 0,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    },
+    {
+      "engine": "sarvam",
+      "note": "12 of 12 phrases had audio",
+      "summary": {
+        "n": 12,
+        "failed": 0,
+        "wer": 0.48333333333333334,
+        "cer": 0.3657855283448263,
+        "fieldAccuracy": 0.9166666666666666,
+        "p50": 276,
+        "p95": 1131,
+        "byLang": {
+          "te": {
+            "n": 12,
+            "failed": 0,
+            "wer": 0.48333333333333334,
+            "cer": 0.3657855283448263,
+            "fieldAccuracy": 0.9166666666666666
+          }
+        },
+        "confidentWrong": 0
+      },
+      "rows": [
+        {
+          "id": "te-01",
+          "lang": "te",
+          "text": "వంద పొదుపు ఐదు వందలు వాయిదా",
+          "transcript": "100 పొదుపు, 500 వాయిదా.",
+          "wer": 0.6,
+          "cer": 0.4444444444444444,
+          "ms": 589,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-02",
+          "lang": "te",
+          "text": "లక్ష్మి వంద పొదుపు ఐదు వందలు వాయిదా",
+          "transcript": "లక్ష్మి 100 పొదుపు 500 వాయిదా.",
+          "wer": 0.5,
+          "cer": 0.34285714285714286,
+          "ms": 507,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-03",
+          "lang": "te",
+          "text": "పొదుపు వంద వాయిదా ఐదు వందలు",
+          "transcript": "పొదుపు 100, వాయిదా 500.",
+          "wer": 0.6,
+          "cer": 0.4444444444444444,
+          "ms": 288,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "instalment": 500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-04",
+          "lang": "te",
+          "text": "వంద రూపాయలు పొదుపు",
+          "transcript": "100 రూపాయలు పొదుపు.",
+          "wer": 0.3333333333333333,
+          "cer": 0.16666666666666666,
+          "ms": 245,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100
+          },
+          "asked": false
+        },
+        {
+          "id": "te-05",
+          "lang": "te",
+          "text": "వడ్డీ ముప్పై ఐదు",
+          "transcript": "వడ్డీ 35.",
+          "wer": 0.6666666666666666,
+          "cer": 0.625,
+          "ms": 352,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "interest": 35
+          },
+          "asked": false
+        },
+        {
+          "id": "te-06",
+          "lang": "te",
+          "text": "ఈరోజు లక్ష్మి యాభై జరిమానా కట్టారు",
+          "transcript": "ఈరోజు లక్ష్మి 50 జరిమానా కట్టారు.",
+          "wer": 0.2,
+          "cer": 0.11764705882352941,
+          "ms": 276,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "fine": 50
+          },
+          "asked": false
+        },
+        {
+          "id": "te-07",
+          "lang": "te",
+          "text": "ఒకటిన్నర వేలు వాయిదా",
+          "transcript": "1,500 వాయిదా.",
+          "wer": 0.6666666666666666,
+          "cer": 0.6,
+          "ms": 254,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 1500
+          },
+          "asked": false
+        },
+        {
+          "id": "te-08",
+          "lang": "te",
+          "text": "రెండు వేలు పొదుపు",
+          "transcript": "2000 పొదుపు 115.",
+          "wer": 1,
+          "cer": 0.8235294117647058,
+          "ms": 187,
+          "ok": false,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 2000
+          },
+          "asked": true
+        },
+        {
+          "id": "te-09",
+          "lang": "te",
+          "text": "వంద పొదుపు యాభై వడ్డీ ఇరవై జరిమానా",
+          "transcript": "100 పొదుపు, 50 వడ్డీ, 20 జరిమానా.",
+          "wer": 0.5,
+          "cer": 0.3235294117647059,
+          "ms": 315,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "savings": 100,
+            "interest": 50,
+            "fine": 20
+          },
+          "asked": false
+        },
+        {
+          "id": "te-10",
+          "lang": "te",
+          "text": "ఈరోజు లక్ష్మి రాలేదు",
+          "transcript": "ఈరోజు లక్ష్మి రాలేదు.",
+          "wer": 0,
+          "cer": 0,
+          "ms": 164,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "absent": true
+          },
+          "asked": false
+        },
+        {
+          "id": "te-11",
+          "lang": "te",
+          "text": "లక్ష్మికి ఐదు వేలు అప్పు కావాలి",
+          "transcript": "లక్ష్మికి 5000 అప్పు కావాలి.",
+          "wer": 0.4,
+          "cer": 0.25806451612903225,
+          "ms": 1131,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "loanRequest": 5000
+          },
+          "asked": false
+        },
+        {
+          "id": "te-12",
+          "lang": "te",
+          "text": "లక్ష్మి గారు ఐదు వందలు వాయిదా కట్టారు",
+          "transcript": "లక్ష్మి గారు 500 వాయిదా కట్టారు.",
+          "wer": 0.3333333333333333,
+          "cer": 0.24324324324324326,
+          "ms": 228,
+          "ok": true,
+          "intent": "entry",
+          "memberId": 9,
+          "fields": {
+            "instalment": 500
+          },
+          "asked": false
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}
