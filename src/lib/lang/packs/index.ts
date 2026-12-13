@@ -11,7 +11,7 @@ import { te } from './te';
 // --
 // slot: ta
 // --
-// slot: ml
+import { ml } from './ml';
 // --
 // slot: gu
 // --
@@ -25,7 +25,7 @@ export const EXTRA_PACKS: LangPack[] = [
   // --
   // slot: ta
   // --
-  // slot: ml
+  ml,
   // --
   // slot: gu
   // --
