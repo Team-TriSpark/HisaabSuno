@@ -9,7 +9,7 @@
 import type { LangPack } from '../pack';
 import { te } from './te';
 // --
-// slot: ta
+import { ta } from './ta';
 // --
 // slot: ml
 // --
@@ -23,7 +23,7 @@ import { te } from './te';
 export const EXTRA_PACKS: LangPack[] = [
   te,
   // --
-  // slot: ta
+  ta,
   // --
   // slot: ml
   // --
