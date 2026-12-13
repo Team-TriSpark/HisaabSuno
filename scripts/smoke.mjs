@@ -230,7 +230,8 @@ await c('/api/reset', { method: 'POST' });
 }
 
 const tts = await c('/api/tts', { method: 'POST', body: { text: 'नमस्ते', lang: 'hi-IN' } });
-ok('Sarvam off: tts says key not set (503) or works (200)', tts.status === 503 || tts.status === 200, `status ${tts.status}`);
+// 402 = Sarvam out of credit: the client falls back to the phone's own voice (37e7fa5)
+ok('tts: key not set (503), out of credit (402) or works (200)', [200, 402, 503].includes(tts.status), `status ${tts.status}`);
 
 // a second browser must not see the first one's meeting
 const b = browser();
