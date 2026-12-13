@@ -47,6 +47,19 @@ export interface SttEnv {
   SARVAM_API_KEY?: string;
   STT_ORDER?: string;
   SARVAM_STT_SECONDS_PER_DAY?: string;
+  /** "unknown" (default: Sarvam detects the language), "request" (use the screen language), or a fixed tag. */
+  SARVAM_STT_LANG?: string;
+}
+
+/**
+ * The language Sarvam is told to listen for. The screen language is only Hindi or English, but the bookkeeper may speak
+ * Marathi, Kannada, Telugu...: told "hi-IN", Saaras rewrote those as Hindi words (bench, 82 clips: 62.2% right, 11
+ * confident-wrong). Left to detect the language it scored 95.1% with 1 confident-wrong. So detection is the default.
+ */
+export function sarvamListenLang(requested: string, env: Pick<SttEnv, 'SARVAM_STT_LANG'>): string {
+  const set = (env.SARVAM_STT_LANG ?? '').trim();
+  if (!set || set === 'unknown') return 'unknown';
+  return set === 'request' ? requested : set;
 }
 
 /** Server engines that have a key, in STT_ORDER order. `want` (from the client) narrows the list, never widens it. */
@@ -111,7 +124,7 @@ export async function runStt(input: RunSttInput): Promise<SttOutcome> {
       const text =
         engine === 'wispr'
           ? await wisprTranscribe(input.file, input.lang, (input.env.WISPR_API_KEY ?? '').trim(), { hints: input.hints, fetchImpl: f, signal })
-          : await sarvamTranscribe(input.file, input.lang, (input.env.SARVAM_API_KEY ?? '').trim(), f, { hints: input.hints, signal });
+          : await sarvamTranscribe(input.file, sarvamListenLang(input.lang, input.env), (input.env.SARVAM_API_KEY ?? '').trim(), f, { hints: input.hints, signal });
       const ms = now() - t0;
       if (text) {
         tried.push({ engine, ok: true, ms });
