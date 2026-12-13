@@ -3,7 +3,7 @@
  * the older single SARVAM_API_KEY; duplicates count once.
  *
  * One key is used until Sarvam refuses it; then the next one takes over:
- * - 402 (no credit left): that key rests for 6 hours (long enough for a finale; a top-up is picked up afterwards).
+ * - 402 (no credit left; also a 429/403 whose body names quota or credit, see sarvamErrorFrom): that key rests for 6 hours (long enough for a finale; a top-up is picked up afterwards).
  * - 401 / 403 (wrong or revoked key): it rests for 24 hours.
  * - 429 (too many requests): it rests for 30 seconds, and the same request goes to the next key.
  * Sarvam does not bill a refused call, so moving a request to the next key costs nothing extra. Timeouts and 5xx are
@@ -62,7 +62,12 @@ export function allKeysOutOfCredit(env: Env = process.env, now = Date.now()): bo
  */
 export async function withSarvamKey<T>(call: (key: string) => Promise<T>, env: Env = process.env, now: () => number = Date.now): Promise<T> {
   const keys = liveKeys(env, now());
-  if (!keys.length) throw new SarvamError(sarvamKeys(env).length ? 402 : 503, 'no Sarvam key available');
+  if (!keys.length) {
+    // 402 only when every key is really out of credit; keys resting after a 429 or a bad key are not "no credit"
+    // (a 402 here switches Sarvam off for 10 minutes in budget.ts)
+    const status = !sarvamKeys(env).length ? 503 : allKeysOutOfCredit(env, now()) ? 402 : 429;
+    throw new SarvamError(status, 'no Sarvam key available');
+  }
   let last: SarvamError | null = null;
   for (const key of keys) {
     try {

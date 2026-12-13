@@ -24,6 +24,23 @@ export class SarvamError extends Error {
 
 type FetchLike = typeof fetch;
 
+/**
+ * Turn a refused Sarvam response into a SarvamError. Errors come as `{ error: { message, code } }`. A used-up account
+ * may answer 402, or 429/403 with a quota or credit code/message; those all become 402 so the key pool rests that key
+ * for hours instead of retrying it every 30 seconds.
+ */
+export async function sarvamErrorFrom(res: Response, what: string): Promise<SarvamError> {
+  let detail = '';
+  try {
+    const j = (await res.json()) as { error?: { message?: string; code?: string } };
+    detail = `${j.error?.code ?? ''} ${j.error?.message ?? ''}`.trim();
+  } catch {
+    /* no JSON body */
+  }
+  const outOfCredit = res.status === 402 || ((res.status === 429 || res.status === 403) && /quota|credit|balance|insufficient/i.test(detail));
+  return new SarvamError(outOfCredit ? 402 : res.status, `${what} ${res.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`);
+}
+
 /** `keyterms` takes up to 50 strings of up to 64 characters and biases recognition (saaras:v4 only). */
 export function cleanKeyterms(hints: string[] | undefined): string[] {
   const seen = new Set<string>();
@@ -116,7 +133,7 @@ export async function sarvamTranscribe(
 ): Promise<string> {
   const { url, init } = buildSttRequest(file, langTag, key, opts.hints);
   const res = await f(url, { ...init, signal: opts.signal });
-  if (!res.ok) throw new SarvamError(res.status, `Sarvam STT ${res.status}`);
+  if (!res.ok) throw await sarvamErrorFrom(res, 'Sarvam STT');
   const j = (await res.json()) as { transcript?: string };
   return (j.transcript ?? '').trim();
 }
@@ -135,9 +152,9 @@ export async function sarvamSpeakDetailed(
     const { url, init } = buildTtsRequest(text, langTag, key, choice);
     const res = await f(url, { ...init, signal: opts.signal });
     if (!res.ok) {
-      last = new SarvamError(res.status, `Sarvam TTS ${res.status}`);
-      // only a refused model/speaker is worth another try; rate limits, auth and 5xx are not
-      if (res.status === 400 || res.status === 404 || res.status === 422) continue;
+      last = await sarvamErrorFrom(res, 'Sarvam TTS');
+      // only a refused model/speaker is worth another try; rate limits, auth, credit and 5xx are not
+      if (last.status === 400 || last.status === 404 || last.status === 422) continue;
       throw last;
     }
     const j = (await res.json()) as { audios?: string[] };

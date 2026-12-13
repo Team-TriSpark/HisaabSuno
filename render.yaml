@@ -17,3 +17,6 @@ services:
         sync: false
       - key: SARVAM_API_KEY
         sync: false
+      # several Sarvam keys (comma separated, one per account); rotated when one runs out of credit or is rate limited
+      - key: SARVAM_API_KEYS
+        sync: false
