@@ -7,6 +7,7 @@
  * Pure apart from the injected fetch and clock, so the fallback logic is unit-tested with fakes.
  */
 import { SarvamError, sarvamTranscribe } from '../sarvam';
+import { anyKeySet, withSarvamKey } from './key-pool';
 import { clipSeconds, markSarvamOutOfCredit, reserve } from './budget';
 import { parseSttOrder } from './order';
 import { WisprError, wisprTranscribe } from './wispr';
@@ -45,6 +46,7 @@ export class SttChainError extends Error {
 export interface SttEnv {
   WISPR_API_KEY?: string;
   SARVAM_API_KEY?: string;
+  SARVAM_API_KEYS?: string;
   STT_ORDER?: string;
   SARVAM_STT_SECONDS_PER_DAY?: string;
   /** "unknown" (default: Sarvam detects the language), "request" (use the screen language), or a fixed tag. */
@@ -64,7 +66,7 @@ export function sarvamListenLang(requested: string, env: Pick<SttEnv, 'SARVAM_ST
 
 /** Server engines that have a key, in STT_ORDER order. `want` (from the client) narrows the list, never widens it. */
 export function serverSttEngines(env: SttEnv, want?: string[]): ServerSttEngine[] {
-  const keyed = (e: ServerSttEngine) => Boolean(((e === 'wispr' ? env.WISPR_API_KEY : env.SARVAM_API_KEY) ?? '').trim());
+  const keyed = (e: ServerSttEngine) => (e === 'wispr' ? Boolean((env.WISPR_API_KEY ?? '').trim()) : anyKeySet(env as Record<string, string | undefined>));
   const order = parseSttOrder(env.STT_ORDER).filter((e): e is ServerSttEngine => e !== 'browser' && keyed(e));
   if (!want?.length) return order;
   const allowed = new Set(want);
@@ -124,7 +126,11 @@ export async function runStt(input: RunSttInput): Promise<SttOutcome> {
       const text =
         engine === 'wispr'
           ? await wisprTranscribe(input.file, input.lang, (input.env.WISPR_API_KEY ?? '').trim(), { hints: input.hints, fetchImpl: f, signal })
-          : await sarvamTranscribe(input.file, sarvamListenLang(input.lang, input.env), (input.env.SARVAM_API_KEY ?? '').trim(), f, { hints: input.hints, signal });
+          : await withSarvamKey(
+              (key) => sarvamTranscribe(input.file, sarvamListenLang(input.lang, input.env), key, f, { hints: input.hints, signal }),
+              input.env as Record<string, string | undefined>,
+              now,
+            );
       const ms = now() - t0;
       if (text) {
         tried.push({ engine, ok: true, ms });

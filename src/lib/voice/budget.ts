@@ -6,13 +6,17 @@
  * Sarvam bills speech-to-text per second of audio (Saaras: Rs 30 per hour, so Rs 0.5 a minute) and text-to-speech per
  * character (Bulbul v4 Flash: Rs 20 per 10,000). Source and date: docs/SARVAM_FACTS.md.
  *
- *   SARVAM_STT_SECONDS_PER_DAY  default 1800 (30 minutes, about Rs 15 a day). 0 turns Sarvam STT off.
- *   SARVAM_TTS_CHARS_PER_DAY    default 10000 (about Rs 20 a day). 0 turns Sarvam TTS off.
+ *   SARVAM_STT_SECONDS_PER_DAY  default 900 (15 minutes, about Rs 7.50 a day). 0 turns Sarvam STT off.
+ *   SARVAM_TTS_CHARS_PER_DAY    default 4000 (about Rs 12 a day with Bulbul v3). 0 turns Sarvam TTS off.
  *
- * The count lives in memory: a restart starts the day again. That is a cap against runaway use, not billing.
+ * The count is kept in memory AND in the database (setBudgetStore, voice/persist.ts), so a restart does not start the
+ * day again. Before 13 Dec it was memory only: Render's free tier sleeps and wakes several times a day, every wake
+ * reset the cap, and the first Rs 100 of credit went in a few days. Saves are batched (every few seconds) so a paid
+ * call never waits on the database.
  */
-export const DEFAULT_STT_SECONDS_PER_DAY = 1800;
-export const DEFAULT_TTS_CHARS_PER_DAY = 10000;
+export const DEFAULT_STT_SECONDS_PER_DAY = 900;
+export const DEFAULT_TTS_CHARS_PER_DAY = 4000;
+
 
 type Kind = 'stt' | 'tts';
 
@@ -22,6 +26,35 @@ interface Day {
 }
 
 const g = globalThis as unknown as { __hisaabBudget?: Day; __hisaabSarvamOutUntil?: number };
+
+/** Where the day's count survives a restart. Both calls must be cheap and must never throw into a voice request. */
+export interface BudgetStore {
+  load(day: string): { stt: number; tts: number } | null;
+  save(day: string, used: { stt: number; tts: number }): void;
+}
+let store: BudgetStore | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+export const SAVE_DELAY_MS = 3000;
+
+export function setBudgetStore(s: BudgetStore | null): void {
+  store = s;
+  g.__hisaabBudget = undefined; // reload from the store on next use
+}
+
+function scheduleSave(): void {
+  if (!store || saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    const d = g.__hisaabBudget;
+    if (!d || !store) return;
+    try {
+      store.save(d.day, { ...d.used });
+    } catch (e) {
+      console.error('voice budget not saved:', (e as Error).message);
+    }
+  }, SAVE_DELAY_MS);
+  (saveTimer as { unref?: () => void }).unref?.();
+}
 
 /**
  * Sarvam said "No credits available" (HTTP 402). Every further call would fail the same way, and each failed
@@ -51,7 +84,16 @@ function limitOf(kind: Kind, env: Record<string, string | undefined>): number {
 
 function today(now: number): Day {
   const day = istDay(now);
-  if (!g.__hisaabBudget || g.__hisaabBudget.day !== day) g.__hisaabBudget = { day, used: { stt: 0, tts: 0 } };
+  if (!g.__hisaabBudget || g.__hisaabBudget.day !== day) {
+    let used = { stt: 0, tts: 0 };
+    try {
+      const saved = store?.load(day);
+      if (saved) used = { stt: Math.max(0, saved.stt | 0), tts: Math.max(0, saved.tts | 0) };
+    } catch (e) {
+      console.error('voice budget not loaded:', (e as Error).message);
+    }
+    g.__hisaabBudget = { day, used };
+  }
   return g.__hisaabBudget;
 }
 
@@ -65,11 +107,13 @@ export function reserve(kind: Kind, amount: number, env: Record<string, string |
   const want = Math.max(1, Math.ceil(amount));
   if (d.used[kind] + want > limitOf(kind, env)) return null;
   d.used[kind] += want;
+  scheduleSave();
   let refunded = false;
   return () => {
     if (refunded || g.__hisaabBudget !== d) return;
     refunded = true;
     d.used[kind] = Math.max(0, d.used[kind] - want);
+    scheduleSave();
   };
 }
 

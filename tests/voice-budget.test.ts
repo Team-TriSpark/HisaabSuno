@@ -49,8 +49,8 @@ describe('budget', () => {
   });
   it('0 turns the engine off; junk falls back to the default', () => {
     expect(reserve('stt', 1, { SARVAM_STT_SECONDS_PER_DAY: '0' }, NOW)).toBeNull();
-    expect(budgetLeft({ SARVAM_STT_SECONDS_PER_DAY: 'lots' }, NOW).sttSeconds).toBe(1800);
-    expect(budgetLeft({}, NOW).ttsChars).toBe(10000);
+    expect(budgetLeft({ SARVAM_STT_SECONDS_PER_DAY: 'lots' }, NOW).sttSeconds).toBe(900);
+    expect(budgetLeft({}, NOW).ttsChars).toBe(4000);
   });
   it('clip length comes from the WAV header, else from the size', async () => {
     expect(await clipSeconds(wav(4))).toBeCloseTo(4, 3);
@@ -116,7 +116,7 @@ describe('/api/tts cache', () => {
       expect(a.audio).toBe('QUJD');
       expect(b).toMatchObject({ audio: 'QUJD', cached: true, ms: 0 });
       expect(calls).toBe(1);
-      expect(budgetLeft().ttsChars).toBe(10000 - 'कैश की जाँच अ'.length);
+      expect(budgetLeft().ttsChars).toBe(4000 - 'कैश की जाँच अ'.length);
     } finally {
       vi.unstubAllGlobals();
       delete process.env.SARVAM_API_KEY;

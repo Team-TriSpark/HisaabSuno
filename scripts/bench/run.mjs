@@ -36,7 +36,8 @@ if (args.limit) phrases = phrases.slice(0, Number(args.limit));
 
 const app = await loadApp();
 const roster = benchRoster(app.demo.DEMO_MEMBERS);
-const keys = { sarvam: (process.env.SARVAM_API_KEY ?? '').trim(), wispr: (process.env.WISPR_API_KEY ?? '').trim() };
+// Paid calls only with --spend (13 Dec: the first Rs 100 went fast); --cached never calls an engine.
+const keys = { sarvam: args.spend && !args.cached ? (process.env.SARVAM_API_KEY ?? '').trim() : '', wispr: (process.env.WISPR_API_KEY ?? '').trim() };
 
 /** One parser pass, shaped for the report. */
 function read(transcript, p) {

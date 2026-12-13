@@ -1,4 +1,5 @@
 import { SttChainError, runStt, serverSttEngines, type SttEnv } from "@/lib/voice/stt-chain";
+import { attachVoicePersistence } from "@/lib/voice/persist";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ function parseStrings(v: FormDataEntryValue | null): string[] | undefined {
 export async function POST(req: Request) {
   const env = process.env as SttEnv;
   if (!serverSttEngines(env).length) return Response.json({ error: "key not set" }, { status: 503 });
+  attachVoicePersistence(); // the daily cap survives restarts
   try {
     const form = await req.formData();
     const file = form.get("file");

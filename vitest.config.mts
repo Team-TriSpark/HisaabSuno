@@ -7,5 +7,6 @@ export default defineConfig({
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
     environment: 'node',
     pool: 'forks',
+    setupFiles: ['tests/setup-voice.ts'],
   },
 });

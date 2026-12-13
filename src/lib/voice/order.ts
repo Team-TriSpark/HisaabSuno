@@ -47,7 +47,7 @@ export interface VoiceInfo {
 
 /** Which engines can actually run, given the keys. Never contains a key. */
 export function voiceInfo(env: Record<string, string | undefined>): VoiceInfo {
-  const sarvamKeySet = Boolean((env.SARVAM_API_KEY ?? '').trim());
+  const sarvamKeySet = Boolean((env.SARVAM_API_KEY ?? '').trim() || (env.SARVAM_API_KEYS ?? '').trim());
   const wisprKeySet = Boolean((env.WISPR_API_KEY ?? '').trim());
   const sttOrder = parseSttOrder(env.STT_ORDER).filter((e) => e === 'browser' || (e === 'wispr' ? wisprKeySet : sarvamKeySet));
   const ttsOrder = parseTtsOrder(env.TTS_ORDER).filter((e) => e === 'browser' || sarvamKeySet);

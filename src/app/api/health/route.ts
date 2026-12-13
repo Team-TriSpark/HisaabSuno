@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
  * are set (true/false only), never a URL or a key. dbMs is how long one query took.
  */
 export async function GET() {
-  const voice = { sarvam: !!process.env.SARVAM_API_KEY, wispr: !!process.env.WISPR_API_KEY };
+  const voice = { sarvam: !!(process.env.SARVAM_API_KEY || process.env.SARVAM_API_KEYS), wispr: !!process.env.WISPR_API_KEY };
   try {
     const t0 = performance.now();
     getDb().prepare('SELECT 1').get();

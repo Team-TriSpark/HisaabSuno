@@ -9,7 +9,8 @@ export const SARVAM_STT_URL = 'https://api.sarvam.ai/speech-to-text';
 export const SARVAM_TTS_URL = 'https://api.sarvam.ai/text-to-speech';
 
 export function sarvamKey(env: Record<string, string | undefined> = process.env): string {
-  return (env.SARVAM_API_KEY ?? '').trim();
+  // the first of SARVAM_API_KEYS / SARVAM_API_KEY; paid calls go through voice/key-pool.ts, which rotates them
+  return (`${env.SARVAM_API_KEYS ?? ''} ${env.SARVAM_API_KEY ?? ''}`.split(/[\s,;]+/).find((k) => k.trim()) ?? '').trim();
 }
 
 export class SarvamError extends Error {
@@ -58,16 +59,23 @@ export interface TtsChoice {
 
 /** v4-flash speaker names are `<name>_<lang>_<style>` and must match the language (docs list them per language). */
 const V4_SPEAKER: Record<string, string> = {
-  'hi-IN': 'ritu_hi_conversation',
   'mr-IN': 'ishita_mr_conversational',
   'bn-IN': 'roopa_bn_conversational',
   'kn-IN': 'chaitra_kn_conversation',
   'en-IN': 'simran_en_conversation',
 };
 const V3_SPEAKER = 'priya';
+/** Bulbul v3 `roopa` (in the v3 speaker list, docs/SARVAM_FACTS.md); v3 speakers speak every v3 language. */
+const HI_SPEAKER = 'roopa';
 
 /** `SARVAM_TTS_MODEL=bulbul:v3` skips v4 Flash. Anything else (or unset) means v4 Flash first. */
 export function ttsPlan(langTag: string, env: Record<string, string | undefined> = process.env): TtsChoice[] {
+  // Hindi speaks with Roopa (team choice, 13 Dec): a calm, natural woman's voice for the read-back.
+  // SARVAM_TTS_HI overrides it; a name with an underscore (roopa_hi_...) is a v4 Flash speaker, a plain name is v3.
+  if (langTag === 'hi-IN') {
+    const hi = (env.SARVAM_TTS_HI ?? '').trim() || HI_SPEAKER;
+    return hi.includes('_') ? [{ model: 'bulbul:v4-flash', speaker: hi }, { model: 'bulbul:v3', speaker: HI_SPEAKER }] : [{ model: 'bulbul:v3', speaker: hi }];
+  }
   const v3: TtsChoice = { model: 'bulbul:v3', speaker: V3_SPEAKER };
   // a language pack names its own v4 Flash speaker; with none (no suitable v4 voice) Bulbul v3 speaks
   const v4speaker = V4_SPEAKER[langTag] ?? packForTag(langTag)?.voice.v4Speaker;

@@ -232,13 +232,14 @@ describe('Sarvam request details (docs/SARVAM_FACTS.md)', () => {
       { model: 'bulbul:v4-flash', speaker: 'chaitra_kn_conversation' },
       { model: 'bulbul:v3', speaker: 'priya' },
     ]);
-    expect(ttsPlan('hi-IN', {})[0].speaker).toBe('ritu_hi_conversation');
+    expect(ttsPlan('hi-IN', {})).toEqual([{ model: 'bulbul:v3', speaker: 'roopa' }]);
+    expect(ttsPlan('hi-IN', { SARVAM_TTS_HI: 'roopa_hi_conversational' })[0]).toEqual({ model: 'bulbul:v4-flash', speaker: 'roopa_hi_conversational' });
     expect(ttsPlan('bn-IN', {})[0].speaker).toBe('roopa_bn_conversational');
     expect(ttsPlan('mr-IN', {})[0].speaker).toBe('ishita_mr_conversational');
     expect(ttsPlan('en-IN', {})[0].model).toBe('bulbul:v4-flash');
   });
   it('SARVAM_TTS_MODEL=bulbul:v3 skips v4 Flash; an unknown language goes straight to v3', () => {
-    expect(ttsPlan('hi-IN', { SARVAM_TTS_MODEL: 'bulbul:v3' })).toEqual([{ model: 'bulbul:v3', speaker: 'priya' }]);
+    expect(ttsPlan('mr-IN', { SARVAM_TTS_MODEL: 'bulbul:v3' })).toEqual([{ model: 'bulbul:v3', speaker: 'priya' }]);
     expect(ttsPlan('ta-IN', {})).toEqual([{ model: 'bulbul:v3', speaker: 'priya' }]);
   });
   it('TTS request carries the chosen model and speaker', () => {
@@ -252,23 +253,23 @@ describe('Sarvam request details (docs/SARVAM_FACTS.md)', () => {
       const b = JSON.parse(init.body as string);
       return b.model === 'bulbul:v4-flash' ? json({ error: { message: 'bad speaker' } }, 400) : json({ audios: ['QUJD'] });
     });
-    const r = await sarvamSpeakDetailed('नमस्ते', 'hi-IN', 'K', f, { env: {} });
+    const r = await sarvamSpeakDetailed('नमस्ते', 'mr-IN', 'K', f, { env: {} });
     expect(r).toEqual({ audio: 'QUJD', model: 'bulbul:v3' });
     expect(f.calls.length).toBe(2);
   });
   it('v4 Flash works first time when the speaker is accepted', async () => {
     const f = fakeFetch(() => json({ audios: ['QUJD'] }));
-    expect((await sarvamSpeakDetailed('x', 'hi-IN', 'K', f, { env: {} })).model).toBe('bulbul:v4-flash');
+    expect((await sarvamSpeakDetailed('x', 'mr-IN', 'K', f, { env: {} })).model).toBe('bulbul:v4-flash');
     expect(f.calls.length).toBe(1);
   });
   it('a rate limit (429) is not retried with another model', async () => {
     const f = fakeFetch(() => json({}, 429));
-    await expect(sarvamSpeakDetailed('x', 'hi-IN', 'K', f, { env: {} })).rejects.toMatchObject({ status: 429 });
+    await expect(sarvamSpeakDetailed('x', 'mr-IN', 'K', f, { env: {} })).rejects.toMatchObject({ status: 429 });
     expect(f.calls.length).toBe(1);
   });
   it('both models refused: the error is thrown', async () => {
     const f = fakeFetch(() => json({}, 422));
-    await expect(sarvamSpeakDetailed('x', 'hi-IN', 'K', f, { env: {} })).rejects.toMatchObject({ status: 422 });
+    await expect(sarvamSpeakDetailed('x', 'mr-IN', 'K', f, { env: {} })).rejects.toMatchObject({ status: 422 });
     expect(f.calls.length).toBe(2);
   });
 });

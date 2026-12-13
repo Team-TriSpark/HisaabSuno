@@ -20,6 +20,11 @@ import { ROOT, loadApp, loadEnv, parseArgs } from './load.mjs';
 loadEnv();
 const args = parseArgs(process.argv.slice(2));
 const lang = typeof args.lang === 'string' ? args.lang : '';
+// Paid calls: refuse without --spend, so a bench run never burns the team's Sarvam credit by accident (13 Dec).
+if (!args.spend) {
+  console.error('This calls Sarvam and costs credit. Re-run with --spend if you mean it (or use --cached).');
+  process.exit(2);
+}
 const key = (process.env.SARVAM_API_KEY ?? '').trim();
 if (!lang || !key) {
   console.error('usage: --lang <pack code>, with SARVAM_API_KEY set');
